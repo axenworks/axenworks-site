@@ -86,7 +86,7 @@ dialog .foot{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
       <div class="grid" id="jobs"></div>
     </section>
     <section id="tab-models" hidden>
-      <div class="toolbar"><div class="tools"><input id="f-mq" placeholder="Search model files" aria-label="Search model files"></div><button type="button" class="btn pri" id="add-model">+ Add model</button></div>
+      <div class="toolbar"><div class="tools"><input id="f-mq" placeholder="Search model files" aria-label="Search model files"></div><button type="button" class="btn pri" id="add-model">+ Add models</button></div>
       <div class="grid" id="models"></div>
     </section>
   </div>
@@ -96,6 +96,7 @@ dialog .foot{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
 <div id="toast" role="status" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script>
 var SB_URL="https://cvkgnrrskoptdtojcwvz.supabase.co";
 var SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN2a2ducnJza29wdGR0b2pjd3Z6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE4MTE2OTksImV4cCI6MjEwNzM4NzY5OX0.WsI6YpOpyd6q4wTV0q5FJzbjs0K3qnDTL4FNhfcbwNg";
@@ -253,23 +254,53 @@ function renderModels(){
       function(){sure('Delete “'+m.name+'” and its stored file? Print records stay.',async function(){if(m.file_path)await sb.storage.from(BUCKET).remove([m.file_path]);chk(await sb.from('print_models').delete().eq('id',m.id));await load();toast('Model deleted')})}});
 }
 $('add-model').onclick=function(){modelForm()};
+var catalog=null;
+async function catalogNames(){if(catalog)return catalog;catalog={};
+  try{var c=await (await fetch('shop/catalog.json',{cache:'no-store'})).json();(c.print&&c.print.categories||[]).forEach(function(cat){(cat.items||[]).forEach(function(i){catalog[i.id]={name:i.name,notes:[i.desc,i.size].filter(Boolean).join(' · ')}})})}catch(e){}
+  return catalog}
+function prettyName(fn){return fn.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').replace(/^./,function(c){return c.toUpperCase()})}
+var MODEL_EXT=/\.(stl|3mf|obj|step|stp|gcode|f3d)$/i;
+async function expandFiles(list){var out=[];
+  for(var i=0;i<list.length;i++){var f=list[i];
+    if(/\.zip$/i.test(f.name)){var zip=await JSZip.loadAsync(f),names=Object.keys(zip.files).filter(function(n){return !zip.files[n].dir&&MODEL_EXT.test(n)&&n.indexOf('__MACOSX')<0});
+      for(var j=0;j<names.length;j++){var b=await zip.files[names[j]].async('blob');out.push(new File([b],names[j].split('/').pop()))}}
+    else out.push(f)}
+  return out}
+async function uploadModel(file,row){var p='models/'+Date.now()+'-'+Math.random().toString(36).slice(2,6)+'-'+safeName(file.name);
+  chk(await sb.storage.from(BUCKET).upload(p,file,{contentType:'application/octet-stream'}));
+  return Object.assign(row,{file_path:p,file_name:file.name,file_size:file.size})}
 function modelForm(m){var e=m||{};
-  openDlg(m?'Edit model':'Add model',
-  '<label>Name<input name="name" value="'+esc(e.name)+'" placeholder="e.g. A2L spool holder"></label>'+
-  '<label>'+(m&&m.file_path?'Replace file (optional)':'Model file')+'<input type="file" name="file" accept=".stl,.3mf,.obj,.step,.stp,.gcode,.f3d,.zip,.png,.jpg,.pdf"><span class="sub" style="font-weight:400">STL, 3MF, OBJ, STEP or G-code, up to 50 MB.</span></label>'+
+  openDlg(m?'Edit model':'Add models',
+  (m?'':'<p class="sub" style="margin:0">Pick one file, several files, or a .zip of model files. Each file becomes its own model, named from your shop list where it matches.</p>')+
+  '<label>'+(m&&m.file_path?'Replace file (optional)':'Model file(s)')+'<input type="file" name="file"'+(m?'':' multiple')+' accept=".stl,.3mf,.obj,.step,.stp,.gcode,.f3d,.zip"><span class="sub" style="font-weight:400">STL, 3MF, OBJ, STEP, G-code or a .zip of them. Up to 50 MB each.</span></label>'+
+  '<div id="one-model"><label>Name<input name="name" value="'+esc(e.name)+'" placeholder="e.g. A2L spool holder"></label>'+
   '<label>Source link<input name="url" type="url" value="'+esc(e.url)+'" placeholder="https://makerworld.com/…"></label>'+
-  '<label>Notes<textarea name="notes" rows="2" placeholder="Best settings, supports, scale…">'+esc(e.notes)+'</textarea></label>',
-  async function(f){var name=v(f,'name'),url=v(f,'url'),file=f.querySelector('[name=file]').files[0];
+  '<label>Notes<textarea name="notes" rows="2" placeholder="Best settings, supports, scale…">'+esc(e.notes)+'</textarea></label></div>',
+  async function(f){var fi=f.querySelector('[name=file]'),err=$('d-err'),picked=[].slice.call(fi.files);
+    var many=!m&&(picked.length>1||picked.some(function(x){return /\.zip$/i.test(x.name)}));
+    if(many){err.textContent='Reading files…';var files=await expandFiles(picked),cat=await catalogNames();
+      if(!files.length)throw new Error('No model files found in what you picked.');
+      var have={};models.forEach(function(x){if(x.file_name)have[x.file_name.toLowerCase()]=1});
+      var todo=files.filter(function(x){return !have[x.name.toLowerCase()]}),skipped=files.length-todo.length,done=0,failed=[];
+      for(var i=0;i<todo.length;i++){var file=todo[i];err.textContent='Uploading '+(i+1)+' of '+todo.length+': '+file.name;
+        if(file.size>52428800){failed.push(file.name);continue}
+        try{var id=file.name.replace(/\.[^.]+$/,'').toLowerCase(),c=cat[id]||{};
+          var row=await uploadModel(file,{name:c.name||prettyName(file.name),url:null,notes:c.notes||null});
+          chk(await sb.from('print_models').insert(row));done++}catch(x){failed.push(file.name)}}
+      err.textContent='';await load();
+      toast('Added '+done+' model'+(done===1?'':'s')+(skipped?' · '+skipped+' already there':'')+(failed.length?' · '+failed.length+' failed':''));
+      if(failed.length)throw new Error('These didn’t upload, try them again: '+failed.join(', '));
+      return}
+    var name=v(f,'name'),url=v(f,'url'),file=picked[0];
     if(!name)throw new Error('Give the model a name.');if(url&&!https(url))throw new Error('Links need to start with https://');
     if(file&&file.size>52428800)throw new Error('That file is over 50 MB. Save the source link instead.');
     var row={name:name,url:url||null,notes:v(f,'notes')||null};
-    if(file){$('d-err').textContent='Uploading '+file.name+'…';var p='models/'+Date.now()+'-'+safeName(file.name);
-      chk(await sb.storage.from(BUCKET).upload(p,file,{contentType:'application/octet-stream'}));
-      if(m&&m.file_path)await sb.storage.from(BUCKET).remove([m.file_path]);
-      Object.assign(row,{file_path:p,file_name:file.name,file_size:file.size});$('d-err').textContent=''}
+    if(file){err.textContent='Uploading '+file.name+'…';await uploadModel(file,row);if(m&&m.file_path)await sb.storage.from(BUCKET).remove([m.file_path]);err.textContent=''}
     chk(m?await sb.from('print_models').update(row).eq('id',m.id):await sb.from('print_models').insert(row));await load();toast('Model saved')});
-  var fi=$('dlg-form').querySelector('[name=file]'),nm=$('dlg-form').querySelector('[name=name]');
-  fi.onchange=function(){var f=fi.files[0];if(f&&!nm.value)nm.value=f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ')};
+  var fi=$('dlg-form').querySelector('[name=file]'),nm=$('dlg-form').querySelector('[name=name]'),one=$('one-model');
+  fi.onchange=async function(){var list=[].slice.call(fi.files),many=!m&&(list.length>1||list.some(function(x){return /\.zip$/i.test(x.name)}));
+    one.hidden=many;$('d-save').textContent=many?'Add all':'Save';
+    if(!many&&list[0]&&!nm.value){var cat=await catalogNames(),c=cat[list[0].name.replace(/\.[^.]+$/,'').toLowerCase()];nm.value=c?c.name:prettyName(list[0].name);if(c&&!$('dlg-form').querySelector('[name=notes]').value)$('dlg-form').querySelector('[name=notes]').value=c.notes}};
 }
 
 /* ---------- start ---------- */
