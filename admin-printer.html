@@ -198,11 +198,11 @@ async function shift(id,delta){if(!id||!delta)return;var r=chk(await sb.from('fi
 /* ---------- prints ---------- */
 function renderJobs(){
   var q=$('f-q').value.toLowerCase(),stf=$('f-status').value,box=$('jobs');
-  var l=jobs.filter(function(j){return (!stf||j.status===stf)&&(!q||(j.name+' '+(j.notes||'')).toLowerCase().indexOf(q)>-1)})
+  var l=jobs.filter(function(j){return (!stf||j.status===stf)&&(!q||(j.name+' '+((models.find(function(x){return x.id===j.model_id})||{}).name||'')+' '+(j.notes||'')).toLowerCase().indexOf(q)>-1)})
     .sort(function(a,b){return b.printed_on.localeCompare(a.printed_on)||b.created_at.localeCompare(a.created_at)});
   if(!l.length){box.innerHTML='<div class="empty">'+(jobs.length?'No prints match.':'No prints logged yet. Log one when a print finishes.')+'</div>';return}
-  box.innerHTML=l.map(function(j){var s=spools.find(function(x){return x.id===j.spool_id}),m=models.find(function(x){return x.id===j.model_id}),ph=j.photo_path&&photos[j.photo_path];
-    return '<article class="item"><div class="row">'+(ph?'<a href="'+esc(ph)+'" target="_blank" rel="noopener"><img class="thumb" alt="Photo of '+esc(j.name)+'" src="'+esc(ph)+'"></a>':'')+'<div class="grow"><div class="t">'+esc(j.name)+'</div><div class="sub">'+day(j.printed_on)+(j.minutes?' · '+dur(j.minutes):'')+(m?' · '+esc(m.name):'')+'</div>'+
+  box.innerHTML=l.map(function(j){var s=spools.find(function(x){return x.id===j.spool_id}),m=models.find(function(x){return x.id===j.model_id}),ph=j.photo_path&&photos[j.photo_path];var title=m?m.name:j.name;
+    return '<article class="item"><div class="row">'+(ph?'<a href="'+esc(ph)+'" target="_blank" rel="noopener"><img class="thumb" alt="Photo of '+esc(title)+'" src="'+esc(ph)+'"></a>':'')+'<div class="grow"><div class="t">'+esc(title)+'</div><div class="sub">'+day(j.printed_on)+(j.minutes?' · '+dur(j.minutes):'')+'</div>'+
     '<div class="sub">'+(s?'<span class="sw sm" style="background:'+col(s.hex)+'"></span> '+esc(spoolName(s)):'No spool set')+(num(j.grams)?' · '+g(num(j.grams)):'')+'</div></div><span class="pill '+j.status+'">'+STAT[j.status]+'</span></div>'+
     (j.notes?'<p class="sub" style="margin:8px 0 0">'+esc(j.notes)+'</p>':'')+
     '<div class="acts">'+(j.status==='printing'?'<button type="button" class="btn sm pri" data-a="done" data-id="'+j.id+'">Mark done</button>':'')+'<button type="button" class="btn sm" data-a="again" data-id="'+j.id+'">Print again</button><button type="button" class="btn sm" data-a="edit" data-id="'+j.id+'">Edit</button><button type="button" class="btn sm dang" data-a="del" data-id="'+j.id+'">Delete</button></div></article>'}).join('');
@@ -216,24 +216,21 @@ function renderJobs(){
 $('add-job').onclick=function(){jobForm()};
 function jobForm(j,preset){var e=j||preset||{},h=Math.floor(num(e.minutes)/60),mi=Math.round(num(e.minutes)%60);
   openDlg(j?'Edit print':'Log a print',
-  '<label>What did you print?<input name="name" value="'+esc(e.name)+'" placeholder="e.g. Spool holder"></label>'+
-  '<label>Model file<select name="model_id"><option value="">None</option>'+models.map(function(m){return '<option value="'+m.id+'"'+(m.id===e.model_id?' selected':'')+'>'+esc(m.name)+'</option>'}).join('')+'</select></label>'+
+  '<label>Model file<select name="model_id"><option value="">Pick a model</option>'+models.map(function(m){return '<option value="'+m.id+'"'+(m.id===e.model_id?' selected':'')+'>'+esc(m.name)+'</option>'}).join('')+'</select></label>'+
   '<label>Filament used<select name="spool_id"><option value="">None</option>'+spools.map(function(s){return '<option value="'+s.id+'"'+(s.id===e.spool_id?' selected':'')+'>'+esc(spoolName(s))+' ('+g(num(s.remaining_g))+' left)</option>'}).join('')+'</select></label>'+
   '<div class="two"><label>Grams used<input name="grams" type="number" inputmode="decimal" value="'+esc(e.grams!=null&&num(e.grams)?e.grams:'')+'" placeholder="From the slicer"></label><label>Date<input name="printed_on" type="date" value="'+esc(e.printed_on||today())+'"></label></div>'+
   '<div class="two"><label>Print time: hours<input name="h" type="number" inputmode="numeric" value="'+(h||'')+'"></label><label>Minutes<input name="m" type="number" inputmode="numeric" value="'+(mi||'')+'"></label></div>'+
   '<label>Result<select name="status">'+Object.keys(STAT).map(function(k){return '<option value="'+k+'"'+(k===(e.status||'success')?' selected':'')+'>'+STAT[k]+'</option>'}).join('')+'</select></label>'+
   '<label>Notes<textarea name="notes" rows="2" placeholder="Settings, what went wrong…">'+esc(e.notes)+'</textarea></label>'+
   '<label>'+(j&&j.photo_path?'Replace photo':'Photo (optional)')+'<input type="file" name="photo" accept="image/*"></label>',
-  async function(f){if(!v(f,'name'))throw new Error('Give the print a name.');
+  async function(f){var mod=models.find(function(x){return x.id===v(f,'model_id')});if(!mod)throw new Error(models.length?'Pick the model you printed.':'Add the model under Model files first, then log the print.');
     var photo=j?j.photo_path:null,file=f.querySelector('[name=photo]').files[0];
     if(file){$('d-err').textContent='Uploading photo…';var p='photos/'+Date.now()+'-'+safeName(file.name);chk(await sb.storage.from(BUCKET).upload(p,file));if(photo)await sb.storage.from(BUCKET).remove([photo]);photo=p;$('d-err').textContent=''}
-    var row={name:v(f,'name'),model_id:v(f,'model_id')||null,spool_id:v(f,'spool_id')||null,grams:num(v(f,'grams')),minutes:Math.round(num(v(f,'h'))*60+num(v(f,'m'))),printed_on:v(f,'printed_on')||today(),status:v(f,'status'),notes:v(f,'notes')||null,photo_path:photo};
+    var row={name:mod.name,model_id:mod.id,spool_id:v(f,'spool_id')||null,grams:num(v(f,'grams')),minutes:Math.round(num(v(f,'h'))*60+num(v(f,'m'))),printed_on:v(f,'printed_on')||today(),status:v(f,'status'),notes:v(f,'notes')||null,photo_path:photo};
     chk(j?await sb.from('print_jobs').update(row).eq('id',j.id):await sb.from('print_jobs').insert(row));
     if(j&&j.spool_id===row.spool_id)await shift(row.spool_id,row.grams-num(j.grams));
     else{if(j)await shift(j.spool_id,-num(j.grams));await shift(row.spool_id,row.grams)}
     await load();toast(j?'Print updated':'Print logged'+(row.spool_id&&row.grams?' · '+g(row.grams)+' taken off the spool':''))});
-  var nm=$('dlg-form').querySelector('[name=name]'),ms=$('dlg-form').querySelector('[name=model_id]');
-  ms.onchange=function(){if(!nm.value){var m=models.find(function(x){return x.id===ms.value});if(m)nm.value=m.name}};
 }
 
 /* ---------- model files ---------- */
