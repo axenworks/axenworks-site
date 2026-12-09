@@ -101,7 +101,7 @@ var SB_URL="https://cvkgnrrskoptdtojcwvz.supabase.co";
 var SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN2a2ducnJza29wdGR0b2pjd3Z6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE4MTE2OTksImV4cCI6MjEwNzM4NzY5OX0.WsI6YpOpyd6q4wTV0q5FJzbjs0K3qnDTL4FNhfcbwNg";
 var sb=supabase.createClient(SB_URL,SB_KEY),BUCKET='print-models';
 var spools=[],jobs=[],models=[],photos={},tab='spools';
-var MATS=['PLA','PLA+','PLA Matte','PLA Silk','PETG','ABS','ASA','TPU','PA / Nylon','PC','Other'];
+var MATS=['PLA','PLA+','PLA Matte','PLA Silk','PETG','PETG Matte','ABS','ASA','TPU','PA / Nylon','PC','Other'];
 var STAT={success:'Success',failed:'Failed',printing:'Printing'};
 function $(i){return document.getElementById(i)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
