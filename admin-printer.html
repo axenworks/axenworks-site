@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Print tracker | Axencraft</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2710%27 fill=%27%2314503c%27/%3E%3Cpath d=%27M20 46 32 16l12 30M24.5 36h15%27 stroke=%27white%27 stroke-width=%276%27 fill=%27none%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--display)}
+.app>nav{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.app>nav a{text-decoration:none}
+main{max-width:1100px;margin:0 auto 96px;padding:0 24px}
+h1{font-size:34px;font-stretch:75%;margin:0 0 6px}
+h2{font-size:20px;margin:0}
+.muted{color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0 18px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.stat b{display:block;font-size:28px;line-height:1.1}.stat span{color:var(--muted);font-size:14px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button,.filters button{font:inherit;font-weight:700;min-height:40px;padding:6px 16px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:0 0 14px}
+.toolbar .tools{display:flex;gap:8px;flex-wrap:wrap}
+.toolbar select,.toolbar input{font:inherit;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.btn{font:inherit;font-weight:700;min-height:40px;padding:6px 16px;border-radius:8px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.dang{color:#b42318}.btn:disabled{opacity:.6;cursor:wait}
+.btn.sm{min-height:34px;padding:4px 12px;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.row{display:flex;gap:12px;align-items:center}
+.grow{flex:1;min-width:0}.t{font-weight:700}.sub{color:var(--muted);font-size:14px}
+.sw{width:38px;height:38px;border-radius:50%;flex:none;border:3px solid var(--line);box-shadow:inset 0 0 0 6px rgba(0,0,0,.12)}
+.sw.sm{width:16px;height:16px;border-width:2px;box-shadow:none;display:inline-block;vertical-align:-3px}
+.meter{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:10px}.meter i{display:block;height:100%;background:var(--brand)}
+.meter.low i{background:var(--hot)}.meter.empty i{background:#b42318}
+.pill{display:inline-block;font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px;background:var(--line);white-space:nowrap}
+.pill.success{background:var(--brand);color:#fff}.pill.failed{background:#fde2e1;color:#7a1712}.pill.printing{background:var(--tape);color:var(--tape-ink)}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.thumb{width:56px;height:56px;border-radius:8px;object-fit:cover;flex:none;background:var(--line)}
+.empty{padding:32px;text-align:center;color:var(--muted);border:2px dashed var(--line);border-radius:8px}
+dialog{border:0;border-radius:12px;padding:0;width:min(560px,94vw);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog form{padding:20px;display:grid;gap:10px}
+dialog label{display:grid;gap:4px;font-weight:700;font-size:14px}
+dialog input,dialog select,dialog textarea{font:inherit;font-weight:400;padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+dialog .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}dialog .two>*{min-width:0}
+dialog .foot{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
+.err{color:#b42318;font-size:14px;min-height:1.2em;margin:0}
+.quick{display:flex;gap:6px;flex-wrap:wrap}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:600}
+[hidden]{display:none!important}
+</style>
+</head>
+<body class="app">
+<nav aria-label="Main"><a class="logo" href="admin.html">Axencraft admin</a><span><a href="admin.html">Websites</a> · <a href="admin-orders.html">Shop orders</a> · <b>Print tracker</b></span></nav>
+<main>
+  <h1>Print tracker</h1>
+  <p class="muted" id="sub">Loading...</p>
+  <div id="app" hidden>
+    <div class="stats">
+      <div class="stat"><b id="s-left">–</b><span>Filament on hand</span></div>
+      <div class="stat"><b id="s-spools">–</b><span>Spools</span></div>
+      <div class="stat"><b id="s-low">–</b><span>Running low</span></div>
+      <div class="stat"><b id="s-prints">–</b><span>Prints logged</span></div>
+      <div class="stat"><b id="s-rate">–</b><span>Success rate</span></div>
+    </div>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" data-tab="spools" aria-selected="true">Filament</button>
+      <button type="button" role="tab" data-tab="jobs" aria-selected="false">Prints</button>
+      <button type="button" role="tab" data-tab="models" aria-selected="false">Model files</button>
+    </div>
+
+    <section id="tab-spools">
+      <div class="toolbar"><div class="tools"><select id="f-mat" aria-label="Material"></select><select id="f-sort" aria-label="Sort"><option value="rem">Least left first</option><option value="new">Newest first</option><option value="name">Brand A–Z</option></select></div><button type="button" class="btn pri" id="add-spool">+ Add spool</button></div>
+      <div class="grid" id="spools"></div>
+    </section>
+    <section id="tab-jobs" hidden>
+      <div class="toolbar"><div class="tools"><select id="f-status" aria-label="Result"><option value="">All prints</option><option value="success">Successful</option><option value="failed">Failed</option><option value="printing">Printing</option></select><input id="f-q" placeholder="Search prints" aria-label="Search prints"></div><button type="button" class="btn pri" id="add-job">+ Log print</button></div>
+      <div class="grid" id="jobs"></div>
+    </section>
+    <section id="tab-models" hidden>
+      <div class="toolbar"><div class="tools"><input id="f-mq" placeholder="Search model files" aria-label="Search model files"></div><button type="button" class="btn pri" id="add-model">+ Add models</button></div>
+      <div class="grid" id="models"></div>
+    </section>
+  </div>
+</main>
+
+<dialog id="dlg"><form method="dialog" id="dlg-form" novalidate></form></dialog>
+<div id="toast" role="status" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+var SB_URL="https://cvkgnrrskoptdtojcwvz.supabase.co";
+var SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN2a2ducnJza29wdGR0b2pjd3Z6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE4MTE2OTksImV4cCI6MjEwNzM4NzY5OX0.WsI6YpOpyd6q4wTV0q5FJzbjs0K3qnDTL4FNhfcbwNg";
+var sb=supabase.createClient(SB_URL,SB_KEY),BUCKET='print-models';
+var spools=[],jobs=[],models=[],photos={},tab='spools';
+var MATS=['PLA','PLA+','PLA Matte','PLA Silk','PETG','PETG Matte','ABS','ASA','TPU','PA / Nylon','PC','Other'];
+var STAT={success:'Success',failed:'Failed',printing:'Printing'};
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function num(v){var n=parseFloat(v);return isFinite(n)?n:0}
+function col(c){return /^#[0-9a-f]{6}$/i.test(c||'')?c:'#999999'}
+function https(u){return /^https:\/\//i.test(u||'')?u:''}
+function g(n){return n>=1000?(n/1000).toFixed(2)+' kg':Math.round(n)+' g'}
+function size(b){return b>1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round(b/1024))+' KB'}
+function dur(m){m=Math.round(m||0);if(!m)return '';var h=Math.floor(m/60);return (h?h+'h ':'')+(m%60)+'m'}
+function day(d){return d?new Date(d+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):''}
+function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function spoolName(s){return s?[s.brand,s.material,s.colour].filter(Boolean).join(' · '):'Unknown spool'}
+function toast(t){var e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){e.hidden=true},2800)}
+function chk(r){if(r.error)throw new Error(r.error.message);return r.data}
+function safeName(n){return n.replace(/[^\w.\-]+/g,'_').slice(-120)}
+
+/* ---------- tabs ---------- */
+document.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function(){setTab(b.dataset.tab)}});
+function setTab(t){tab=t;document.querySelectorAll('.tabs button').forEach(function(b){b.setAttribute('aria-selected',String(b.dataset.tab===t))});
+  ['spools','jobs','models'].forEach(function(k){$('tab-'+k).hidden=k!==t});try{localStorage.setItem('ax-print-tab',t)}catch(e){}}
+try{var st=localStorage.getItem('ax-print-tab');if(st&&$('tab-'+st))setTab(st)}catch(e){}
+$('f-mat').onchange=$('f-sort').onchange=renderSpools;$('f-status').onchange=$('f-q').oninput=renderJobs;$('f-mq').oninput=renderModels;
+
+/* ---------- dialog ---------- */
+function openDlg(title,body,onSave,saveLabel){
+  var f=$('dlg-form');f.innerHTML='<h2>'+esc(title)+'</h2>'+body+'<p class="err" id="d-err"></p><div class="foot"><button type="button" class="btn" id="d-cancel">Cancel</button><button type="submit" class="btn pri" id="d-save">'+esc(saveLabel||'Save')+'</button></div>';
+  $('d-cancel').onclick=function(){$('dlg').close()};
+  f.onsubmit=async function(e){e.preventDefault();var b=$('d-save');b.disabled=true;$('d-err').textContent='';
+    try{await onSave(f);$('dlg').close()}catch(x){$('d-err').textContent=x.message||'Something went wrong.'}b.disabled=false};
+  $('dlg').showModal();
+}
+function sure(msg,fn){openDlg('Are you sure?','<p>'+esc(msg)+'</p>',fn,'Delete')}
+function v(f,n){var e=f.querySelector('[name="'+n+'"]');return e?e.value.trim():''}
+
+/* ---------- load ---------- */
+async function load(){
+  var r=await Promise.all([sb.from('filament_spools').select('*'),sb.from('print_jobs').select('*'),sb.from('print_models').select('*')]);
+  for(var i=0;i<3;i++)if(r[i].error){$('sub').textContent='Couldn’t load: '+r[i].error.message;return}
+  spools=r[0].data;jobs=r[1].data;models=r[2].data;
+  var need=jobs.filter(function(j){return j.photo_path&&!photos[j.photo_path]}).map(function(j){return j.photo_path});
+  if(need.length){var s=await sb.storage.from(BUCKET).createSignedUrls(need,3600);(s.data||[]).forEach(function(d){if(d.signedUrl)photos[d.path]=d.signedUrl})}
+  render();
+}
+function render(){
+  var left=spools.reduce(function(a,s){return a+Math.max(0,num(s.remaining_g))},0),fin=jobs.filter(function(j){return j.status!=='printing'});
+  $('s-left').textContent=g(left);$('s-spools').textContent=spools.length;
+  $('s-low').textContent=spools.filter(function(s){return num(s.remaining_g)/(num(s.total_g)||1)<.15}).length;
+  $('s-prints').textContent=jobs.length;
+  $('s-rate').textContent=fin.length?Math.round(fin.filter(function(j){return j.status==='success'}).length/fin.length*100)+'%':'–';
+  var low=spools.filter(function(s){return num(s.remaining_g)/(num(s.total_g)||1)<.15});
+  $('sub').textContent=low.length?low.length+(low.length===1?' spool is':' spools are')+' running low: '+low.map(spoolName).join(', ')+'.':'Your filament, print log and model files.';
+  renderSpools();renderJobs();renderModels();
+}
+
+/* ---------- spools ---------- */
+function renderSpools(){
+  var mats=[...new Set(spools.map(function(s){return s.material}).filter(Boolean))].sort(),cur=$('f-mat').value;
+  $('f-mat').innerHTML='<option value="">All materials</option>'+mats.map(function(m){return '<option'+(m===cur?' selected':'')+'>'+esc(m)+'</option>'}).join('');
+  var so=$('f-sort').value,l=spools.filter(function(s){return !$('f-mat').value||s.material===$('f-mat').value});
+  l.sort(so==='rem'?function(a,b){return num(a.remaining_g)-num(b.remaining_g)}:so==='name'?function(a,b){return spoolName(a).localeCompare(spoolName(b))}:function(a,b){return b.created_at.localeCompare(a.created_at)});
+  var box=$('spools');
+  if(!l.length){box.innerHTML='<div class="empty">'+(spools.length?'No spools match.':'No filament yet. Add your first spool.')+'</div>';return}
+  box.innerHTML=l.map(function(s){var tot=num(s.total_g)||1,rem=Math.max(0,num(s.remaining_g)),p=Math.min(100,rem/tot*100),n=jobs.filter(function(j){return j.spool_id===s.id}).length;
+    return '<article class="item"><div class="row"><div class="sw" style="background:'+col(s.hex)+'"></div><div class="grow"><div class="t">'+esc(s.colour||'Unnamed colour')+' <span class="pill">'+esc(s.material||'?')+'</span></div><div class="sub">'+esc(s.brand||'No brand')+(s.cost!=null?' · £'+num(s.cost).toFixed(2):'')+' · '+n+' print'+(n===1?'':'s')+'</div></div><div style="text-align:right"><div class="t">'+g(rem)+'</div><div class="sub">of '+g(tot)+'</div></div></div>'+
+    '<div class="meter '+(p<=0?'empty':p<15?'low':'')+'"><i style="width:'+p.toFixed(1)+'%"></i></div>'+(s.notes?'<p class="sub" style="margin:8px 0 0">'+esc(s.notes)+'</p>':'')+
+    '<div class="acts"><button type="button" class="btn sm" data-a="adj" data-id="'+s.id+'">Weigh / adjust</button><button type="button" class="btn sm" data-a="edit" data-id="'+s.id+'">Edit</button><button type="button" class="btn sm dang" data-a="del" data-id="'+s.id+'">Delete</button></div></article>'}).join('');
+  box.querySelectorAll('button').forEach(function(b){var s=spools.find(function(x){return x.id===b.dataset.id});
+    b.onclick=b.dataset.a==='adj'?function(){adjust(s)}:b.dataset.a==='edit'?function(){spoolForm(s)}:function(){sure('Delete '+spoolName(s)+'? Prints that used it keep their record.',async function(){chk(await sb.from('filament_spools').delete().eq('id',s.id));await load();toast('Spool deleted')})}});
+}
+$('add-spool').onclick=function(){spoolForm()};
+function spoolForm(s){var e=s||{};
+  openDlg(s?'Edit spool':'Add spool',
+  '<div class="two"><label>Brand<input name="brand" value="'+esc(e.brand)+'" placeholder="e.g. Bambu Lab"></label><label>Material<select name="material">'+MATS.map(function(m){return '<option'+(m===(e.material||'PLA')?' selected':'')+'>'+m+'</option>'}).join('')+'</select></label></div>'+
+  '<div class="two"><label>Colour name<input name="colour" value="'+esc(e.colour)+'" placeholder="e.g. Jade White"></label><label>Swatch<input type="color" name="hex" value="'+col(e.hex||'#14503c')+'" style="height:44px;padding:3px"></label></div>'+
+  '<div class="two"><label>Spool size (g)<input name="total_g" type="number" inputmode="decimal" value="'+esc(e.total_g!=null?e.total_g:1000)+'"></label><label>Left now (g)<input name="remaining_g" type="number" inputmode="decimal" value="'+esc(e.remaining_g!=null?e.remaining_g:1000)+'"></label></div>'+
+  '<label>Cost £ (optional)<input name="cost" type="number" step="0.01" inputmode="decimal" value="'+esc(e.cost!=null?e.cost:'')+'"></label>'+
+  '<label>Notes<textarea name="notes" rows="2" placeholder="Temps, where bought…">'+esc(e.notes)+'</textarea></label>',
+  async function(f){if(!v(f,'brand')&&!v(f,'colour'))throw new Error('Add at least a brand or colour.');
+    var row={brand:v(f,'brand')||null,material:v(f,'material'),colour:v(f,'colour')||null,hex:col(v(f,'hex')),total_g:num(v(f,'total_g')),remaining_g:num(v(f,'remaining_g')),cost:v(f,'cost')===''?null:num(v(f,'cost')),notes:v(f,'notes')||null};
+    chk(s?await sb.from('filament_spools').update(row).eq('id',s.id):await sb.from('filament_spools').insert(row));await load();toast('Spool saved')});
+}
+function adjust(s){
+  openDlg('Update '+spoolName(s),'<p class="sub" style="margin:0">Weigh the spool and enter what’s left, or take off a set amount.</p><label>Filament left (g)<input name="rem" type="number" inputmode="decimal" value="'+Math.round(num(s.remaining_g))+'"></label>'+
+  '<div class="quick"><button type="button" class="btn sm" data-q="-10">−10 g</button><button type="button" class="btn sm" data-q="-50">−50 g</button><button type="button" class="btn sm" data-q="-100">−100 g</button><button type="button" class="btn sm" data-full>Refill to full</button></div>',
+  async function(f){chk(await sb.from('filament_spools').update({remaining_g:Math.max(0,num(v(f,'rem')))}).eq('id',s.id));await load();toast('Updated')});
+  var inp=$('dlg-form').querySelector('[name=rem]');
+  $('dlg-form').querySelectorAll('[data-q]').forEach(function(b){b.onclick=function(){inp.value=Math.max(0,num(inp.value)+num(b.dataset.q))}});
+  $('dlg-form').querySelector('[data-full]').onclick=function(){inp.value=num(s.total_g)};
+}
+async function shift(id,delta){if(!id||!delta)return;var r=chk(await sb.from('filament_spools').select('remaining_g').eq('id',id).maybeSingle());if(!r)return;
+  chk(await sb.from('filament_spools').update({remaining_g:Math.max(0,Math.round((num(r.remaining_g)-delta)*10)/10)}).eq('id',id))}
+
+/* ---------- prints ---------- */
+function renderJobs(){
+  var q=$('f-q').value.toLowerCase(),stf=$('f-status').value,box=$('jobs');
+  var l=jobs.filter(function(j){return (!stf||j.status===stf)&&(!q||(j.name+' '+((models.find(function(x){return x.id===j.model_id})||{}).name||'')+' '+(j.notes||'')).toLowerCase().indexOf(q)>-1)})
+    .sort(function(a,b){return b.printed_on.localeCompare(a.printed_on)||b.created_at.localeCompare(a.created_at)});
+  if(!l.length){box.innerHTML='<div class="empty">'+(jobs.length?'No prints match.':'No prints logged yet. Log one when a print finishes.')+'</div>';return}
+  box.innerHTML=l.map(function(j){var s=spools.find(function(x){return x.id===j.spool_id}),m=models.find(function(x){return x.id===j.model_id}),ph=j.photo_path&&photos[j.photo_path];var title=m?m.name:j.name;
+    return '<article class="item"><div class="row">'+(ph?'<a href="'+esc(ph)+'" target="_blank" rel="noopener"><img class="thumb" alt="Photo of '+esc(title)+'" src="'+esc(ph)+'"></a>':'')+'<div class="grow"><div class="t">'+esc(title)+'</div><div class="sub">'+day(j.printed_on)+(j.minutes?' · '+dur(j.minutes):'')+'</div>'+
+    '<div class="sub">'+(s?'<span class="sw sm" style="background:'+col(s.hex)+'"></span> '+esc(spoolName(s)):'No spool set')+(num(j.grams)?' · '+g(num(j.grams)):'')+'</div></div><span class="pill '+j.status+'">'+STAT[j.status]+'</span></div>'+
+    (j.notes?'<p class="sub" style="margin:8px 0 0">'+esc(j.notes)+'</p>':'')+
+    '<div class="acts">'+(j.status==='printing'?'<button type="button" class="btn sm pri" data-a="done" data-id="'+j.id+'">Mark done</button>':'')+'<button type="button" class="btn sm" data-a="again" data-id="'+j.id+'">Print again</button><button type="button" class="btn sm" data-a="edit" data-id="'+j.id+'">Edit</button><button type="button" class="btn sm dang" data-a="del" data-id="'+j.id+'">Delete</button></div></article>'}).join('');
+  box.querySelectorAll('button').forEach(function(b){var j=jobs.find(function(x){return x.id===b.dataset.id}),a=b.dataset.a;
+    b.onclick=a==='done'?async function(){b.disabled=true;try{chk(await sb.from('print_jobs').update({status:'success'}).eq('id',j.id));await load();toast('Nice one')}catch(e){toast(e.message)}}:
+      a==='again'?function(){jobForm(null,{name:j.name,model_id:j.model_id,spool_id:j.spool_id,grams:j.grams,minutes:j.minutes})}:
+      a==='edit'?function(){jobForm(j)}:
+      function(){sure('Delete “'+j.name+'”?'+(j.spool_id&&num(j.grams)?' The '+g(num(j.grams))+' goes back on the spool.':''),async function(){
+        chk(await sb.from('print_jobs').delete().eq('id',j.id));await shift(j.spool_id,-num(j.grams));if(j.photo_path)await sb.storage.from(BUCKET).remove([j.photo_path]);await load();toast('Print deleted')})}});
+}
+$('add-job').onclick=function(){jobForm()};
+function jobForm(j,preset){var e=j||preset||{},h=Math.floor(num(e.minutes)/60),mi=Math.round(num(e.minutes)%60);
+  openDlg(j?'Edit print':'Log a print',
+  '<label>Model file<select name="model_id"><option value="">Pick a model</option>'+models.map(function(m){return '<option value="'+m.id+'"'+(m.id===e.model_id?' selected':'')+'>'+esc(m.name)+'</option>'}).join('')+'</select></label>'+
+  '<label>Filament used<select name="spool_id"><option value="">None</option>'+spools.map(function(s){return '<option value="'+s.id+'"'+(s.id===e.spool_id?' selected':'')+'>'+esc(spoolName(s))+' ('+g(num(s.remaining_g))+' left)</option>'}).join('')+'</select></label>'+
+  '<div class="two"><label>Grams used<input name="grams" type="number" inputmode="decimal" value="'+esc(e.grams!=null&&num(e.grams)?e.grams:'')+'" placeholder="From the slicer"></label><label>Date<input name="printed_on" type="date" value="'+esc(e.printed_on||today())+'"></label></div>'+
+  '<div class="two"><label>Print time: hours<input name="h" type="number" inputmode="numeric" value="'+(h||'')+'"></label><label>Minutes<input name="m" type="number" inputmode="numeric" value="'+(mi||'')+'"></label></div>'+
+  '<label>Result<select name="status">'+Object.keys(STAT).map(function(k){return '<option value="'+k+'"'+(k===(e.status||'success')?' selected':'')+'>'+STAT[k]+'</option>'}).join('')+'</select></label>'+
+  '<label>Notes<textarea name="notes" rows="2" placeholder="Settings, what went wrong…">'+esc(e.notes)+'</textarea></label>'+
+  '<label>'+(j&&j.photo_path?'Replace photo':'Photo (optional)')+'<input type="file" name="photo" accept="image/*"></label>',
+  async function(f){var mod=models.find(function(x){return x.id===v(f,'model_id')});if(!mod)throw new Error(models.length?'Pick the model you printed.':'Add the model under Model files first, then log the print.');
+    var photo=j?j.photo_path:null,file=f.querySelector('[name=photo]').files[0];
+    if(file){$('d-err').textContent='Uploading photo…';var p='photos/'+Date.now()+'-'+safeName(file.name);chk(await sb.storage.from(BUCKET).upload(p,file));if(photo)await sb.storage.from(BUCKET).remove([photo]);photo=p;$('d-err').textContent=''}
+    var row={name:mod.name,model_id:mod.id,spool_id:v(f,'spool_id')||null,grams:num(v(f,'grams')),minutes:Math.round(num(v(f,'h'))*60+num(v(f,'m'))),printed_on:v(f,'printed_on')||today(),status:v(f,'status'),notes:v(f,'notes')||null,photo_path:photo};
+    chk(j?await sb.from('print_jobs').update(row).eq('id',j.id):await sb.from('print_jobs').insert(row));
+    if(j&&j.spool_id===row.spool_id)await shift(row.spool_id,row.grams-num(j.grams));
+    else{if(j)await shift(j.spool_id,-num(j.grams));await shift(row.spool_id,row.grams)}
+    await load();toast(j?'Print updated':'Print logged'+(row.spool_id&&row.grams?' · '+g(row.grams)+' taken off the spool':''))});
+}
+
+/* ---------- model files ---------- */
+function renderModels(){
+  var q=$('f-mq').value.toLowerCase(),box=$('models');
+  var l=models.filter(function(m){return !q||(m.name+' '+(m.notes||'')+' '+(m.file_name||'')).toLowerCase().indexOf(q)>-1}).sort(function(a,b){return b.created_at.localeCompare(a.created_at)});
+  if(!l.length){box.innerHTML='<div class="empty">'+(models.length?'No models match.':'No model files yet. Add an STL, 3MF or a MakerWorld link.')+'</div>';return}
+  box.innerHTML=l.map(function(m){var js=jobs.filter(function(j){return j.model_id===m.id}),ok=js.filter(function(j){return j.status==='success'}).length,used=js.reduce(function(a,j){return a+num(j.grams)},0),u=https(m.url);
+    return '<article class="item"><div class="t">'+esc(m.name)+'</div><div class="sub">'+(m.file_name?esc(m.file_name)+' · '+size(num(m.file_size)):'No file stored')+'</div>'+
+    '<div class="sub">Printed '+js.length+'× ('+ok+' successful)'+(used?' · '+g(used)+' used':'')+'</div>'+
+    (u?'<div class="sub"><a href="'+esc(u)+'" target="_blank" rel="noopener">Source link ↗</a></div>':'')+(m.notes?'<p class="sub" style="margin:6px 0 0">'+esc(m.notes)+'</p>':'')+
+    '<div class="acts">'+(m.file_path?'<button type="button" class="btn sm pri" data-a="dl" data-id="'+m.id+'">Download</button>':'')+'<button type="button" class="btn sm" data-a="log" data-id="'+m.id+'">Log print</button><button type="button" class="btn sm" data-a="edit" data-id="'+m.id+'">Edit</button><button type="button" class="btn sm dang" data-a="del" data-id="'+m.id+'">Delete</button></div></article>'}).join('');
+  box.querySelectorAll('button').forEach(function(b){var m=models.find(function(x){return x.id===b.dataset.id}),a=b.dataset.a;
+    b.onclick=a==='dl'?async function(){b.disabled=true;var r=await sb.storage.from(BUCKET).createSignedUrl(m.file_path,300,{download:m.file_name||true});b.disabled=false;
+        if(r.error||!r.data){toast('Couldn’t get the file. Try again.');return}location.href=r.data.signedUrl}:
+      a==='log'?function(){setTab('jobs');jobForm(null,{name:m.name,model_id:m.id})}:
+      a==='edit'?function(){modelForm(m)}:
+      function(){sure('Delete “'+m.name+'” and its stored file? Print records stay.',async function(){if(m.file_path)await sb.storage.from(BUCKET).remove([m.file_path]);chk(await sb.from('print_models').delete().eq('id',m.id));await load();toast('Model deleted')})}});
+}
+$('add-model').onclick=function(){modelForm()};
+var catalog=null;
+async function catalogNames(){if(catalog)return catalog;catalog={};
+  try{var c=await (await fetch('shop/catalog.json',{cache:'no-store'})).json();(c.print&&c.print.categories||[]).forEach(function(cat){(cat.items||[]).forEach(function(i){catalog[i.id]={name:i.name,notes:[i.desc,i.size].filter(Boolean).join(' · ')}})})}catch(e){}
+  return catalog}
+function prettyName(fn){return fn.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').replace(/^./,function(c){return c.toUpperCase()})}
+var MODEL_EXT=/\.(stl|3mf|obj|step|stp|gcode|f3d)$/i;
+async function expandFiles(list){var out=[];
+  for(var i=0;i<list.length;i++){var f=list[i];
+    if(/\.zip$/i.test(f.name)){var zip=await JSZip.loadAsync(f),names=Object.keys(zip.files).filter(function(n){return !zip.files[n].dir&&MODEL_EXT.test(n)&&n.indexOf('__MACOSX')<0});
+      for(var j=0;j<names.length;j++){var b=await zip.files[names[j]].async('blob');out.push(new File([b],names[j].split('/').pop()))}}
+    else out.push(f)}
+  return out}
+async function uploadModel(file,row){var p='models/'+Date.now()+'-'+Math.random().toString(36).slice(2,6)+'-'+safeName(file.name);
+  chk(await sb.storage.from(BUCKET).upload(p,file,{contentType:'application/octet-stream'}));
+  return Object.assign(row,{file_path:p,file_name:file.name,file_size:file.size})}
+function modelForm(m){var e=m||{};
+  openDlg(m?'Edit model':'Add models',
+  (m?'':'<p class="sub" style="margin:0">Pick one file, several files, or a .zip of model files. Each file becomes its own model, named from your shop list where it matches.</p>')+
+  '<label>'+(m&&m.file_path?'Replace file (optional)':'Model file(s)')+'<input type="file" name="file"'+(m?'':' multiple')+' accept=".stl,.3mf,.obj,.step,.stp,.gcode,.f3d,.zip"><span class="sub" style="font-weight:400">STL, 3MF, OBJ, STEP, G-code or a .zip of them. Up to 50 MB each.</span></label>'+
+  '<div id="one-model"><label>Name<input name="name" value="'+esc(e.name)+'" placeholder="e.g. A2L spool holder"></label>'+
+  '<label>Source link<input name="url" type="url" value="'+esc(e.url)+'" placeholder="https://makerworld.com/…"></label>'+
+  '<label>Notes<textarea name="notes" rows="2" placeholder="Best settings, supports, scale…">'+esc(e.notes)+'</textarea></label></div>',
+  async function(f){var fi=f.querySelector('[name=file]'),err=$('d-err'),picked=[].slice.call(fi.files);
+    var many=!m&&(picked.length>1||picked.some(function(x){return /\.zip$/i.test(x.name)}));
+    if(many){err.textContent='Reading files…';var files=await expandFiles(picked),cat=await catalogNames();
+      if(!files.length)throw new Error('No model files found in what you picked.');
+      var have={};models.forEach(function(x){if(x.file_name)have[x.file_name.toLowerCase()]=1});
+      var todo=files.filter(function(x){return !have[x.name.toLowerCase()]}),skipped=files.length-todo.length,done=0,failed=[];
+      for(var i=0;i<todo.length;i++){var file=todo[i];err.textContent='Uploading '+(i+1)+' of '+todo.length+': '+file.name;
+        if(file.size>52428800){failed.push(file.name);continue}
+        try{var id=file.name.replace(/\.[^.]+$/,'').toLowerCase(),c=cat[id]||{};
+          var row=await uploadModel(file,{name:c.name||prettyName(file.name),url:null,notes:c.notes||null});
+          chk(await sb.from('print_models').insert(row));done++}catch(x){failed.push(file.name)}}
+      err.textContent='';await load();
+      toast('Added '+done+' model'+(done===1?'':'s')+(skipped?' · '+skipped+' already there':'')+(failed.length?' · '+failed.length+' failed':''));
+      if(failed.length)throw new Error('These didn’t upload, try them again: '+failed.join(', '));
+      return}
+    var name=v(f,'name'),url=v(f,'url'),file=picked[0];
+    if(!name)throw new Error('Give the model a name.');if(url&&!https(url))throw new Error('Links need to start with https://');
+    if(file&&file.size>52428800)throw new Error('That file is over 50 MB. Save the source link instead.');
+    var row={name:name,url:url||null,notes:v(f,'notes')||null};
+    if(file){err.textContent='Uploading '+file.name+'…';await uploadModel(file,row);if(m&&m.file_path)await sb.storage.from(BUCKET).remove([m.file_path]);err.textContent=''}
+    chk(m?await sb.from('print_models').update(row).eq('id',m.id):await sb.from('print_models').insert(row));await load();toast('Model saved')});
+  var fi=$('dlg-form').querySelector('[name=file]'),nm=$('dlg-form').querySelector('[name=name]'),one=$('one-model');
+  fi.onchange=async function(){var list=[].slice.call(fi.files),many=!m&&(list.length>1||list.some(function(x){return /\.zip$/i.test(x.name)}));
+    one.hidden=many;$('d-save').textContent=many?'Add all':'Save';
+    if(!many&&list[0]&&!nm.value){var cat=await catalogNames(),c=cat[list[0].name.replace(/\.[^.]+$/,'').toLowerCase()];nm.value=c?c.name:prettyName(list[0].name);if(c&&!$('dlg-form').querySelector('[name=notes]').value)$('dlg-form').querySelector('[name=notes]').value=c.notes}};
+}
+
+/* ---------- start ---------- */
+(async function(){
+  var s=(await sb.auth.getSession()).data.session;
+  if(!s){$('sub').innerHTML='Please <a href="account.html">log in</a> with your admin account.';return}
+  var r=await sb.rpc('is_admin');
+  if(r.error||!r.data){$('sub').textContent='This account doesn’t have admin access.';return}
+  $('app').hidden=false;load();
+})();
+</script>
+</body>
+</html>
