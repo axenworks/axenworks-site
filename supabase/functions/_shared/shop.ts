@@ -12,8 +12,33 @@ export async function catalog(): Promise<Catalog> {
   const res = await fetch(`${SITE}/shop/catalog.json`, { headers: { "Cache-Control": "no-cache" } });
   if (!res.ok) throw new Error(`catalog ${res.status}`);
   const data = await res.json();
+  // Materials and colours are managed in the admin (admin-shop.html). If that list can't be read,
+  // the colours in catalog.json are used, so checkout keeps working.
+  const opts = await shopOptions();
+  if (opts) { data.materials = opts.materials; data.colours = opts.colours; }
   cached = { at: Date.now(), data };
   return data;
+}
+
+// Shown materials and their shown colours, in display order. null if the tables can't be read.
+export async function shopOptions(): Promise<{ materials: any[]; colours: any[] } | null> {
+  try {
+    const db = admin();
+    const [m, c] = await Promise.all([
+      db.from("shop_materials").select("id,name,description,sort").eq("shown", true).order("sort"),
+      db.from("shop_colours").select("id,name,hex,material_id,sort").eq("shown", true).order("sort"),
+    ]);
+    if (m.error || c.error || !m.data?.length) return null;
+    const mats = new Map(m.data.map((x: any) => [x.id, x]));
+    const colours = c.data.filter((x: any) => mats.has(x.material_id))
+      .sort((a: any, b: any) => (mats.get(a.material_id).sort - mats.get(b.material_id).sort) || a.sort - b.sort)
+      .map((x: any) => ({ id: x.id, name: x.name, hex: x.hex, material: x.material_id, materialName: mats.get(x.material_id).name }));
+    if (!colours.length) return null;
+    return { materials: m.data, colours };
+  } catch (e) {
+    console.error("shop options", e);
+    return null;
+  }
 }
 
 export function index(c: Catalog) {
