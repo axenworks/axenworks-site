@@ -164,7 +164,7 @@ footer{background:var(--mat-deep);color:#c6d6cc;font-size:15px;padding:30px 0 34
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
-<body data-shopbar>
+<body data-shopbar data-ld="print">
 <header class="mat">
   <div class="wrap wide">
     <div class="top">
@@ -180,6 +180,7 @@ footer{background:var(--mat-deep);color:#c6d6cc;font-size:15px;padding:30px 0 34
         <li>Add what you need</li>
         <li>Check out <span>and we print it</span></li>
       </ol>
+      <p class="bench" data-bench hidden></p>
     </div>
   </div>
   <div class="ruler" aria-hidden="true"></div>
@@ -235,6 +236,7 @@ footer{background:var(--mat-deep);color:#c6d6cc;font-size:15px;padding:30px 0 34
 </div></footer>
 
 <script src="motion.js"></script>
+<script src="shop/bench.js" defer></script>
 <script src="shop/basket.js"></script>
 <script>
 var VIEW_NAMES={solo:'On its own',use:'In use'};

@@ -376,7 +376,7 @@ function costForm(c,pre){var e=c||pre||{};
   if(c){var r=$('cf-rec');if(r)r.onclick=function(){openReceipt(c)};$('cf-del').onclick=function(){$('dlg').close();delCost(c)}}
 }
 $('c-csv').onclick=function(){var l=costFilter();if(!l.length){toast('No costs to download');return}
-  var q=function(s){s=String(s==null?'':s);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+  var q=function(s){s=String(s==null?'':s);if(/^[=+\-@\t\r]/.test(s)&&!/^-?\d/.test(s))s="'"+s;return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
   var csv=['Date,Description,Category,Supplier,Amount (GBP),Repeats,Has receipt,Notes'].concat(l.map(function(c){return [c.spent_on,c.description,c.category,supName(c.supplier_id),num(c.amount).toFixed(2),c.repeats,c.receipt_path?'yes':'no',c.notes].map(q).join(',')})).join('\r\n');
   var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'}));a.download='axencraft-costs-'+($('c-month').value||'all')+'.csv';a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},2000)};
 

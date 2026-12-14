@@ -199,6 +199,18 @@
   window.addEventListener('storage',function(e){if(e.key===KEY){badge();render()}});
   document.addEventListener('click',function(e){var b=e.target.closest('[data-basket]');if(b){e.preventDefault();openDrawer()}});
   function leaves(){if(!catalog)return;var t=basket.leavesBy(catalog.dispatchDays);document.querySelectorAll('[data-leaves]').forEach(function(e){e.textContent=t;var w=e.closest('[data-leaves-line]');if(w)w.hidden=false})}
-  function ready(){badge();load().then(function(){badge();leaves()}).catch(function(){})}
+  /* Product details for search engines, built from the price list so they never go stale. */
+  function ld(){
+    var kind=document.body.getAttribute('data-ld');if(!kind||!catalog||document.getElementById('ld-shop'))return;
+    var site=location.origin+'/',list=kind==='print'?[].concat.apply([],catalog.print.categories.map(function(g){return g.items})):catalog.grow.items;
+    var prod=function(it){return {'@type':'Product',name:it.name,description:it.desc||'',sku:it.id,brand:{'@type':'Brand',name:'Axencraft'},
+      image:kind==='print'?site+'print/'+it.id+'-solo-orange.webp':site+'og/grow.png',
+      offers:{'@type':'Offer',price:(it.price/100).toFixed(2),priceCurrency:'GBP',availability:'https://schema.org/MadeToOrder',url:site+kind+'.html',
+        shippingDetails:{'@type':'OfferShippingDetails',shippingDestination:{'@type':'DefinedRegion',addressCountry:'GB'},shippingRate:{'@type':'MonetaryAmount',value:(catalog.postage.pence/100).toFixed(2),currency:'GBP'}}}}};
+    var s=document.createElement('script');s.type='application/ld+json';s.id='ld-shop';
+    s.textContent=JSON.stringify({'@context':'https://schema.org','@type':'ItemList',itemListElement:list.map(function(it,i){return {'@type':'ListItem',position:i+1,item:prod(it)}})});
+    document.head.appendChild(s);
+  }
+  function ready(){badge();load().then(function(){badge();leaves();ld()}).catch(function(){})}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ready);else ready();
 })();
