@@ -192,7 +192,7 @@
       body:JSON.stringify({items:lines.map(function(l){return {id:l.id,qty:l.qty,opts:l.opts}})})})
     .then(function(r){return r.json().then(function(j){if(!r.ok||!j.url)throw new Error(j.error||'');return j})})
     .then(function(j){location.href=j.url})
-    .catch(function(e){msgEl.textContent=e.message||'We couldn’t open checkout. Please try again in a moment.';goBtn.disabled=false});
+    .catch(function(e){msgEl.textContent=(e instanceof TypeError||!e.message)?'We couldn’t reach checkout. Check your connection and try again. Your basket is saved.':e.message;goBtn.disabled=false});
   }
 
   basket.onChange(function(){badge();render()});

@@ -221,7 +221,8 @@ button:disabled{opacity:.6;cursor:wait}
 .levels button[aria-pressed="true"]{background:#fff;color:var(--mat)}
 #level-note{margin:14px 0 30px;font-size:17px;color:#fff;min-height:1.6em}
 .gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:40px 26px}
-@media(max-width:1180px){.gallery{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:620px){.gallery{grid-template-columns:1fr}}
+@media(max-width:1180px){.gallery{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:620px){.gallery{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;margin:0 -24px;padding:18px 24px 22px;scroll-padding-inline:24px;scrollbar-width:none;overscroll-behavior-x:contain}.gallery::-webkit-scrollbar{display:none}.gallery>.tpl{flex:0 0 84%;scroll-snap-align:center}.gallery-hint{display:block!important}}
+.gallery-hint{display:none;margin:4px 0 0;font-size:15px;color:#d6e6dc}
 .tpl{position:relative;background:#fff;color:#15201b;border-radius:3px;padding:10px 10px 0;display:flex;flex-direction:column;box-shadow:var(--sh-paper);transition:box-shadow .4s,translate .4s var(--ease-out,ease)}
 .tpl:hover{box-shadow:var(--sh-paper-up);translate:0 -4px}
 .tpl::before{content:"";position:absolute;top:-11px;left:50%;width:92px;height:24px;margin-left:-46px;background:var(--tape);opacity:.92;transform:rotate(-2deg);z-index:2}
@@ -447,6 +448,7 @@ footer{background:var(--mat-deep);color:#c6d6cc;font-size:15px;padding:34px 0 38
   <p id="level-note" aria-live="polite"></p>
 </div><div class="wrap wide">
   <div class="gallery" id="gallery"></div>
+  <p class="gallery-hint" aria-hidden="true">Swipe to see all 7 styles</p>
 </div></section>
 
 <section class="sec" id="pricing"><div class="wrap">

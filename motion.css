@@ -85,6 +85,7 @@ html{overflow-x:clip}
 .shopbar{position:fixed;z-index:40;left:0;right:0;bottom:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));
   background:rgba(14,59,44,.96);-webkit-backdrop-filter:saturate(1.4) blur(10px);backdrop-filter:saturate(1.4) blur(10px);color:#fff;
   display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 -10px 30px -12px rgba(0,0,0,.45);transform:translateY(110%);transition:transform .4s var(--ease-out)}
+.shopbar:not(.on){visibility:hidden;transition:transform .4s var(--ease-out),visibility 0s .4s}
 .shopbar.on{transform:none}
 .shopbar .sb-t{min-width:0;line-height:1.25}
 .shopbar .sb-t b{display:block;font-size:17px}
