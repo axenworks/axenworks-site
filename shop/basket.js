@@ -11,10 +11,26 @@
   function read(){try{var v=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(v)?v:[]}catch(_){return []}}
   function write(v){try{localStorage.setItem(KEY,JSON.stringify(v))}catch(_){}listeners.forEach(function(f){f()})}
 
+  /* Shown materials and colours from the admin's list (public read). null if it can't be read: catalog.json is used. */
+  var SB='https://cvkgnrrskoptdtojcwvz.supabase.co/rest/v1/',ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN2a2ducnJza29wdGR0b2pjd3Z6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE4MTE2OTksImV4cCI6MjEwNzM4NzY5OX0.WsI6YpOpyd6q4wTV0q5FJzbjs0K3qnDTL4FNhfcbwNg';
+  function options(){
+    var h={headers:{apikey:ANON,Authorization:'Bearer '+ANON}},get=function(t,q){return fetch(SB+t+'?'+q,h).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})};
+    var t=new Promise(function(res){setTimeout(function(){res(null)},4000)});
+    return Promise.race([t,Promise.all([get('shop_materials','select=id,name,description,sort&order=sort'),get('shop_colours','select=id,name,hex,material_id,sort&order=sort')]).then(function(r){
+      var mats={};r[0].forEach(function(m){mats[m.id]=m});
+      var cols=r[1].filter(function(x){return mats[x.material_id]}).sort(function(a,b){return (mats[a.material_id].sort-mats[b.material_id].sort)||(a.sort-b.sort)})
+        .map(function(x){return {id:x.id,name:x.name,hex:x.hex,material:x.material_id,materialName:mats[x.material_id].name}});
+      return cols.length?{materials:r[0],colours:cols}:null;
+    })]).catch(function(){return null});
+  }
   function load(){
     if(catalog)return Promise.resolve(catalog);
     if(loading)return loading;
-    loading=fetch('shop/catalog.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(c){
+    loading=Promise.all([fetch('shop/catalog.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}),options()]).then(function(res){
+      var c=res[0],o=res[1];
+      /* Materials and colours are managed in the admin. The printed renders exist only for the original colours. */
+      c.renders={};c.colours.forEach(function(x){c.renders[x.id]=1});
+      if(o){c.materials=o.materials;c.colours=o.colours}
       catalog=c;
       c.print.categories.forEach(function(g){g.items.forEach(function(it){byId[it.id]=Object.assign({studio:'print',options:['colour']},it)})});
       c.grow.items.forEach(function(it){byId[it.id]=Object.assign({studio:'grow'},it)});
@@ -24,8 +40,8 @@
   }
   function optName(kind,id){
     var list=kind==='colour'?catalog.colours:kind==='style'?catalog.grow.styles:kind==='seed'?catalog.grow.seeds:[];
-    for(var i=0;i<list.length;i++)if(list[i].id===id)return list[i].name;
-    return id;
+    for(var i=0;i<list.length;i++)if(list[i].id===id)return kind==='colour'&&list[i].materialName?list[i].name+' '+list[i].materialName:list[i].name;
+    return kind==='colour'?'This colour is no longer available. Remove it and add it again':id;
   }
   function describe(line){
     var it=byId[line.id];if(!it)return '';

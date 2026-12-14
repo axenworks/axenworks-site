@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Custom orders and colours | Axencraft admin</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2710%27 fill=%27%2314503c%27/%3E%3Cpath d=%27M20 46 32 16l12 30M24.5 36h15%27 stroke=%27white%27 stroke-width=%276%27 fill=%27none%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--display)}
+.app>nav{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.app>nav a{text-decoration:none}
+main{max-width:1160px;margin:0 auto 96px;padding:0 24px}
+h1{font-size:34px;font-stretch:75%;margin:0 0 6px}
+h2{font-size:20px;margin:0 0 10px}
+.muted,.sub{color:var(--muted)}.sub{font-size:14px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 16px}
+.tabs button{font:inherit;font-weight:700;min-height:40px;padding:6px 16px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
+.tabs .n{display:inline-block;min-width:20px;margin-left:6px;padding:0 6px;border-radius:999px;background:var(--hot);color:#fff;font-size:12px;line-height:20px}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:0 0 14px}
+.toolbar .tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.toolbar select,.toolbar input{font:inherit;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.btn{font:inherit;font-weight:700;min-height:40px;padding:6px 16px;border-radius:8px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.dang{color:#b42318}.btn:disabled{opacity:.6;cursor:wait}
+.btn.sm{min-height:34px;padding:4px 12px;font-size:14px}
+.list{display:grid;gap:12px}
+.req{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.req.new{border-color:var(--hot);box-shadow:inset 4px 0 0 var(--hot)}
+.req .top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start}
+.req .t{font-weight:800;font-size:18px}
+.req .details{white-space:pre-wrap;margin:10px 0;max-width:80ch}
+.req dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:0;font-size:15px}
+.req dt{color:var(--muted)}.req dd{margin:0}
+.files{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.pill{display:inline-block;font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px;background:var(--line);white-space:nowrap}
+.pill.new{background:var(--hot);color:#fff}.pill.quoted{background:var(--tape);color:var(--tape-ink)}.pill.paid,.pill.making{background:var(--brand);color:#fff}
+.empty{padding:28px;text-align:center;color:var(--muted);border:2px dashed var(--line);border-radius:8px}
+.mgroup{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:14px;overflow:hidden}
+.mat-h{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 16px;border-bottom:1px solid var(--line)}
+.mat-h .t{font-weight:800;font-size:18px}
+.mgroup.off{opacity:.75}
+.col{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line)}
+.col:last-child{border-bottom:0}
+.col.off .nm{text-decoration:line-through;color:var(--muted)}
+.sw{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}
+.col .nm{font-weight:700}.col .sub b{color:var(--ink)}
+.col .ctl{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.warn{color:#8a5a00}
+.switch{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:14px;cursor:pointer}
+.switch input{width:40px;height:22px;appearance:none;border-radius:999px;background:var(--line);position:relative;cursor:pointer;transition:background .15s;margin:0}
+.switch input::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}
+.switch input:checked{background:var(--brand)}.switch input:checked::after{left:21px}
+.note{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:0 0 14px;font-size:15px}
+dialog{border:0;border-radius:12px;padding:0;width:min(560px,94vw);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog form{padding:20px;display:grid;gap:10px}
+dialog label{display:grid;gap:4px;font-weight:700;font-size:14px}
+dialog input,dialog select,dialog textarea{font:inherit;font-weight:400;padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+dialog .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}dialog .two>*{min-width:0}
+dialog .foot{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
+dialog .hint{font-weight:400;font-size:13px;color:var(--muted)}
+.err{color:#b42318;font-size:14px;min-height:1.2em;margin:0}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:600;z-index:10}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+[hidden]{display:none!important}
+@media(max-width:600px){main{padding:0 14px}h1{font-size:28px}.col{grid-template-columns:34px minmax(0,1fr)}.col .ctl{grid-column:1/-1;justify-content:flex-start}}
+</style>
+</head>
+<body class="app">
+<nav aria-label="Main"><a class="logo" href="admin.html">Axencraft admin</a><span><a href="admin.html">Websites</a> · <a href="admin-orders.html">Shop orders</a> · <b>Custom and colours</b> · <a href="admin-printer.html">Print tracker</a> · <a href="admin-business.html">Business</a></span></nav>
+<main>
+  <h1>Custom orders and colours</h1>
+  <p class="muted" id="sub">Loading...</p>
+  <div id="app" hidden>
+    <div class="tabs" role="tablist" aria-label="Sections">
+      <button type="button" role="tab" data-tab="reqs" aria-selected="true">Custom requests</button>
+      <button type="button" role="tab" data-tab="opts" aria-selected="false">Materials and colours</button>
+    </div>
+
+    <section id="tab-reqs" role="tabpanel" aria-label="Custom requests">
+      <div class="toolbar"><div class="tools">
+        <select id="r-show" aria-label="Show"><option value="open">To do</option><option value="all">All requests</option><option value="done">Finished</option></select>
+        <select id="r-kind" aria-label="Kind"><option value="">Every kind</option><option value="design">Design and print</option><option value="file">Print my file</option><option value="material">Material or colour requests</option></select>
+        <input id="r-q" placeholder="Search name, email or ref" aria-label="Search requests">
+      </div></div>
+      <div class="list" id="reqs"></div>
+    </section>
+
+    <section id="tab-opts" role="tabpanel" aria-label="Materials and colours" hidden>
+      <p class="note">This list is what the shop shows, for Print Studio, Grow Studio pots and custom orders. Hidden colours and materials disappear from the shop within a minute. Colours added here are pictured in white on product photos, with a note saying which colour the customer will get.</p>
+      <div class="toolbar"><span class="sub" id="o-sum"></span><div class="tools"><button type="button" class="btn" id="add-mat">+ Add material</button><button type="button" class="btn pri" id="add-col">+ Add colour</button></div></div>
+      <div id="opts"></div>
+    </section>
+  </div>
+</main>
+
+<dialog id="dlg"><form method="dialog" id="dlg-form" novalidate></form></dialog>
+<div id="toast" role="status" hidden></div>
+
+<script src="vendor/supabase-2.45.4.js"></script>
+<script>
+var SB_URL="https://cvkgnrrskoptdtojcwvz.supabase.co";
+var SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN2a2ducnJza29wdGR0b2pjd3Z6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE4MTE2OTksImV4cCI6MjEwNzM4NzY5OX0.WsI6YpOpyd6q4wTV0q5FJzbjs0K3qnDTL4FNhfcbwNg";
+var sb=supabase.createClient(SB_URL,SB_KEY);
+var R=[],M=[],C=[],SP=[],tab='reqs';
+var KIND={design:'Design and print',file:'Print my file',material:'Material or colour request'};
+var STATUS={new:'New',quoted:'Price sent',paid:'Paid',making:'Making',dispatched:'Posted',declined:'Declined',cancelled:'Cancelled'};
+var OPEN=['new','quoted','paid','making'];
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function num(v){var n=parseFloat(v);return isFinite(n)?n:0}
+function gbp(p){return '£'+(p/100).toFixed(2)}
+function when(d){return d?new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):''}
+function toast(t){var e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){e.hidden=true},2800)}
+function chk(r){if(r.error)throw new Error(r.error.message);return r.data}
+function v(f,n){var e=f.querySelector('[name="'+n+'"]');return e?e.value.trim():''}
+function slug(s){return s.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,30)}
+function hex(c){return /^#[0-9a-f]{6}$/i.test(c||'')?c:'#999999'}
+async function call(body){var r=await sb.functions.invoke('custom-request',{body:body});
+  if(r.error){var m='';try{m=(await r.error.context.json()).error}catch(_){}throw new Error(m||'Something went wrong.')}return r.data}
+
+document.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function(){setTab(b.dataset.tab)}});
+function setTab(t){tab=t;document.querySelectorAll('.tabs button').forEach(function(b){b.setAttribute('aria-selected',String(b.dataset.tab===t))});['reqs','opts'].forEach(function(k){$('tab-'+k).hidden=k!==t});try{localStorage.setItem('ax-shop-tab',t)}catch(e){}}
+try{var st=localStorage.getItem('ax-shop-tab');if(st&&$('tab-'+st))setTab(st)}catch(e){}
+try{if(/[?&]tab=opts/.test(location.search))setTab('opts')}catch(e){}
+
+function openDlg(title,body,onSave,saveLabel){
+  var f=$('dlg-form');f.innerHTML='<h2>'+esc(title)+'</h2>'+body+'<p class="err" id="d-err" role="alert"></p><div class="foot"><button type="button" class="btn" id="d-cancel">Cancel</button><button type="submit" class="btn pri" id="d-save">'+esc(saveLabel||'Save')+'</button></div>';
+  $('d-cancel').onclick=function(){$('dlg').close()};
+  f.onsubmit=async function(e){e.preventDefault();var b=$('d-save');b.disabled=true;$('d-err').textContent='';try{await onSave(f);$('dlg').close()}catch(x){$('d-err').textContent=x.message||'Something went wrong.'}b.disabled=false};
+  $('dlg').showModal();var first=f.querySelector('input,select,textarea');if(first)first.focus();
+}
+
+async function load(){
+  var r=await Promise.all([sb.from('custom_requests').select('*').order('created_at',{ascending:false}).limit(500),sb.from('shop_materials').select('*').order('sort'),sb.from('shop_colours').select('*').order('sort'),sb.from('filament_spools').select('material,colour,remaining_g')]);
+  for(var i=0;i<r.length;i++)if(r[i].error){$('sub').textContent='Couldn’t load: '+r[i].error.message;return}
+  R=r[0].data;M=r[1].data;C=r[2].data;SP=r[3].data;render();
+}
+function render(){
+  var todo=R.filter(function(x){return x.status==='new'||x.status==='paid'}).length;
+  document.querySelector('.tabs [data-tab=reqs]').innerHTML='Custom requests'+(todo?'<span class="n" aria-label="'+todo+' need you">'+todo+'</span>':'');
+  var shown=C.filter(function(c){var m=M.find(function(x){return x.id===c.material_id});return c.shown&&m&&m.shown}).length;
+  $('sub').textContent=(todo?todo+' request'+(todo===1?' needs':'s need')+' you. ':'')+shown+' colour'+(shown===1?'':'s')+' showing in the shop.';
+  renderReqs();renderOpts();
+}
+
+/* ---------- custom requests ---------- */
+['r-show','r-kind'].forEach(function(i){$(i).onchange=renderReqs});$('r-q').oninput=renderReqs;
+function colName(id){var c=C.find(function(x){return x.id===id});if(!c)return id?id:'Any, or advise';var m=M.find(function(x){return x.id===c.material_id});return c.name+(m?' '+m.name:'')}
+function renderReqs(){
+  var sh=$('r-show').value,k=$('r-kind').value,q=$('r-q').value.toLowerCase();
+  var l=R.filter(function(r){return r.submitted_at&&(sh==='all'||(sh==='open'?OPEN.indexOf(r.status)>-1:OPEN.indexOf(r.status)<0))&&(!k||r.kind===k)&&(!q||(r.name+' '+r.email+' '+r.ref).toLowerCase().indexOf(q)>-1)});
+  var box=$('reqs');
+  if(!l.length){box.innerHTML='<div class="empty">'+(R.length?'Nothing here.':'No custom requests yet. They arrive from the Custom orders section on Print Studio, and you get an email for each one.')+'</div>';return}
+  box.innerHTML=l.map(function(r){
+    var mat=r.kind==='material';
+    var acts=[];
+    if(!mat&&(r.status==='new'||r.status==='quoted'))acts.push('<button type="button" class="btn sm pri" data-a="quote" data-id="'+r.id+'">'+(r.status==='quoted'?'Change price':'Send a price')+'</button>');
+    if(r.status==='quoted'&&r.checkout_url)acts.push('<button type="button" class="btn sm" data-a="copy" data-id="'+r.id+'">Copy payment link</button>');
+    if(r.status==='paid')acts.push('<button type="button" class="btn sm pri" data-a="making" data-id="'+r.id+'">Start making</button>');
+    if(r.status==='paid'||r.status==='making')acts.push('<button type="button" class="btn sm pri" data-a="post" data-id="'+r.id+'">Mark as posted</button>');
+    if(mat&&r.status==='new')acts.push('<button type="button" class="btn sm pri" data-a="addcol" data-id="'+r.id+'">Add a colour</button><button type="button" class="btn sm" data-a="handled" data-id="'+r.id+'">Mark as handled</button>');
+    if(!mat&&(r.status==='new'||r.status==='quoted'))acts.push('<button type="button" class="btn sm dang" data-a="decline" data-id="'+r.id+'">Decline</button>');
+    acts.push('<a class="btn sm" href="mailto:'+esc(r.email)+'?subject='+encodeURIComponent('Your Axencraft request '+r.ref)+'">Email '+esc(r.name.split(' ')[0])+'</a>');
+    acts.push('<button type="button" class="btn sm" data-a="note" data-id="'+r.id+'">Note</button>');
+    return '<article class="req'+(r.status==='new'?' new':'')+'"><div class="top"><div><div class="t">'+esc(r.ref)+' · '+esc(KIND[r.kind])+'</div><div class="sub">'+esc(r.name)+' · <a href="mailto:'+esc(r.email)+'">'+esc(r.email)+'</a> · '+when(r.created_at)+'</div></div>'+
+      '<span class="pill '+r.status+'">'+(mat&&r.status==='declined'?'Handled':STATUS[r.status])+'</span></div>'+
+      (r.wanted?'<p style="margin:10px 0 0"><b>Asked for:</b> '+esc(r.wanted)+'</p>':'')+
+      (r.details&&r.details!==r.wanted?'<p class="details">'+esc(r.details)+'</p>':'')+
+      (!mat?'<dl><dt>How many</dt><dd>'+r.quantity+'</dd><dt>Colour</dt><dd>'+esc(colName(r.colour_id))+'</dd>'+(r.size?'<dt>Size</dt><dd>'+esc(r.size)+'</dd>':'')+
+        (r.quote_pence?'<dt>Price sent</dt><dd>'+gbp(r.quote_pence)+(r.quoted_at?' on '+when(r.quoted_at):'')+'</dd>':'')+
+        (r.paid_at?'<dt>Paid</dt><dd>'+when(r.paid_at)+'</dd>':'')+(r.address?'<dt>Post to</dt><dd>'+esc([r.address.line1,r.address.line2,r.address.city,r.address.postal_code].filter(Boolean).join(', '))+'</dd>':'')+
+        (r.tracking?'<dt>Tracking</dt><dd>'+esc(r.tracking)+'</dd>':'')+'</dl>':'')+
+      ((r.files||[]).length?'<ul class="files">'+r.files.map(function(f,i){return '<li><button type="button" class="btn sm" data-a="file" data-i="'+i+'" data-id="'+r.id+'">Download '+esc(f.name)+'</button></li>'}).join('')+'</ul>':'')+
+      (r.admin_note?'<p class="sub" style="margin:8px 0 0"><b>Your note:</b> '+esc(r.admin_note)+'</p>':'')+
+      '<div class="acts">'+acts.join('')+'</div></article>'}).join('');
+  box.querySelectorAll('button[data-a]').forEach(function(b){var r=R.find(function(x){return x.id===b.dataset.id}),a=b.dataset.a;
+    b.onclick=a==='quote'?function(){quote(r)}:a==='copy'?function(){navigator.clipboard.writeText(r.checkout_url).then(function(){toast('Payment link copied')})}:
+      a==='making'?function(){upd(r,{status:'making'},'Marked as making')}:a==='post'?function(){post(r)}:a==='decline'?function(){decline(r)}:
+      a==='handled'?function(){upd(r,{status:'declined'},'Marked as handled')}:a==='addcol'?function(){colForm(null,{name:r.wanted})}:a==='note'?function(){note(r)}:
+      async function(){b.disabled=true;try{var d=await call({action:'files',id:r.id}),f=d.files[+b.dataset.i];if(f&&f.url)location.href=f.url;else toast('That file is missing')}catch(x){toast(x.message)}b.disabled=false}});
+}
+async function upd(r,patch,msg){try{await call(Object.assign({action:'update',id:r.id,status:r.status},patch));await load();toast(msg)}catch(x){toast(x.message)}}
+function quote(r){
+  openDlg('Price for '+r.ref,'<p class="sub" style="margin:0">'+esc(r.name)+' will get an email with your price and a secure Stripe link to pay. Include UK postage in the price.</p>'+
+    '<label>Price including postage £<input name="amount" type="number" step="0.01" min="1" max="5000" inputmode="decimal" value="'+(r.quote_pence?(r.quote_pence/100).toFixed(2):'')+'" required></label>'+
+    '<label>Message (optional)<textarea name="note" rows="4" placeholder="What’s included, the size, the colour, how long it will take…">'+esc(r.quote_note)+'</textarea></label>'+
+    (r.status==='quoted'?'<p class="sub" style="margin:0">The old payment link stops working when you send a new price.</p>':''),
+    async function(f){var p=Math.round(num(v(f,'amount'))*100);if(!(p>=100))throw new Error('Enter a price of at least £1.');
+      var d=await call({action:'quote',id:r.id,pence:p,note:v(f,'note')});await load();toast(d.emailed?'Price sent to '+r.name.split(' ')[0]:'Saved, but the email didn’t send. Copy the payment link and send it yourself.')},'Send price');
+}
+function post(r){openDlg('Mark '+r.ref+' as posted','<label>Royal Mail tracking number (optional)<input name="tracking" value="'+esc(r.tracking)+'"></label><p class="sub" style="margin:0">'+esc(r.name)+' gets an email saying it’s on its way, with the tracking number.</p>',
+  async function(f){var d=await call({action:'update',id:r.id,status:'dispatched',tracking:v(f,'tracking')});await load();toast(d.emailed?'Posted, and the customer has been emailed':'Marked as posted')},'Mark as posted')}
+function decline(r){openDlg('Decline '+r.ref,'<p style="margin:0">This closes the request'+(r.status==='quoted'?' and switches off its payment link':'')+'. It doesn’t email '+esc(r.name.split(' ')[0])+', so let them know why.</p><label>Note to yourself (optional)<input name="note" value="'+esc(r.admin_note)+'"></label>',
+  async function(f){await call({action:'update',id:r.id,status:'declined',note:v(f,'note')});await load();toast('Declined')},'Decline')}
+function note(r){openDlg('Note on '+r.ref,'<label>Only you can see this<textarea name="note" rows="3">'+esc(r.admin_note)+'</textarea></label>',async function(f){await call({action:'update',id:r.id,status:r.status,note:v(f,'note')});await load();toast('Note saved')})}
+
+/* ---------- materials and colours ---------- */
+function onShelf(c,m){
+  var name=c.name.toLowerCase().replace(/^matte\s+/,''),g=SP.filter(function(s){return (s.material||'').toLowerCase()===(m?m.name:'').toLowerCase()&&(s.colour||'').toLowerCase().indexOf(name)>-1}).reduce(function(a,s){return a+Math.max(0,num(s.remaining_g))},0);
+  return g;
+}
+function renderOpts(){
+  var box=$('opts');
+  if(!M.length){box.innerHTML='<div class="empty">No materials yet. Add one, then add its colours.</div>';return}
+  box.innerHTML=M.map(function(m,mi){
+    var cols=C.filter(function(c){return c.material_id===m.id});
+    return '<section class="mgroup'+(m.shown?'':' off')+'" aria-label="'+esc(m.name)+'"><div class="mat-h"><div><div class="t">'+esc(m.name)+'</div><div class="sub">'+esc(m.description||'')+'</div></div>'+
+      '<div class="acts" style="margin:0"><label class="switch"><input type="checkbox" data-mat-show="'+m.id+'"'+(m.shown?' checked':'')+'> Shown in shop</label>'+
+      '<button type="button" class="btn sm" data-mat-move="-1" data-id="'+m.id+'"'+(mi===0?' disabled':'')+' aria-label="Move '+esc(m.name)+' up">↑</button><button type="button" class="btn sm" data-mat-move="1" data-id="'+m.id+'"'+(mi===M.length-1?' disabled':'')+' aria-label="Move '+esc(m.name)+' down">↓</button>'+
+      '<button type="button" class="btn sm" data-mat-edit="'+m.id+'">Edit</button><button type="button" class="btn sm" data-col-add="'+m.id+'">+ Colour</button></div></div>'+
+      (cols.length?cols.map(function(c,ci){var g=onShelf(c,m);
+        return '<div class="col'+(c.shown?'':' off')+'"><span class="sw" style="background:'+hex(c.hex)+'" aria-hidden="true"></span><div><div class="nm">'+esc(c.name)+'</div><div class="sub">'+esc(c.hex)+' · '+
+          (g>0?'On the shelf: <b>'+(g>=1000?(g/1000).toFixed(1)+' kg':Math.round(g)+' g')+'</b>':'<span class="warn">No matching spool in the print tracker</span>')+'</div></div>'+
+          '<div class="ctl"><label class="switch"><input type="checkbox" data-col-show="'+c.id+'"'+(c.shown?' checked':'')+' aria-label="Show '+esc(c.name)+' in the shop"> Shown</label>'+
+          '<button type="button" class="btn sm" data-col-move="-1" data-id="'+c.id+'"'+(ci===0?' disabled':'')+' aria-label="Move '+esc(c.name)+' up">↑</button><button type="button" class="btn sm" data-col-move="1" data-id="'+c.id+'"'+(ci===cols.length-1?' disabled':'')+' aria-label="Move '+esc(c.name)+' down">↓</button>'+
+          '<button type="button" class="btn sm" data-col-edit="'+c.id+'">Edit</button></div></div>'}).join(''):'<div class="col"><span></span><span class="sub">No colours yet.</span><span></span></div>')+'</section>'}).join('');
+  $('o-sum').textContent=M.filter(function(m){return m.shown}).length+' of '+M.length+' materials shown';
+  box.querySelectorAll('[data-mat-show]').forEach(function(i){i.onchange=async function(){var m=M.find(function(x){return x.id===i.dataset.matShow});
+    if(!i.checked&&M.filter(function(x){return x.shown}).length===1){i.checked=true;toast('Keep at least one material shown');return}
+    try{chk(await sb.from('shop_materials').update({shown:i.checked}).eq('id',m.id));await load();toast(m.name+(i.checked?' is showing':' is hidden'))}catch(x){toast(x.message);i.checked=!i.checked}}});
+  box.querySelectorAll('[data-col-show]').forEach(function(i){i.onchange=async function(){var c=C.find(function(x){return x.id===i.dataset.colShow});
+    if(!i.checked&&C.filter(function(x){var m=M.find(function(y){return y.id===x.material_id});return x.shown&&m&&m.shown}).length===1){i.checked=true;toast('Keep at least one colour shown');return}
+    try{chk(await sb.from('shop_colours').update({shown:i.checked}).eq('id',c.id));await load();toast(c.name+(i.checked?' is showing':' is hidden'))}catch(x){toast(x.message);i.checked=!i.checked}}});
+  box.querySelectorAll('[data-mat-move]').forEach(function(b){b.onclick=function(){move(M,'shop_materials',b.dataset.id,+b.dataset.matMove)}});
+  box.querySelectorAll('[data-col-move]').forEach(function(b){b.onclick=function(){var c=C.find(function(x){return x.id===b.dataset.id});move(C.filter(function(x){return x.material_id===c.material_id}),'shop_colours',c.id,+b.dataset.colMove)}});
+  box.querySelectorAll('[data-mat-edit]').forEach(function(b){b.onclick=function(){matForm(M.find(function(x){return x.id===b.dataset.matEdit}))}});
+  box.querySelectorAll('[data-col-edit]').forEach(function(b){b.onclick=function(){colForm(C.find(function(x){return x.id===b.dataset.colEdit}))}});
+  box.querySelectorAll('[data-col-add]').forEach(function(b){b.onclick=function(){colForm(null,{material_id:b.dataset.colAdd})}});
+}
+async function move(list,table,id,dir){
+  var i=list.findIndex(function(x){return x.id===id}),j=i+dir;if(j<0||j>=list.length)return;
+  var order=list.slice();var t=order[i];order[i]=order[j];order[j]=t;
+  try{for(var k=0;k<order.length;k++)if(order[k].sort!==k+1)chk(await sb.from(table).update({sort:k+1}).eq('id',order[k].id));await load()}catch(x){toast(x.message)}
+}
+$('add-mat').onclick=function(){matForm()};$('add-col').onclick=function(){colForm()};
+function matForm(m){var e=m||{};
+  openDlg(m?'Edit '+m.name:'Add a material','<label>Name<input name="name" value="'+esc(e.name)+'" placeholder="e.g. PLA, PETG, TPU"></label>'+
+    '<label>Short description (shown to customers)<input name="description" value="'+esc(e.description)+'" placeholder="e.g. Flexible and grippy, good for feet and bumpers"></label>'+
+    (m?'':'<p class="sub" style="margin:0">New materials start hidden. Add their colours, then switch the material on.</p>')+
+    (m&&!C.some(function(c){return c.material_id===m.id})?'<button type="button" class="btn sm dang" id="m-del">Delete this material</button>':''),
+    async function(f){var n=v(f,'name');if(!n)throw new Error('Give the material a name.');
+      if(m)chk(await sb.from('shop_materials').update({name:n,description:v(f,'description')||null}).eq('id',m.id));
+      else{var id=slug(n);if(!id)throw new Error('Use letters or numbers in the name.');if(M.some(function(x){return x.id===id}))throw new Error('There’s already a material called that.');
+        chk(await sb.from('shop_materials').insert({id:id,name:n,description:v(f,'description')||null,shown:false,sort:M.length+1}))}
+      await load();toast('Material saved')});
+  var d=$('m-del');if(d)d.onclick=async function(){try{chk(await sb.from('shop_materials').delete().eq('id',m.id));$('dlg').close();await load();toast('Material deleted')}catch(x){$('d-err').textContent=x.message}};
+}
+function colForm(c,pre){var e=c||pre||{};
+  openDlg(c?'Edit '+c.name:'Add a colour','<div class="two"><label>Name<input name="name" value="'+esc(e.name)+'" placeholder="e.g. Misty blue"></label><label>Material<select name="material_id">'+M.map(function(m){return '<option value="'+m.id+'"'+(m.id===(e.material_id||(M[0]&&M[0].id))?' selected':'')+'>'+esc(m.name)+'</option>'}).join('')+'</select></label></div>'+
+    '<label>Colour on screen<input type="color" name="hex" value="'+hex(e.hex||'#888888')+'" style="height:48px;padding:3px"><span class="hint">Pick the closest match to the real filament.</span></label>'+
+    (c?'<p class="sub" style="margin:0">To stop selling a colour, switch it off rather than deleting it. Baskets that already have it will ask the customer to choose another.</p>':'<label class="switch" style="font-weight:700"><input type="checkbox" name="shown" checked> Show in the shop straight away</label>'),
+    async function(f){var n=v(f,'name');if(!n)throw new Error('Give the colour a name.');var row={name:n,hex:v(f,'hex'),material_id:v(f,'material_id')};
+      if(c)chk(await sb.from('shop_colours').update(row).eq('id',c.id));
+      else{var id=slug(n);if(!id)throw new Error('Use letters or numbers in the name.');if(C.some(function(x){return x.id===id}))id=slug(n+'-'+row.material_id);if(C.some(function(x){return x.id===id}))throw new Error('There’s already a colour called that.');
+        row.id=id;row.shown=f.querySelector('[name=shown]').checked;row.sort=C.filter(function(x){return x.material_id===row.material_id}).length+1;chk(await sb.from('shop_colours').insert(row))}
+      await load();toast('Colour saved')});
+}
+
+(async function(){
+  var s=(await sb.auth.getSession()).data.session;
+  if(!s){$('sub').innerHTML='Please <a href="account.html">log in</a> with your admin account.';return}
+  var r=await sb.rpc('is_admin');
+  if(r.error||!r.data){$('sub').textContent='This account doesn’t have admin access.';return}
+  $('app').hidden=false;load();
+})();
+</script>
+</body>
+</html>

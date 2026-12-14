@@ -5,6 +5,7 @@ Disallow: /admin.html
 Disallow: /admin-orders.html
 Disallow: /admin-printer.html
 Disallow: /admin-business.html
+Disallow: /admin-shop.html
 Disallow: /order.html
 Disallow: /unsubscribe.html
 

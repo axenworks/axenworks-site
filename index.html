@@ -365,7 +365,7 @@ footer{background:var(--mat-deep);color:#c6d6cc;font-size:15px;padding:34px 0 38
         <span class="tape hot">Now open</span>
         <a class="peek" href="print.html" tabindex="-1" aria-hidden="true"><img src="print/cable_bar_5_slot-use-orange.webp" width="720" height="540" alt="" loading="lazy"></a>
         <h2>Print Studio</h2>
-        <p>Organisers for the workshop, garage, garden, kitchen, home and desk, printed to order in eight colours.</p>
+        <p>Organisers for the workshop, garage, garden, kitchen, home and desk, printed to order in a choice of colours.</p>
         <p class="from">65 pieces from <b>£2.99</b>. Posted within 7 days.</p>
         <p class="bench on-paper" data-bench hidden></p>
         <div class="acts"><a class="btn" href="print.html">Shop Print Studio</a></div>
@@ -443,7 +443,7 @@ footer{background:var(--mat-deep);color:#c6d6cc;font-size:15px;padding:34px 0 38
 <section class="sec kraft" id="grow"><div class="wrap grow-in">
   <div>
     <h2 class="hd" data-reveal>Grow herbs on your windowsill</h2>
-    <p class="lead" data-reveal>Each kit has everything you need to start, in a pot we print for you. Choose from four shapes, three sizes and eight colours.</p>
+    <p class="lead" data-reveal>Each kit has everything you need to start, in a pot we print for you. Choose from four shapes, three sizes and a choice of colours.</p>
     <ul class="kit-list" data-stagger>
       <li>A 3D-printed pot with a drain hole</li><li>A packet of seeds: basil, salad leaves, chives or microgreens</li><li>Coir growing pellets, just add water</li><li>A step-by-step card for sowing and care</li>
     </ul>
@@ -657,9 +657,10 @@ AXC_BASKET.load().then(function(CAT){
   var PICKS=['spice_rack_3_tier','cable_bar_5_slot','key_rail_5_peg','phone_stand','socket_rail_quarter_inch_x10','desk_tidy_3_section','plant_pot_120mm','headphone_hook_under_desk','hose_hanger','wall_hook'];
   var colour='orange',names={},rail=document.getElementById('rail'),cards=[];
   CAT.colours.forEach(function(c){names[c.id]=c.name});
+  if(!names[colour])colour=CAT.colours[0].id;
   try{var saved=localStorage.getItem('axc-print-colour');if(names[saved])colour=saved}catch(_){}
   var dots=document.getElementById('rail-dots');
-  dots.innerHTML=CAT.colours.map(function(c){return '<button type="button" data-c="'+c.id+'" aria-label="'+c.name+'" title="'+c.name+'" style="--c:'+c.hex+'"></button>'}).join('');
+  dots.innerHTML=CAT.colours.map(function(c){return '<button type="button" data-c="'+c.id+'" aria-label="'+c.name+(c.materialName?', '+c.materialName:'')+'" title="'+c.name+(c.materialName?' '+c.materialName:'')+'" style="--c:'+c.hex+'"></button>'}).join('');
   PICKS.forEach(function(id){
     var it=B.item(id);if(!it)return;
     var el=document.createElement('article');el.className='prod';
@@ -673,7 +674,7 @@ AXC_BASKET.load().then(function(CAT){
   function paint(){
     document.getElementById('rail-colour-name').textContent=names[colour];
     dots.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.c===colour))});
-    cards.forEach(function(c){c.img.src='print/'+c.it.id+'-use-'+colour+'.webp';c.img.alt=c.it.name+' in '+names[colour].toLowerCase();c.btn.setAttribute('aria-label','Add '+c.it.name+' in '+names[colour].toLowerCase()+' to basket')});
+    cards.forEach(function(c){c.img.src='print/'+c.it.id+'-use-'+(CAT.renders&&CAT.renders[colour]?colour:'white')+'.webp';c.img.alt=c.it.name+' in '+names[colour].toLowerCase();c.btn.setAttribute('aria-label','Add '+c.it.name+' in '+names[colour].toLowerCase()+' to basket')});
   }
   dots.onclick=function(e){var b=e.target.closest('button');if(!b)return;colour=b.dataset.c;try{localStorage.setItem('axc-print-colour',colour)}catch(_){}paint()};
   paint();

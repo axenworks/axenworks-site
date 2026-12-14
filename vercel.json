@@ -22,7 +22,7 @@
       ]
     },
     {
-      "source": "/(admin|admin-orders|admin-printer|admin-business|account|questionnaire)(.html)?",
+      "source": "/(admin|admin-orders|admin-printer|admin-business|admin-shop|account|questionnaire)(.html)?",
       "headers": [
         {
           "key": "X-Robots-Tag",

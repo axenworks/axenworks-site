@@ -144,7 +144,7 @@ terms=f'''
   <h3>What you receive</h3>
   <ul>
     <li>Pictures on our website are computer drawings or illustrations made from our designs. 3D-printed parts have fine layer lines, colours can look slightly different from your screen, and sizes can vary by a millimetre or two. These are normal for the process and are not faults.</li>
-    <li>Our products are made from PETG plastic. Please use them for what they're described for. Kitchen pieces are for holding and storing, not for direct contact with food. Pots are for plants, not for food or drink. Keep them away from heat above about 60°C, such as dishwashers, ovens and hot cars, as they may soften or bend.</li>
+    <li>Our products are made from the plastic shown when you order, such as PETG. Please use them for what they're described for. Kitchen pieces are for holding and storing, not for direct contact with food. Pots are for plants, not for food or drink. Keep them away from heat above about 60°C, such as dishwashers, ovens and hot cars, as they may soften or bend.</li>
     <li>Wall-mounted items need fixings suitable for your wall. They're designed for the everyday loads described on the product page. Please don't hang heavier items from them.</li>
     <li>Products are not toys. Some are small, so keep them away from young children.</li>
   </ul>
@@ -161,6 +161,15 @@ terms=f'''
     <li>We'll refund the price of the items and the standard postage you paid, within 14 days of receiving them back (or proof that you've sent them). We refund to the card you paid with.</li>
     <li>If you cancel an order before we've posted it, we'll refund everything within 14 days.</li>
     <li>We may reduce a refund if an item has been used or handled more than you'd need to check it, for example a pot with soil in it.</li>
+  </ul>
+  <h3>Custom orders</h3>
+  <ul>
+    <li>You can ask us to design something for you, or to print a 3D file you send. Sending a request is free and doesn't commit you to anything.</li>
+    <li>We'll email you a price, including UK postage, and a link to pay. A contract is formed when you pay. If we can't make what you've asked for, we'll tell you and won't charge you.</li>
+    <li>Custom items are made to your specification, so the 14-day right to cancel above doesn't apply to them. If you change your mind after paying but before we start making it, email us and we'll refund you in full. Your rights if something is faulty or not as agreed are not affected.</li>
+    <li>Custom items use the same materials and colours as the shop. Printed sizes can vary by about half a millimetre, so tell us if an exact fit matters.</li>
+    <li>If you send us a file or design, you confirm you have the right to have it printed. We won't print anything unsafe or illegal, or anything that copies someone else's design without permission, and we may decline any request.</li>
+    <li>We won't share or sell the files you send us.</li>
   </ul>
   <h3>If something is faulty</h3>
   <p>Our products must be of satisfactory quality, fit for purpose and as described. If something is faulty or not as described, you can return it within 30 days of delivery for a full refund. After that, you can ask us to repair or replace it, and if that doesn't work, you may be entitled to a refund. We'll pay for returning faulty items. This is in addition to your right to cancel, and nothing in these terms affects your legal rights. Please email us first, with a photo if you can.</p>
@@ -198,6 +207,7 @@ privacy=f'''
     <tr><td><b>Questionnaire answers, logo and photos</b>, including any contact details you want on your website</td><td>To build and run your website</td><td>Contract</td></tr>
     <tr><td><b>Change requests and messages</b> you send us</td><td>To make changes and help you</td><td>Contract</td></tr>
     <tr><td><b>Shop orders:</b> your name, email address, delivery address, what you ordered and your order history. Card details are handled by Stripe</td><td>To make, send and support your order, email your receipt and tracking, and handle cancellations and returns</td><td>Contract; legal obligation (keeping financial records)</td></tr>
+    <tr><td><b>Custom requests:</b> your name, email address, what you describe, and any photos, sketches or 3D files you send. If you go ahead, your delivery address and phone number from Stripe</td><td>To price, design, make and send your custom order, and to reply to material and colour suggestions</td><td>Steps you ask us to take before a contract; contract</td></tr>
     <tr><td><b>Product news sign-ups:</b> name, email and which studios interest you</td><td>To tell you about new products in the studios you chose</td><td>Consent (you can withdraw it any time)</td></tr>
     <tr><td><b>Technical information:</b> such as your IP address and browser, recorded in server logs</td><td>To keep the service secure and working</td><td>Legitimate interests</td></tr>
   </table></div>
@@ -228,6 +238,7 @@ privacy=f'''
     <li><b>Your account and website:</b> while your account is active, and for up to 12 months after your plan ends so you can come back. After that we may delete your website, questionnaire answers and uploads.</li>
     <li><b>Payment and billing records:</b> 6 years, because UK tax law requires it.</li>
     <li><b>Shop orders:</b> 6 years from the order, because UK tax law requires it. Delivery addresses are only used for that order.</li>
+    <li><b>Custom requests:</b> paid custom orders for 6 years, like shop orders. Files, photos and requests that don't go ahead are deleted within 12 months. You can ask us to delete your files sooner.</li>
     <li><b>Product news sign-ups:</b> until you ask us to remove you.</li>
     <li><b>Server logs:</b> kept for a short time by our providers for security, usually no longer than 30 days.</li>
   </ul>
