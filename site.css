@@ -73,3 +73,9 @@
 :root[data-theme="dark"]{--link:#6fcaa5}
 .app main a:not(.btn):not(.shot){color:var(--link)}
 .app .plan-name,.app .order-plan{line-height:1.1}
+
+/* shown when the login service can't be reached (account and questionnaire pages) */
+.offline{max-width:560px;margin:48px auto;padding:28px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.offline h1{font-size:28px;margin:0 0 10px}
+.offline p{margin:0 0 14px}
+.offline-retry{font:inherit;font-weight:700;min-height:44px;padding:10px 20px;border-radius:10px;border:0;background:var(--brand);color:#fff;cursor:pointer}

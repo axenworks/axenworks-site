@@ -11,10 +11,26 @@
   function read(){try{var v=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(v)?v:[]}catch(_){return []}}
   function write(v){try{localStorage.setItem(KEY,JSON.stringify(v))}catch(_){}listeners.forEach(function(f){f()})}
 
+  /* Shown materials and colours from the admin's list (public read). null if it can't be read: catalog.json is used. */
+  var SB='https://cvkgnrrskoptdtojcwvz.supabase.co/rest/v1/',ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN2a2ducnJza29wdGR0b2pjd3Z6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE4MTE2OTksImV4cCI6MjEwNzM4NzY5OX0.WsI6YpOpyd6q4wTV0q5FJzbjs0K3qnDTL4FNhfcbwNg';
+  function options(){
+    var h={headers:{apikey:ANON,Authorization:'Bearer '+ANON}},get=function(t,q){return fetch(SB+t+'?'+q,h).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})};
+    var t=new Promise(function(res){setTimeout(function(){res(null)},4000)});
+    return Promise.race([t,Promise.all([get('shop_materials','select=id,name,description,sort&order=sort'),get('shop_colours','select=id,name,hex,material_id,sort&order=sort')]).then(function(r){
+      var mats={};r[0].forEach(function(m){mats[m.id]=m});
+      var cols=r[1].filter(function(x){return mats[x.material_id]}).sort(function(a,b){return (mats[a.material_id].sort-mats[b.material_id].sort)||(a.sort-b.sort)})
+        .map(function(x){return {id:x.id,name:x.name,hex:x.hex,material:x.material_id,materialName:mats[x.material_id].name}});
+      return cols.length?{materials:r[0],colours:cols}:null;
+    })]).catch(function(){return null});
+  }
   function load(){
     if(catalog)return Promise.resolve(catalog);
     if(loading)return loading;
-    loading=fetch('shop/catalog.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(c){
+    loading=Promise.all([fetch('shop/catalog.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}),options()]).then(function(res){
+      var c=res[0],o=res[1];
+      /* Materials and colours are managed in the admin. The printed renders exist only for the original colours. */
+      c.renders={};c.colours.forEach(function(x){c.renders[x.id]=1});
+      if(o){c.materials=o.materials;c.colours=o.colours}
       catalog=c;
       c.print.categories.forEach(function(g){g.items.forEach(function(it){byId[it.id]=Object.assign({studio:'print',options:['colour']},it)})});
       c.grow.items.forEach(function(it){byId[it.id]=Object.assign({studio:'grow'},it)});
@@ -24,8 +40,8 @@
   }
   function optName(kind,id){
     var list=kind==='colour'?catalog.colours:kind==='style'?catalog.grow.styles:kind==='seed'?catalog.grow.seeds:[];
-    for(var i=0;i<list.length;i++)if(list[i].id===id)return list[i].name;
-    return id;
+    for(var i=0;i<list.length;i++)if(list[i].id===id)return kind==='colour'&&list[i].materialName?list[i].name+' '+list[i].materialName:list[i].name;
+    return kind==='colour'?'This colour is no longer available. Remove it and add it again':id;
   }
   function describe(line){
     var it=byId[line.id];if(!it)return '';
@@ -58,6 +74,13 @@
     onChange:function(f){listeners.push(f)},
     describe:describe,
     open:function(){openDrawer()},
+  };
+  /* The latest day an order placed today leaves us: today plus the dispatch days, moved
+     earlier (never later) off Sundays and the Christmas and New Year bank holidays. */
+  basket.leavesBy=function(days){
+    var d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+(+days||7));
+    for(var i=0;i<4;i++){var md=(d.getMonth()+1)+'-'+d.getDate();if(d.getDay()===0||md==='12-25'||md==='12-26'||md==='1-1')d.setDate(d.getDate()-1);else break}
+    return d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
   };
   window.AXC_BASKET=basket;
 
@@ -139,7 +162,7 @@
     var post=lines.length?postageFor(sub):0,free=freeOver(),gap=free?free-sub:0;
     totEl.innerHTML=lines.length?'<dl class="bk-sum"><dt>Items</dt><dd>'+money(sub)+'</dd><dt>Postage ('+esc(catalog.postage.name)+')</dt><dd>'+(post?money(post):'Free')+'</dd>'+
       '<dt class="bk-total">Total</dt><dd class="bk-total">'+money(sub+post)+'</dd></dl>'+
-      (gap>0?'<p class="bk-free">Add '+money(gap)+' more for free postage.</p>':(free?'<p class="bk-free">You\u2019ve got free postage.</p>':''))+'<p class="bk-small">Made to order in Devon. Dispatched within '+catalog.dispatchDays+' days, then 2 to 3 working days to arrive. UK only. You\u2019ll add your delivery address and pay on the next page.</p>':'';
+      (gap>0?'<p class="bk-free">Add '+money(gap)+' more for free postage.</p>':(free?'<p class="bk-free">You\u2019ve got free postage.</p>':''))+'<p class="bk-small">Made to order in Devon. Order today and it leaves us by <b>'+basket.leavesBy(catalog.dispatchDays)+'</b>, then 2 to 3 working days to arrive. UK only. You\u2019ll add your delivery address and pay on the next page.</p>':'';
     goBtn.hidden=!lines.length;
   }
   /* Same rule as the checkout (supabase/functions/_shared/growth.ts postageFor). */
@@ -185,12 +208,25 @@
       body:JSON.stringify({items:lines.map(function(l){return {id:l.id,qty:l.qty,opts:l.opts}})})})
     .then(function(r){return r.json().then(function(j){if(!r.ok||!j.url)throw new Error(j.error||'');return j})})
     .then(function(j){location.href=j.url})
-    .catch(function(e){msgEl.textContent=e.message||'We couldn’t open checkout. Please try again in a moment.';goBtn.disabled=false});
+    .catch(function(e){msgEl.textContent=(e instanceof TypeError||!e.message)?'We couldn’t reach checkout. Check your connection and try again. Your basket is saved.':e.message;goBtn.disabled=false});
   }
 
   basket.onChange(function(){badge();render()});
   window.addEventListener('storage',function(e){if(e.key===KEY){badge();render()}});
   document.addEventListener('click',function(e){var b=e.target.closest('[data-basket]');if(b){e.preventDefault();openDrawer()}});
-  function ready(){badge();load().then(badge).catch(function(){})}
+  function leaves(){if(!catalog)return;var t=basket.leavesBy(catalog.dispatchDays);document.querySelectorAll('[data-leaves]').forEach(function(e){e.textContent=t;var w=e.closest('[data-leaves-line]');if(w)w.hidden=false})}
+  /* Product details for search engines, built from the price list so they never go stale. */
+  function ld(){
+    var kind=document.body.getAttribute('data-ld');if(!kind||!catalog||document.getElementById('ld-shop'))return;
+    var site=location.origin+'/',list=kind==='print'?[].concat.apply([],catalog.print.categories.map(function(g){return g.items})):catalog.grow.items;
+    var prod=function(it){return {'@type':'Product',name:it.name,description:it.desc||'',sku:it.id,brand:{'@type':'Brand',name:'Axencraft'},
+      image:kind==='print'?site+'print/'+it.id+'-solo-orange.webp':site+'og/grow.png',
+      offers:{'@type':'Offer',price:(it.price/100).toFixed(2),priceCurrency:'GBP',availability:'https://schema.org/MadeToOrder',url:site+kind+'.html',
+        shippingDetails:{'@type':'OfferShippingDetails',shippingDestination:{'@type':'DefinedRegion',addressCountry:'GB'},shippingRate:{'@type':'MonetaryAmount',value:(catalog.postage.pence/100).toFixed(2),currency:'GBP'}}}}};
+    var s=document.createElement('script');s.type='application/ld+json';s.id='ld-shop';
+    s.textContent=JSON.stringify({'@context':'https://schema.org','@type':'ItemList',itemListElement:list.map(function(it,i){return {'@type':'ListItem',position:i+1,item:prod(it)}})});
+    document.head.appendChild(s);
+  }
+  function ready(){badge();load().then(function(){badge();leaves();ld()}).catch(function(){})}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ready);else ready();
 })();

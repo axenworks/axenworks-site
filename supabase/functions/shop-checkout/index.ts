@@ -41,9 +41,15 @@ Deno.serve(async (req) => {
       for (const k of it.options ?? []) {
         const v = String(r?.opts?.[k] ?? "");
         const hit = (lists[k] ?? []).find((x: any) => x.id === v);
-        if (!hit) return reply(400, { error: `Please choose a ${k} for ${it.name}.` });
+        if (!hit) {
+          return reply(400, {
+            error: k === "colour" && v
+              ? `The colour you chose for ${it.name} isn't available right now. Remove it and add it again in another colour.`
+              : `Please choose a ${k} for ${it.name}.`,
+          });
+        }
         opts[k] = v;
-        details.push(hit.name);
+        details.push(k === "colour" && hit.materialName ? `${hit.name} ${hit.materialName}` : hit.name);
       }
       if (it.pack) details.push(it.pack);
       lines.push({ id: it.id, studio: it.studio, name: it.name, details: details.join(" · "), opts, qty, unit_pence: it.price });

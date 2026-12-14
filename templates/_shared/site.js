@@ -10,6 +10,9 @@
   var B = document.body, LV = B.dataset.level, ST = B.dataset.style, PAGE = B.dataset.page || 'home';
   var Q = new URLSearchParams(location.search), TOKEN = Q.get('site'), PENDING = !!TOKEN && Q.get('pending') === '1';
   var LIVE = !/\/templates\//.test(location.pathname);
+  /* "Try it on your business" on axencraft.co.uk shows these template previews in a frame and sends
+     a business name, headline, area and colours to swap in. Template previews only, never live sites. */
+  var TRY = !LIVE && !TOKEN && Q.get('try') === '1' && window.parent !== window;
   var FN = 'https://cvkgnrrskoptdtojcwvz.supabase.co/functions/v1';
   var app = document.getElementById('app'), d, C, SAMPLE = false, artN = 0, INIT = 'A';
   var REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -23,7 +26,7 @@
   /* ---------- small helpers ---------- */
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function paras(t) { return String(t || '').split(/\n\s*\n/).filter(Boolean).map(function (p) { return '<p>' + esc(p).replace(/\n/g, '<br>') + '</p>'; }).join(''); }
-  function href(p) { return TOKEN ? p + (p.indexOf('?') > -1 ? '&' : '?') + 'site=' + encodeURIComponent(TOKEN) + (PENDING ? '&pending=1' : '') : p; }
+  function href(p) { if (TRY) return p + (p.indexOf('?') > -1 ? '&' : '?') + 'try=1'; return TOKEN ? p + (p.indexOf('?') > -1 ? '&' : '?') + 'site=' + encodeURIComponent(TOKEN) + (PENDING ? '&pending=1' : '') : p; }
   function tel(p) { return String(p).replace(/[^\d+]/g, ''); }
   function arr(x) { return Array.isArray(x) ? x : []; }
   function photos() { return arr(d.gallery).filter(function (g) { return g && (g.src || SAMPLE); }); }
@@ -471,7 +474,27 @@
   }
 
   var src = TOKEN ? FN + '/site-data?token=' + encodeURIComponent(TOKEN) + (PENDING ? '&pending=1' : '') : (LIVE ? '/site.json' : 'site.json');
-  fetch(src, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('not found'); return r.json(); }).then(render).catch(function () {
+  function tryOn(base) {
+    function clip(v, n) { return typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, n) : ''; }
+    function apply(t) {
+      var m = JSON.parse(JSON.stringify(base)), name = clip(t.business_name, 60), line = clip(t.trust_line, 70), head = clip(t.tagline, 90);
+      if (name) m.business_name = name;
+      if (line) { m.trust_line = line; m.intro = ''; }
+      if (head) m.tagline = head;
+      var c = t.colours || {};
+      if (hex(c.main) && hex(c.accent)) m.colours = { main: c.main, accent: c.accent };
+      [].forEach.call(document.querySelectorAll('dialog.lb'), function (x) { x.remove(); });
+      render(m);
+    }
+    addEventListener('message', function (e) {
+      if (e.origin !== location.origin || e.source !== window.parent || !e.data || e.data.type !== 'axc-try') return;
+      apply(e.data.data || {});
+    });
+    render(base);
+    window.parent.postMessage({ type: 'axc-try-ready' }, location.origin);
+  }
+
+  fetch(src, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('not found'); return r.json(); }).then(TRY ? tryOn : render).catch(function () {
     app.innerHTML = '<p style="padding:48px 24px;font:18px/1.5 system-ui,sans-serif;max-width:560px;margin:10vh auto">' + (TOKEN ? 'This preview link isn’t working. Please open it again from your account.' : 'Sorry, this website could not load. Please try again shortly.') + '</p>';
   });
 })();

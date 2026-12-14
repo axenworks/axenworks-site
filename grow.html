@@ -40,7 +40,7 @@ button:disabled{opacity:.6;cursor:wait}
 .top nav a{text-decoration:none;color:#d6e6dc;white-space:nowrap;padding:10px 0}
 .top nav a:hover{color:#fff;text-decoration:underline}
 .top nav a[aria-current]{color:#fff;font-weight:700}
-@media(max-width:720px){.top nav a{display:none}.brand{font-size:24px}}
+@media(max-width:900px){.top nav a:not(.login){display:none}.brand{font-size:24px}}
 .intro{padding:clamp(22px,4vw,44px) 0 clamp(40px,6vw,72px);display:grid;gap:18px;justify-items:start}
 .intro h1{font-size:clamp(46px,6.6vw,92px);line-height:.88;color:#fff}
 .intro p{font-size:clamp(18px,1.7vw,20px);max-width:54ch;color:#d6e6dc}
@@ -74,6 +74,7 @@ legend span{font-weight:400;color:var(--muted)}
 .styles svg{width:100%;height:auto;max-height:84px;display:block;margin:0 auto 4px}
 @media(max-width:420px){.styles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .swatches{display:flex;flex-wrap:wrap;gap:10px}
+.swatches .mat-l{flex-basis:100%;font-size:13px;font-weight:700;color:var(--muted);margin-top:4px}
 .swatches .choice label{width:44px;height:44px;padding:0;border-radius:50%;border:0;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.28),inset 0 6px 8px -3px rgba(255,255,255,.55)}
 .swatches .choice input:checked+label{outline:3px solid var(--hot);outline-offset:3px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.28)}
 .seeds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -169,12 +170,12 @@ footer{background:var(--mat-deep);color:#c6d6cc;font-size:15px;padding:30px 0 34
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
-<body data-shopbar>
+<body data-shopbar data-ld="grow">
 <header class="mat">
   <div class="wrap">
     <div class="top">
       <a href="index.html" class="brand"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M3 27 15 3l12 24z" fill="none" stroke="#ff5a2b" stroke-width="3.2" stroke-linejoin="round"/><path d="M10.5 20h9" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg>Axencraft</a>
-      <nav aria-label="Main"><a href="index.html#templates">Digital Studio</a><a href="print.html">Print Studio</a><a href="grow.html" aria-current="page">Grow Studio</a><a href="account.html">Log in</a><button type="button" class="bk-btn" data-basket aria-label="Basket"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h12l-1 10H5z"/><path d="M7 7V5.5a3 3 0 0 1 6 0V7" stroke-linecap="round"/></svg><span class="bk-t">Basket</span> <span class="bk-count">0</span></button></nav>
+      <nav aria-label="Main"><a href="website.html">Digital Studio</a><a href="print.html">Print Studio</a><a href="grow.html" aria-current="page">Grow Studio</a><a href="account.html" class="login">Log in</a><button type="button" class="bk-btn" data-basket aria-label="Basket"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h12l-1 10H5z"/><path d="M7 7V5.5a3 3 0 0 1 6 0V7" stroke-linecap="round"/></svg><span class="bk-t">Basket</span> <span class="bk-count">0</span></button></nav>
     </div>
     <div class="intro">
       <span class="tape">Grow your own</span>
@@ -221,21 +222,21 @@ footer{background:var(--mat-deep);color:#c6d6cc;font-size:15px;padding:30px 0 34
   <div class="egrid" id="egrid"></div>
   <p class="note">Pictures on this page are illustrations, not photographs. Printed parts have fine layer lines and colours can look a little different on your screen. Every pot has a drain hole. The pots are for growing plants, not for holding food or drink. Seeds can vary with the season. If a variety runs out, we'll email you before swapping it.</p>
 </div></section>
-</main>
 
 <section class="how mat" id="ordering"><div class="wrap">
   <h2>How ordering works</h2>
   <ol>
     <li><b>Build your kit</b><span>Choose the size, shape, colour and seeds. Add pots and extras if you like.</span></li>
     <li><b>Pay securely</b><span>Checkout is handled by Stripe. Postage is <span data-postage>£3.99</span> per order, or free over <span data-free>£25</span>. UK only.</span></li>
-    <li><b>We print and pack it</b><span>Your pot is printed for you. Your order leaves us within <span data-days>7</span> days.</span></li>
+    <li><b>We print and pack it</b><span>Your pot is printed for you. Your order leaves us within <span data-days>7</span> days. <span data-leaves-line hidden>Order today and it leaves us by <b data-leaves></b>.</span></span></li>
     <li><b>Start growing</b><span>Royal Mail Tracked 48 takes 2 to 3 working days. The card in the box shows you what to do.</span></li>
   </ol>
 </div></section>
 
 <section class="wrap" style="padding-top:56px;padding-bottom:56px"><div data-news="grow"></div></section>
+</main>
 <footer><div class="wrap foot">
-  <nav aria-label="Footer"><a href="index.html">Digital Studio</a><a href="print.html">Print Studio</a><a href="grow.html">Grow Studio</a><a href="account.html">Log in</a><a href="mailto:support@axencraft.co.uk">support@axencraft.co.uk</a></nav>
+  <nav aria-label="Footer"><a href="website.html">Digital Studio</a><a href="print.html">Print Studio</a><a href="grow.html">Grow Studio</a><a href="account.html">Log in</a><a href="mailto:support@axencraft.co.uk">support@axencraft.co.uk</a></nav>
   <nav aria-label="Legal"><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="cookies.html">Cookies</a></nav>
   <p>© Axencraft is a trading name of Freddie Joseph Green, sole trader. Upover, Stockleigh English, Crediton, EX17 4DD.</p>
 </div></footer>
@@ -255,7 +256,7 @@ AXC_BASKET.load().then(function(CAT){
   var kits=G.items.filter(function(i){return i.type==='kit'||i.type==='set'});
   var st={size:'kit_7_5',style:'classic',colour:'green',seed:G.seeds[0].id};
   try{var saved=JSON.parse(localStorage.getItem('axc-grow')||'{}');Object.keys(st).forEach(function(k){if(saved[k])st[k]=saved[k]})}catch(_){}
-  if(!B.item(st.size))st.size='kit_7_5';if(!sname[st.style])st.style='classic';if(!hex[st.colour])st.colour='green';
+  if(!B.item(st.size))st.size='kit_7_5';if(!sname[st.style])st.style='classic';if(!hex[st.colour])st.colour=hex.green?'green':CAT.colours[0].id;
   if(!G.seeds.some(function(s){return s.id===st.seed}))st.seed=G.seeds[0].id;
 
   function radio(name,val,label,checked){
@@ -265,8 +266,10 @@ AXC_BASKET.load().then(function(CAT){
     return radio('size',k.id,'<b>'+k.name.replace('Grow kit, ','')+'</b><span class="p">'+money(k.price)+(k.was?' <s>'+money(k.was)+'</s>':'')+'</span><span>'+k.desc+'</span>',k.id===st.size);
   }).join('');
   document.getElementById('seeds').innerHTML=G.seeds.map(function(s){return radio('seed',s.id,'<b>'+s.name+'</b>',s.id===st.seed)}).join('');
+  var lastMat=null,many=(CAT.materials||[]).length>1;
   document.getElementById('colours').innerHTML=CAT.colours.map(function(c){
-    return '<div class="choice"><input type="radio" name="colour" id="colour-'+c.id+'" value="'+c.id+'"'+(c.id===st.colour?' checked':'')+' aria-label="'+c.name+'"><label for="colour-'+c.id+'" title="'+c.name+'" style="--c:'+c.hex+'"></label></div>';
+    var lab=many&&c.materialName!==lastMat?'<span class="mat-l">'+c.materialName+'</span>':'';lastMat=c.materialName;
+    return lab+'<div class="choice"><input type="radio" name="colour" id="colour-'+c.id+'" value="'+c.id+'"'+(c.id===st.colour?' checked':'')+' aria-label="'+c.name+(c.materialName?', '+c.materialName:'')+'"><label for="colour-'+c.id+'" title="'+c.name+(c.materialName?' '+c.materialName:'')+'" style="--c:'+c.hex+'"></label></div>';
   }).join('');
   document.getElementById('contents').innerHTML=G.kitContents.map(function(t){return '<li>'+t+'</li>'}).join('');
 

@@ -5,6 +5,7 @@ import { admin, stripe } from "../_shared/stripe.ts";
 import { planFromPrice } from "../_shared/plans.ts";
 import { markPaid } from "../_shared/shop.ts";
 import { creditPack } from "../_shared/ai-credits.ts";
+import { markCustomPaid } from "../_shared/custom.ts";
 
 const ts = (s?: number | null) => (s ? new Date(s * 1000).toISOString() : null);
 
@@ -92,6 +93,8 @@ Deno.serve(async (req) => {
         if (obj?.metadata?.kind === "shop") await markPaid(await stripe(`checkout/sessions/${obj.id}`, undefined, "GET"));
         // AI Edit packs bought from the account page.
         if (obj?.metadata?.kind === "ai_credits") await creditPack(admin(), await stripe(`checkout/sessions/${obj.id}`, undefined, "GET"));
+        // Custom print quotes, paid through a payment link (its metadata is copied onto the session).
+        if (obj?.metadata?.kind === "custom") await markCustomPaid(await stripe(`checkout/sessions/${obj.id}`, undefined, "GET"));
         break;
       case "customer.subscription.created":
       case "customer.subscription.updated":
