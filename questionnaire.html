@@ -93,6 +93,8 @@ ol.next{margin:0;padding-left:20px;display:grid;gap:8px}
 a.btn{display:inline-block;font-weight:600;padding:13px 22px;border-radius:999px;background:var(--blue);color:#fff;text-decoration:none}
 @media(max-width:520px){.nav button{padding:13px 18px}.box{padding:20px}}
 footer.mini{text-align:center;padding:24px 20px 32px;font-size:14px;color:var(--muted)}footer.mini a{color:var(--muted)}
+.keep{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:0;padding:12px 14px;border-radius:10px;background:color-mix(in srgb,var(--brand) 8%,var(--card));border:1px solid color-mix(in srgb,var(--brand) 30%,var(--line))}
+.keep button{font:inherit;font-weight:700;min-height:44px;padding:8px 16px;border-radius:9px;border:0;background:var(--brand);color:#fff;cursor:pointer}
 </style>
 <link rel="stylesheet" href="site.css">
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
@@ -133,6 +135,7 @@ footer.mini{text-align:center;padding:24px 20px 32px;font-size:14px;color:var(--
       <!-- 1 Template -->
       <div class="step box" data-title="Style">
         <div><h2>Pick a style</h2><p class="muted" style="margin:0" id="tpl-intro">Tap a style to select it. These previews show your plan's version with a sample business. Your colours, words and photos will make it your own, and you can change your mind later.</p></div>
+        <p class="keep" id="tpl-keep" hidden><span id="tpl-keep-t"></span> <button type="button" id="tpl-keep-go">Keep it and continue</button></p>
         <div class="templates" role="radiogroup" aria-label="Style" id="tpl-list"></div>
       </div>
 
@@ -541,6 +544,11 @@ $('next').onclick=async function(){
     if(TEMPLATE_NAMES[pre]){project.template=pre;queueSave()}
   }
   fill();view('form');renderUploads();
+  if(project.template&&TEMPLATE_NAMES[project.template]){
+    $('tpl-keep-t').innerHTML='<b>'+TEMPLATE_NAMES[project.template]+'</b> is selected, the style you chose earlier.';$('tpl-keep').hidden=false;
+    $('tpl-keep-go').onclick=function(){$('next').click()};
+    document.querySelectorAll('#tpl-list input[name=template]').forEach(function(r){r.addEventListener('change',function(){$('tpl-keep').hidden=true})});
+  }
   var saved=0;try{saved=+localStorage.getItem('axw-q-step')||0}catch(_){}
   go(saved,true);
 })();
