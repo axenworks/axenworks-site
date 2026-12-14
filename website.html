@@ -306,6 +306,65 @@ footer{background:var(--mat-deep);color:#c6d6cc;font-size:15px;padding:34px 0 38
 .foot nav{display:flex;flex-wrap:wrap;gap:6px 20px}
 .foot a{color:#fff;display:inline-block;padding:10px 0}
 .foot p{flex-basis:100%;max-width:70ch}
+/* ---------- try it on your business ---------- */
+.tryon{padding:clamp(64px,8vw,112px) 0}
+.tryon h2.hd{color:#fff;font-size:clamp(38px,5.4vw,68px);line-height:.92}
+.tryon.mat{background-color:var(--mat-deep);border-top:8px solid var(--tape)}
+.try-in{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:clamp(24px,3.4vw,48px);align-items:start;margin-top:34px}
+.try-form{position:relative;background:#fbfbf8;color:#15201b;border-radius:4px;padding:30px 24px 24px;box-shadow:var(--sh-paper);display:grid;gap:18px}
+.try-form::before{content:"";position:absolute;top:-12px;left:36px;width:92px;height:24px;background:var(--tape);opacity:.92;transform:rotate(-3deg)}
+.try-form label,.try-form .q{display:grid;gap:6px;font-weight:700;font-size:15px}
+.try-form .q>span{display:block}
+.try-form input[type=text]{font:inherit;font-weight:400;font-size:17px;padding:11px 12px;border:2px solid #c9d1c8;border-radius:8px;background:#fff;color:#15201b;width:100%}
+.try-form input[type=text]:focus{border-color:var(--mat)}
+.try-form input::placeholder{color:#7b857e}
+.styles-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
+.styles-pick button,.lvl button{font:inherit;font-weight:700;font-size:15px;color:#15201b;background:#fff;border:2px solid #c9d1c8;border-radius:8px;cursor:pointer;min-height:44px}
+.styles-pick button{display:flex;align-items:center;gap:8px;padding:6px 10px 6px 6px;text-align:left}
+.styles-pick i{flex:none;width:20px;height:28px;border-radius:2px;background:linear-gradient(135deg,var(--a) 0 58%,var(--b) 58%);box-shadow:0 0 0 1px rgba(0,0,0,.14)}
+.styles-pick button[aria-pressed="true"],.lvl button[aria-pressed="true"]{border-color:var(--mat);background:var(--mat);color:#fff}
+.lvl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.lvl button{display:grid;padding:6px 8px;line-height:1.2}
+.lvl button small{font-weight:400;font-size:13px;opacity:.8}
+.cols{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+.cols label{display:flex;align-items:center;gap:10px;font-weight:400;font-size:15px}
+.cols input[type=color]{width:44px;height:44px;padding:2px;border:2px solid #c9d1c8;border-radius:8px;background:#fff;cursor:pointer}
+.cols .reset{font:inherit;font-size:15px;font-weight:700;background:none;border:0;padding:10px 0;color:var(--mat);text-decoration:underline;text-underline-offset:.2em;cursor:pointer}
+.cols .reset[hidden]{display:none}
+.try-go{display:grid;gap:8px;padding-top:4px;border-top:1px dashed #c9d1c8}
+.try-go .btn{width:100%;margin-top:14px}
+.try-go p{font-size:14px;color:#55605a;margin:0}
+.try-view{min-width:0;position:sticky;top:20px}
+.browser{background:#fff;border-radius:8px;padding:0 8px 8px;box-shadow:var(--sh-paper)}
+.browser .bar{display:flex;align-items:center;gap:6px;height:46px;padding:0 4px;color:#55605a;font-size:14px}
+.browser .bar>i{width:9px;height:9px;border-radius:50%;background:#cfd6d2;flex:none}
+.browser .addr{flex:1;min-width:0;margin:0 6px 0 10px;padding:6px 12px;border-radius:999px;background:#eef1ed;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;color:#2c3530}
+.browser .addr svg{vertical-align:-2px;margin-right:6px;color:#14503c}
+.dev{display:inline-flex;gap:2px;padding:3px;border-radius:8px;background:#eef1ed;flex:none}
+.dev button{font:inherit;font-size:14px;font-weight:700;color:#2c3530;background:none;border:0;border-radius:6px;padding:6px 10px;min-height:36px;cursor:pointer}
+.dev button[aria-pressed="true"]{background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.18);color:#14503c}
+.stage{position:relative;overflow:hidden;border-radius:4px;background:#eef0ec;aspect-ratio:1280/860}
+.stage iframe{position:absolute;top:0;left:0;width:1280px;height:860px;border:0;transform-origin:0 0;background:#fff}
+.stage.phone{aspect-ratio:auto;height:min(720px,78vh);background:#dfe4dd;display:grid;place-items:center}
+.stage.phone iframe{position:relative;width:390px;height:calc(100% - 32px);border-radius:26px;box-shadow:0 0 0 10px #15201b,0 30px 40px -24px rgba(0,0,0,.6);transform:none!important}
+.stage .busy{position:absolute;inset:auto 12px 12px auto;background:rgba(21,32,27,.88);color:#fff;font-size:13px;font-weight:700;padding:6px 10px;border-radius:6px;opacity:0;transition:opacity .2s}
+.stage.loading .busy{opacity:1}
+.try-cap{margin-top:14px;font-size:15px;color:#d6e6dc;max-width:70ch}
+@media(max-width:940px){.try-in{grid-template-columns:1fr}.try-view{position:static;order:-1}}
+@media(max-width:560px){.browser .bar>i{display:none}.browser .addr{margin-left:0;font-size:13px}.stage.phone{height:540px}.stage.phone iframe{width:min(390px,100% - 28px)}}
+/* plan finder */
+.finder{margin:0 0 30px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px 22px;box-shadow:var(--sh-card);display:grid;gap:16px}
+.finder h3{font-size:24px;line-height:1.1}
+.finder fieldset{border:0;margin:0;padding:0;display:grid;gap:8px}
+.finder legend{font-weight:700;padding:0;margin-bottom:8px}
+.finder .opts{display:flex;flex-wrap:wrap;gap:8px}
+.finder .opts button{font:inherit;font-size:16px;font-weight:600;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:999px;padding:8px 16px;min-height:44px;cursor:pointer;text-align:left}
+.finder .opts button:hover{border-color:var(--brand)}
+.finder .opts button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
+.finder output{display:block;font-size:17px}
+.finder output:empty{display:none}
+.plan.match{outline:4px solid var(--hot);outline-offset:6px}
+.plan .tape.fits{position:absolute;top:-14px;left:18px;right:auto;width:auto;transform:rotate(-2deg)}
 </style>
 <link rel="stylesheet" href="motion.css">
 <script>document.documentElement.classList.add("js")</script>
@@ -317,16 +376,16 @@ footer{background:var(--mat-deep);color:#c6d6cc;font-size:15px;padding:34px 0 38
   <div class="wrap">
     <div class="top">
       <a href="index.html" class="brand"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M3 27 15 3l12 24z" fill="none" stroke="#ff5a2b" stroke-width="3.2" stroke-linejoin="round"/><path d="M10.5 20h9" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg>Axencraft</a>
-      <nav aria-label="Main"><a href="website.html">Digital Studio</a><a href="print.html">Print Studio</a><a href="grow.html">Grow Studio</a><a href="#faq">Questions</a><a href="account.html" class="login">Log in</a><button type="button" class="bk-btn" data-basket aria-label="Basket"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h12l-1 10H5z"/><path d="M7 7V5.5a3 3 0 0 1 6 0V7" stroke-linecap="round"/></svg><span class="bk-t">Basket</span> <span class="bk-count">0</span></button></nav>
+      <nav aria-label="Main"><a href="website.html" aria-current="page">Digital Studio</a><a href="print.html">Print Studio</a><a href="grow.html">Grow Studio</a><a href="#faq">Questions</a><a href="account.html" class="login">Log in</a><button type="button" class="bk-btn" data-basket aria-label="Basket"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h12l-1 10H5z"/><path d="M7 7V5.5a3 3 0 0 1 6 0V7" stroke-linecap="round"/></svg><span class="bk-t">Basket</span> <span class="bk-count">0</span></button></nav>
     </div>
     <div class="intro">
       <div>
         <h1 class="printed"><span class="ink">A website, built for you</span><span class="nozzle" aria-hidden="true"><i></i></span></h1>
         <p>Pick a style, answer a few questions and we build your website and host it. Once it's live, change your words, prices and colours yourself just by typing what you want. £50 to set up, then from £19.99 a month once you're live.</p>
-        <div class="acts"><a class="btn hot" href="#pricing">See plans and prices</a><a class="more" href="index.html#templates">Browse the 7 styles</a></div>
+        <div class="acts"><a class="btn hot" href="#pricing">See plans and prices</a><a class="more" href="#try">Try the 7 styles with your name</a></div>
       </div>
       <div class="still" aria-label="A sample website">
-        <a class="screen" href="#templates" data-depth="10" aria-label="A sample website. See all the website styles">
+        <a class="screen" href="#try" data-depth="10" aria-label="A sample website. Try every style with your business name">
           <span class="bar" aria-hidden="true"><i></i><i></i><i></i><b id="screen-name">Rustic style, shown as a farm shop</b></span>
           <span class="view"><iframe id="screen-frame" tabindex="-1" aria-hidden="true" title="" src="templates/standard-rustic/"></iframe></span>
         </a>
@@ -336,6 +395,43 @@ footer{background:var(--mat-deep);color:#c6d6cc;font-size:15px;padding:34px 0 38
 </header>
 
 <main>
+
+<section class="tryon mat" id="try" aria-labelledby="try-h"><div class="wrap">
+  <h2 class="hd" id="try-h" data-reveal>See your name on it</h2>
+  <p class="lead" data-reveal>Type your business name and choose a style. A real Axencraft website rebuilds around you as you type. The rest of the words are a sample until you fill in your own.</p>
+  <div class="try-in">
+    <form class="try-form" id="try-form" autocomplete="off" onsubmit="return false">
+      <label>Business name<input type="text" id="t-name" maxlength="60" placeholder="Moorland Bakery" autocomplete="organization"></label>
+      <label>What you do, and where<input type="text" id="t-line" maxlength="70" placeholder="Bakery in Crediton"></label>
+      <label>Your headline<input type="text" id="t-head" maxlength="90" placeholder="Bread baked before the town wakes up"></label>
+      <div class="q" role="group" aria-labelledby="t-style-l"><span id="t-style-l">Style</span><div class="styles-pick" id="t-styles"></div></div>
+      <div class="q" role="group" aria-labelledby="t-lvl-l"><span id="t-lvl-l">Plan</span><div class="lvl" id="t-lvl">
+        <button type="button" data-level="starter" aria-pressed="false">Starter<small>1 page</small></button>
+        <button type="button" data-level="standard" aria-pressed="true">Standard<small>5 pages</small></button>
+        <button type="button" data-level="pro" aria-pressed="false">Pro<small>8 pages</small></button>
+      </div></div>
+      <div class="q" role="group" aria-labelledby="t-col-l"><span id="t-col-l">Colours</span><div class="cols">
+        <label><input type="color" id="t-main">Main</label>
+        <label><input type="color" id="t-accent">Second</label>
+        <button type="button" class="reset" id="t-reset" hidden>Use the style’s colours</button>
+      </div></div>
+      <div class="try-go">
+        <a class="btn hot" href="#pricing" id="t-go">Start with this style</a>
+        <p>We keep what you type on this device only, and fill it in for you when you get to the questionnaire.</p>
+      </div>
+    </form>
+    <div class="try-view">
+      <div class="browser">
+        <div class="bar"><i></i><i></i><i></i>
+          <span class="addr"><svg width="12" height="13" viewBox="0 0 12 13" aria-hidden="true"><rect x="1" y="6" width="10" height="7" rx="1.5" fill="currentColor"/><path d="M3.5 6V4.2a2.5 2.5 0 0 1 5 0V6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span id="t-addr">yourbusiness.axencraft.co.uk</span></span>
+          <span class="dev" role="group" aria-label="Preview size"><button type="button" data-dev="desk" aria-pressed="true">Computer</button><button type="button" data-dev="phone" aria-pressed="false">Phone</button></span>
+        </div>
+        <div class="stage" id="t-stage"><iframe id="t-frame" title="Preview of your website"></iframe><span class="busy" aria-hidden="true">Loading style...</span></div>
+      </div>
+      <p class="try-cap" id="t-cap" aria-live="polite"></p>
+    </div>
+  </div>
+</div></section>
 <section class="sec" id="how"><div class="wrap">
   <h2 class="hd" data-reveal>How it works</h2>
   <p class="lead" data-reveal>Five steps, from choosing a style to going live. Your first draft is ready to preview within 7 days of finishing the questionnaire.</p>
@@ -347,7 +443,7 @@ footer{background:var(--mat-deep);color:#c6d6cc;font-size:15px;padding:34px 0 38
       <li><span class="tape who">You</span><b>Preview and ask for changes</b><p>A private preview link. Ask for as many changes as you like, free.</p></li>
       <li><span class="tape who us">Axencraft</span><b>We put it live</b><p>We host it at your own web address. Monthly billing starts now.</p></li>
     </ol>
-    <div class="acts"><a class="btn" href="#pricing">See plans and prices</a><a class="more" href="index.html#templates">Browse the 7 styles</a></div>
+    <div class="acts"><a class="btn" href="#pricing">See plans and prices</a><a class="more" href="#try">Try the 7 styles with your name</a></div>
   </div>
 </div></section>
 
@@ -357,6 +453,19 @@ footer{background:var(--mat-deep);color:#c6d6cc;font-size:15px;padding:34px 0 38
   <div class="paynow" role="note" data-stagger>
     <div><b class="tape">£50 today</b><span>One-off setup fee to design and build your website.</span></div>
     <div><b class="tape">£0 a month until you're live</b><span>Payments for your plan only start once your website is live<span class="trial-txt"></span>.</span></div>
+  </div>
+  <div class="finder" id="finder">
+    <h3>Not sure which plan?</h3>
+    <fieldset><legend>How much do you want to show?</legend><div class="opts" data-q="size">
+      <button type="button" data-v="starter" aria-pressed="false">One page is plenty</button>
+      <button type="button" data-v="standard" aria-pressed="false">A few pages with photos and reviews</button>
+      <button type="button" data-v="pro" aria-pressed="false">Lots, including past work and FAQs</button>
+    </div></fieldset>
+    <fieldset><legend>Do customers book appointments or jobs with you?</legend><div class="opts" data-q="book">
+      <button type="button" data-v="pro" aria-pressed="false">Yes, I’d like a booking form</button>
+      <button type="button" data-v="" aria-pressed="false">No, they just get in touch</button>
+    </div></fieldset>
+    <output id="finder-out" aria-live="polite"></output>
   </div>
     <div class="cycle" role="group" aria-label="How often you pay">
     <button type="button" id="cy-month" aria-pressed="true">Monthly</button>
@@ -408,9 +517,9 @@ footer{background:var(--mat-deep);color:#c6d6cc;font-size:15px;padding:34px 0 38
     </div>
   </div>
 </div></section>
-</main>
 
 <section class="wrap" style="padding-top:56px;padding-bottom:56px"><div data-news="digital"></div></section>
+</main>
 <footer><div class="wrap foot">
   <nav aria-label="Footer"><a href="website.html">Digital Studio</a><a href="print.html">Print Studio</a><a href="grow.html">Grow Studio</a><a href="#faq">Questions</a><a href="account.html">Log in</a><a href="mailto:support@axencraft.co.uk">support@axencraft.co.uk</a></nav>
   <nav aria-label="Legal"><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="cookies.html">Cookies</a></nav>
@@ -451,6 +560,105 @@ fetch(SB_URL+"/rest/v1/rpc/public_trial_days",{method:"POST",headers:{"Content-T
   }
   document.getElementById('cy-month').onclick=function(){yr=false;draw()};
   document.getElementById('cy-year').onclick=function(){yr=true;draw()};
+})();
+</script>
+<script>
+/* Try it on your business: a real template, re-rendered with the visitor's name, headline and colours. */
+(function(){
+  var STYLES=[['classic','Classic','#1d2b4f','#b08a3e','an accountancy practice'],['bold','Bold','#d7261e','#ffcd1f','a garage'],['minimal','Minimal','#22262b','#4f7f72','a ceramics studio'],
+    ['playful','Playful','#4b3bd6','#ffb72b','a dog groomer'],['modern','Modern','#2f54ff','#12c99b','a phone repair shop'],['rustic','Rustic','#7d2a20','#d79a2b','a farm shop'],['editorial','Editorial','#8f1d3f','#e9b8a8','a wedding florist']];
+  var LEVELS={starter:'Starter',standard:'Standard',pro:'Pro'},BY={};STYLES.forEach(function(x){BY[x[0]]=x});
+  var $=function(id){return document.getElementById(id)};
+  var frame=$('t-frame'),stage=$('t-stage'),name=$('t-name'),line=$('t-line'),head=$('t-head'),main=$('t-main'),acc=$('t-accent'),reset=$('t-reset');
+  var st={style:'rustic',level:'standard',business_name:'',trust_line:'',tagline:'',colours:null},ready=false,dev='desk';
+  try{var saved=JSON.parse(localStorage.getItem('axc-try')||'null');if(saved&&typeof saved==='object')Object.keys(st).forEach(function(k){if(saved[k]!=null)st[k]=saved[k]})}catch(_){}
+  try{var ch=localStorage.getItem('axc-style');if(BY[ch])st.style=ch}catch(_){}
+  if(!BY[st.style])st.style='rustic';if(!LEVELS[st.level])st.level='standard';
+  var q=new URLSearchParams(location.search);if(BY[q.get('style')])st.style=q.get('style');
+  name.value=st.business_name;line.value=st.trust_line;head.value=st.tagline;
+
+  var box=$('t-styles');
+  STYLES.forEach(function(x){
+    var b=document.createElement('button');b.type='button';b.dataset.style=x[0];
+    b.innerHTML='<i style="--a:'+x[2]+';--b:'+x[3]+'" aria-hidden="true"></i>'+x[1];
+    b.onclick=function(){st.style=x[0];load()};box.appendChild(b);
+  });
+  document.querySelectorAll('#t-lvl button').forEach(function(b){b.onclick=function(){st.level=b.dataset.level;load()}});
+
+  function slug(s){return (s||'').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/&/g,'and').replace(/[^a-z0-9]+/g,'').slice(0,40)}
+  function save(){try{localStorage.setItem('axc-try',JSON.stringify(st))}catch(_){}}
+  function data(){return {business_name:st.business_name,trust_line:st.trust_line,tagline:st.tagline,colours:st.colours}}
+  function send(){if(ready&&frame.contentWindow)frame.contentWindow.postMessage({type:'axc-try',data:data()},location.origin)}
+  function paint(){
+    box.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.style===st.style))});
+    document.querySelectorAll('#t-lvl button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.level===st.level))});
+    var s=BY[st.style],c=st.colours||{main:s[2],accent:s[3]};main.value=c.main;acc.value=c.accent;reset.hidden=!st.colours;
+    $('t-addr').textContent=(slug(st.business_name)||'yourbusiness')+'.axencraft.co.uk';
+    $('t-cap').textContent=s[1]+' style, '+LEVELS[st.level]+' plan. '+(st.business_name?'Your name and headline, with sample words from '+s[4]+'.':'Shown as '+s[4]+' until you type your own name.')+(st.level==='starter'?'':' Click around inside to see every page.');
+  }
+  function load(){
+    ready=false;stage.classList.add('loading');
+    frame.src='templates/'+st.level+'-'+st.style+'/index.html?try=1';
+    paint();save();
+  }
+  var t;
+  function typed(){
+    st.business_name=name.value;st.trust_line=line.value;st.tagline=head.value;
+    paint();clearTimeout(t);t=setTimeout(function(){send();save()},120);
+  }
+  [name,line,head].forEach(function(i){i.addEventListener('input',typed)});
+  function picked(){st.colours={main:main.value,accent:acc.value};paint();send();save()}
+  main.addEventListener('input',picked);acc.addEventListener('input',picked);
+  reset.onclick=function(){st.colours=null;paint();send();save();main.focus()};
+
+  addEventListener('message',function(e){
+    if(e.origin!==location.origin||e.source!==frame.contentWindow||!e.data||e.data.type!=='axc-try-ready')return;
+    ready=true;stage.classList.remove('loading');send();
+  });
+
+  /* computer-sized preview scaled to fit, or a real phone width */
+  function fit(){if(dev==='desk'){var w=stage.clientWidth;if(w)frame.style.transform='scale('+(w/1280)+')'}}
+  if('ResizeObserver' in window)new ResizeObserver(fit).observe(stage);addEventListener('resize',fit);
+  document.querySelectorAll('.dev button').forEach(function(b){b.onclick=function(){
+    dev=b.dataset.dev;stage.classList.toggle('phone',dev==='phone');
+    document.querySelectorAll('.dev button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});
+    frame.style.transform='';fit();
+  }});
+  if(matchMedia('(max-width:560px)').matches)document.querySelector('.dev button[data-dev="phone"]').click();
+
+  $('t-go').onclick=function(e){
+    e.preventDefault();
+    try{localStorage.setItem('axc-style',st.style)}catch(_){}
+    save();window.AXC_PLAN_PICK&&window.AXC_PLAN_PICK(st.level,'try');
+    var note=$('style-picked');note.hidden=false;
+    note.innerHTML='Style chosen: <b>'+BY[st.style][1]+'</b>'+(st.business_name?', with your name and colours':'')+'. We’ll fill these in for you in the questionnaire, and you can change them later.';
+    $('pricing').scrollIntoView({behavior:AXC_FX.still?'auto':'smooth'});
+  };
+  load();fit();
+})();
+
+/* Plan finder: two questions, one plan */
+(function(){
+  var ans={},RANK={starter:1,standard:2,pro:3},NAMES={starter:'Starter',standard:'Standard',pro:'Pro'};
+  var WHY={starter:'one page with your services, about and contact details',standard:'five pages with a photo gallery and customer reviews',pro:'eight pages with a portfolio, FAQ and a booking form'};
+  function mark(level,from){
+    document.querySelectorAll('.plans .plan').forEach(function(p){
+      var on=p.querySelector('a.choose').getAttribute('href').indexOf('plan='+level)>-1;
+      p.classList.toggle('match',on);var f=p.querySelector('.fits');if(f)f.remove();
+      if(on&&from==='finder'){var t=document.createElement('span');t.className='tape fits';t.textContent='Fits you';p.appendChild(t)}
+    });
+  }
+  window.AXC_PLAN_PICK=mark;
+  document.querySelectorAll('.finder .opts').forEach(function(g){
+    g.querySelectorAll('button').forEach(function(b){b.onclick=function(){
+      g.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});
+      ans[g.dataset.q]=b.dataset.v;
+      if(!ans.size){document.getElementById('finder-out').textContent='Now choose how much you want to show.';return}
+      var lv=ans.size;if(ans.book&&RANK[ans.book]>RANK[lv])lv=ans.book;
+      document.getElementById('finder-out').innerHTML='<b>'+NAMES[lv]+'</b> fits you: '+WHY[lv]+'.'+(ans.book==='pro'&&ans.size!=='pro'?' The booking form comes with Pro.':'');
+      mark(lv,'finder');
+    }});
+  });
 })();
 </script>
 <script src="news.js" defer></script>

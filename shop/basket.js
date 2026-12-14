@@ -59,6 +59,13 @@
     describe:describe,
     open:function(){openDrawer()},
   };
+  /* The latest day an order placed today leaves us: today plus the dispatch days, moved
+     earlier (never later) off Sundays and the Christmas and New Year bank holidays. */
+  basket.leavesBy=function(days){
+    var d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+(+days||7));
+    for(var i=0;i<4;i++){var md=(d.getMonth()+1)+'-'+d.getDate();if(d.getDay()===0||md==='12-25'||md==='12-26'||md==='1-1')d.setDate(d.getDate()-1);else break}
+    return d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+  };
   window.AXC_BASKET=basket;
 
   /* What to suggest beside a grow kit: matching pots first, then a tray and dome. */
@@ -139,7 +146,7 @@
     var post=lines.length?postageFor(sub):0,free=freeOver(),gap=free?free-sub:0;
     totEl.innerHTML=lines.length?'<dl class="bk-sum"><dt>Items</dt><dd>'+money(sub)+'</dd><dt>Postage ('+esc(catalog.postage.name)+')</dt><dd>'+(post?money(post):'Free')+'</dd>'+
       '<dt class="bk-total">Total</dt><dd class="bk-total">'+money(sub+post)+'</dd></dl>'+
-      (gap>0?'<p class="bk-free">Add '+money(gap)+' more for free postage.</p>':(free?'<p class="bk-free">You\u2019ve got free postage.</p>':''))+'<p class="bk-small">Made to order in Devon. Dispatched within '+catalog.dispatchDays+' days, then 2 to 3 working days to arrive. UK only. You\u2019ll add your delivery address and pay on the next page.</p>':'';
+      (gap>0?'<p class="bk-free">Add '+money(gap)+' more for free postage.</p>':(free?'<p class="bk-free">You\u2019ve got free postage.</p>':''))+'<p class="bk-small">Made to order in Devon. Order today and it leaves us by <b>'+basket.leavesBy(catalog.dispatchDays)+'</b>, then 2 to 3 working days to arrive. UK only. You\u2019ll add your delivery address and pay on the next page.</p>':'';
     goBtn.hidden=!lines.length;
   }
   /* Same rule as the checkout (supabase/functions/_shared/growth.ts postageFor). */
@@ -191,6 +198,7 @@
   basket.onChange(function(){badge();render()});
   window.addEventListener('storage',function(e){if(e.key===KEY){badge();render()}});
   document.addEventListener('click',function(e){var b=e.target.closest('[data-basket]');if(b){e.preventDefault();openDrawer()}});
-  function ready(){badge();load().then(badge).catch(function(){})}
+  function leaves(){if(!catalog)return;var t=basket.leavesBy(catalog.dispatchDays);document.querySelectorAll('[data-leaves]').forEach(function(e){e.textContent=t;var w=e.closest('[data-leaves-line]');if(w)w.hidden=false})}
+  function ready(){badge();load().then(function(){badge();leaves()}).catch(function(){})}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ready);else ready();
 })();

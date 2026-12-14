@@ -513,6 +513,18 @@ $('next').onclick=async function(){
   if(project.status!=='draft'){view('done');return}
 
   answers=project.answers||{};
+  /* details typed into "See your name on it" on the website page */
+  if(!(answers.business_name||'').trim()){
+    try{
+      var tr=JSON.parse(localStorage.getItem('axc-try')||'null'),hx=/^#[0-9a-f]{6}$/i,got=false;
+      if(tr&&typeof tr==='object'){
+        var put=function(k,v){v=typeof v==='string'?v.trim().slice(0,200):'';if(v&&!(answers[k]||'').trim()){answers[k]=v;got=true}};
+        put('business_name',tr.business_name);put('tagline',tr.tagline);put('business_about',tr.trust_line);
+        if(tr.colours&&hx.test(tr.colours.main)&&hx.test(tr.colours.accent)&&!answers.colour_choice){answers.colour_choice='mine';answers.colour_main=tr.colours.main;answers.colour_second=tr.colours.accent;got=true}
+        if(got)queueSave();
+      }
+    }catch(_){}
+  }
   if(!project.template){
     var pre='';try{pre=localStorage.getItem('axc-style')||''}catch(_){}
     if(TEMPLATE_NAMES[pre]){project.template=pre;queueSave()}

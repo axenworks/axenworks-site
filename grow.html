@@ -40,7 +40,7 @@ button:disabled{opacity:.6;cursor:wait}
 .top nav a{text-decoration:none;color:#d6e6dc;white-space:nowrap;padding:10px 0}
 .top nav a:hover{color:#fff;text-decoration:underline}
 .top nav a[aria-current]{color:#fff;font-weight:700}
-@media(max-width:720px){.top nav a{display:none}.brand{font-size:24px}}
+@media(max-width:900px){.top nav a:not(.login){display:none}.brand{font-size:24px}}
 .intro{padding:clamp(22px,4vw,44px) 0 clamp(40px,6vw,72px);display:grid;gap:18px;justify-items:start}
 .intro h1{font-size:clamp(46px,6.6vw,92px);line-height:.88;color:#fff}
 .intro p{font-size:clamp(18px,1.7vw,20px);max-width:54ch;color:#d6e6dc}
@@ -174,7 +174,7 @@ footer{background:var(--mat-deep);color:#c6d6cc;font-size:15px;padding:30px 0 34
   <div class="wrap">
     <div class="top">
       <a href="index.html" class="brand"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M3 27 15 3l12 24z" fill="none" stroke="#ff5a2b" stroke-width="3.2" stroke-linejoin="round"/><path d="M10.5 20h9" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg>Axencraft</a>
-      <nav aria-label="Main"><a href="index.html#templates">Digital Studio</a><a href="print.html">Print Studio</a><a href="grow.html" aria-current="page">Grow Studio</a><a href="account.html">Log in</a><button type="button" class="bk-btn" data-basket aria-label="Basket"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h12l-1 10H5z"/><path d="M7 7V5.5a3 3 0 0 1 6 0V7" stroke-linecap="round"/></svg><span class="bk-t">Basket</span> <span class="bk-count">0</span></button></nav>
+      <nav aria-label="Main"><a href="website.html">Digital Studio</a><a href="print.html">Print Studio</a><a href="grow.html" aria-current="page">Grow Studio</a><a href="account.html" class="login">Log in</a><button type="button" class="bk-btn" data-basket aria-label="Basket"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h12l-1 10H5z"/><path d="M7 7V5.5a3 3 0 0 1 6 0V7" stroke-linecap="round"/></svg><span class="bk-t">Basket</span> <span class="bk-count">0</span></button></nav>
     </div>
     <div class="intro">
       <span class="tape">Grow your own</span>
@@ -221,21 +221,21 @@ footer{background:var(--mat-deep);color:#c6d6cc;font-size:15px;padding:30px 0 34
   <div class="egrid" id="egrid"></div>
   <p class="note">Pictures on this page are illustrations, not photographs. Printed parts have fine layer lines and colours can look a little different on your screen. Every pot has a drain hole. The pots are for growing plants, not for holding food or drink. Seeds can vary with the season. If a variety runs out, we'll email you before swapping it.</p>
 </div></section>
-</main>
 
 <section class="how mat" id="ordering"><div class="wrap">
   <h2>How ordering works</h2>
   <ol>
     <li><b>Build your kit</b><span>Choose the size, shape, colour and seeds. Add pots and extras if you like.</span></li>
     <li><b>Pay securely</b><span>Checkout is handled by Stripe. Postage is <span data-postage>£3.99</span> per order, or free over <span data-free>£25</span>. UK only.</span></li>
-    <li><b>We print and pack it</b><span>Your pot is printed for you. Your order leaves us within <span data-days>7</span> days.</span></li>
+    <li><b>We print and pack it</b><span>Your pot is printed for you. Your order leaves us within <span data-days>7</span> days. <span data-leaves-line hidden>Order today and it leaves us by <b data-leaves></b>.</span></span></li>
     <li><b>Start growing</b><span>Royal Mail Tracked 48 takes 2 to 3 working days. The card in the box shows you what to do.</span></li>
   </ol>
 </div></section>
 
 <section class="wrap" style="padding-top:56px;padding-bottom:56px"><div data-news="grow"></div></section>
+</main>
 <footer><div class="wrap foot">
-  <nav aria-label="Footer"><a href="index.html">Digital Studio</a><a href="print.html">Print Studio</a><a href="grow.html">Grow Studio</a><a href="account.html">Log in</a><a href="mailto:support@axencraft.co.uk">support@axencraft.co.uk</a></nav>
+  <nav aria-label="Footer"><a href="website.html">Digital Studio</a><a href="print.html">Print Studio</a><a href="grow.html">Grow Studio</a><a href="account.html">Log in</a><a href="mailto:support@axencraft.co.uk">support@axencraft.co.uk</a></nav>
   <nav aria-label="Legal"><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="cookies.html">Cookies</a></nav>
   <p>© Axencraft is a trading name of Freddie Joseph Green, sole trader. Upover, Stockleigh English, Crediton, EX17 4DD.</p>
 </div></footer>

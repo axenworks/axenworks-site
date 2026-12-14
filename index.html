@@ -319,7 +319,7 @@ footer{background:var(--mat-deep);color:#c6d6cc;font-size:15px;padding:34px 0 38
       <a href="index.html" class="brand"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M3 27 15 3l12 24z" fill="none" stroke="#ff5a2b" stroke-width="3.2" stroke-linejoin="round"/><path d="M10.5 20h9" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg>Axencraft</a>
       <nav aria-label="Main"><a href="website.html">Digital Studio</a><a href="print.html">Print Studio</a><a href="grow.html">Grow Studio</a><a href="#faq">Questions</a><a href="account.html" class="login">Log in</a><button type="button" class="bk-btn" data-basket aria-label="Basket"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h12l-1 10H5z"/><path d="M7 7V5.5a3 3 0 0 1 6 0V7" stroke-linecap="round"/></svg><span class="bk-t">Basket</span> <span class="bk-count">0</span></button></nav>
     </div>
-    <div class="intro">
+    <div class="intro" data-skip-to>
       <div>
         <h1 class="printed"><span class="ink">Made to order in Devon</span><span class="nozzle" aria-hidden="true"><i></i></span></h1>
         <p>Three small studios at one workbench. We build and host websites for small businesses, 3D print organisers for your home and workshop, and send grow-your-own kits in a pot printed just for you.</p>
@@ -420,7 +420,7 @@ footer{background:var(--mat-deep);color:#c6d6cc;font-size:15px;padding:34px 0 38
     <div class="pick" data-reveal><b>Colour: <span id="rail-colour-name">Orange</span></b><div class="dots" id="rail-dots" role="group" aria-label="Choose a colour"></div></div>
   </div>
   <div class="rail" id="rail" aria-label="Popular prints"></div>
-  <div class="rail-foot"><p class="note">Made to order and posted within <span data-days>7</span> days. Pictures are drawings made from our designs.</p><a class="btn line" href="print.html">See all 65 pieces</a></div>
+  <div class="rail-foot"><p class="note">Made to order and posted within <span data-days>7</span> days. <span data-leaves-line hidden>Order today and it leaves us by <b data-leaves></b>.</span> Pictures are drawings made from our designs.</p><a class="btn line" href="print.html">See all 65 pieces</a></div>
 </div></section>
 
 <section class="sec kraft" id="grow"><div class="wrap grow-in">
@@ -438,6 +438,7 @@ footer{background:var(--mat-deep);color:#c6d6cc;font-size:15px;padding:34px 0 38
 <section class="sec mat" id="templates"><div class="wrap">
   <h2 class="hd" style="color:#fff" data-reveal>Seven website styles, three levels</h2>
   <p class="lead" data-reveal>These previews use sample businesses. Yours will have your own words, colours and photos. Open one to see it full size, or choose one now and we'll remember it.</p>
+  <p data-reveal style="margin:14px 0 0"><a class="btn hot" href="website.html#try">Try them with your business name</a></p>
   <div class="levels" role="group" aria-label="Show plan level">
     <button type="button" data-level="starter" aria-pressed="false">Starter</button>
     <button type="button" data-level="standard" aria-pressed="true">Standard</button>

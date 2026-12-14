@@ -191,7 +191,7 @@ privacy=f'''
   <p>We are the "controller" of the personal information described here. For messages sent through our customers' websites, see section 7.</p>
 
   <h2 id="collect">2. What we collect</h2>
-  <div class="tw"><table>
+  <div class="tw" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table>
     <tr><th>Information</th><th>Why we use it</th><th>Legal basis</th></tr>
     <tr><td><b>Account details:</b> your email address and password (stored securely in scrambled form, we can't see it)</td><td>To create your account and let you log in</td><td>Contract</td></tr>
     <tr><td><b>Payment details:</b> handled by Stripe. We see your plan, payment status and the last digits of your card, never your full card number</td><td>To take payments and manage your plan</td><td>Contract; legal obligation (keeping financial records)</td></tr>
@@ -261,10 +261,11 @@ cookies=f'''
 
   <h2 id="what">1. What we store and why</h2>
   <p>Websites can store small pieces of information in your browser using cookies or "local storage". We only store what's needed for the website to work:</p>
-  <div class="tw"><table>
+  <div class="tw" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table>
     <tr><th>Name</th><th>Type</th><th>What it's for</th><th>How long</th></tr>
     <tr><td>sb-…-auth-token</td><td>Local storage</td><td>Keeps you logged in to your account (Supabase)</td><td>Until you log out</td></tr>
     <tr><td>axc-plan, axc-style</td><td>Local storage</td><td>Remembers the plan and style you chose on our homepage, ready for checkout and the questionnaire</td><td>Until you pay, or clear your browser</td></tr>
+    <tr><td>axc-try</td><td>Local storage</td><td>Keeps the business name, headline and colours you typed into "See your name on it", so you don't have to type them again in the questionnaire. It stays on your device and isn't sent to us until you fill in the questionnaire</td><td>Until you clear your browser</td></tr>
     <tr><td>axc-go</td><td>Session storage</td><td>Takes you straight to payment after you create your account</td><td>Until you close the tab</td></tr>
     <tr><td>axw-q-step</td><td>Local storage</td><td>Remembers which step of the questionnaire you were on</td><td>Until you send the questionnaire</td></tr>
     <tr><td>axc-basket</td><td>Local storage</td><td>Keeps the items in your Print Studio and Grow Studio basket. It holds only product choices, nothing about you</td><td>Until you check out, or clear your browser</td></tr>

@@ -49,7 +49,7 @@ button:disabled{opacity:.6;cursor:wait}
 .top nav a[aria-current]{color:#fff;font-weight:700}
 .top nav .go{background:#fff;color:var(--mat);padding:9px 16px;border-radius:8px;font-weight:700}
 .top nav .go:hover{color:var(--mat);text-decoration:none;background:var(--tape)}
-@media(max-width:720px){.top nav a:not(.go){display:none}.brand{font-size:24px}}
+@media(max-width:900px){.top nav a:not(.login){display:none}.brand{font-size:24px}}
 
 .intro{padding:clamp(22px,4vw,44px) 0 clamp(40px,6vw,72px);display:grid;gap:18px;justify-items:start}
 .intro h1{font-size:clamp(46px,6.6vw,92px);line-height:.88;color:#fff;max-width:9em}
@@ -141,6 +141,23 @@ footer{background:var(--mat-deep);color:#c6d6cc;font-size:15px;padding:30px 0 34
 .how ol{counter-reset:h}
 .how li{counter-increment:h;position:relative;padding-top:56px}
 .how li::before{content:counter(h);position:absolute;left:18px;top:16px;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--tape);color:var(--tape-ink);font-weight:800;font-size:15px}
+/* will it fit? */
+.fitbtn{display:inline-flex;align-items:center;gap:8px;font:inherit;font-weight:700;font-size:15px;min-height:44px;padding:8px 14px;border-radius:10px;border:2px solid var(--ink);background:var(--tape);color:var(--tape-ink);cursor:pointer}
+.fitbtn[aria-expanded="true"]{background:var(--ink);color:var(--bg)}
+.fitbox{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 14px;padding:12px 14px;border-radius:10px;background:var(--card);border:1px solid var(--line)}
+.fitbox[hidden]{display:none}
+.fitbox p{flex-basis:100%;margin:0;font-size:15px;color:var(--muted)}
+.fitbox label{display:grid;gap:4px;font-size:14px;font-weight:700}
+.fitbox .cm{display:flex;align-items:center;gap:6px;font-weight:400;color:var(--muted)}
+.fitbox input{font:inherit;font-size:17px;width:88px;padding:8px 10px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.fitbox input:focus{border-color:var(--brand)}
+.fitbox output{font-weight:700;min-height:44px;display:flex;align-items:center}
+.fitbox .clear{font:inherit;font-weight:700;font-size:15px;min-height:44px;background:none;border:0;color:var(--ink);text-decoration:underline;text-underline-offset:.2em;cursor:pointer}
+.fitting .cats{display:none}
+.item[hidden],.sec[hidden]{display:none}
+.item .fitok{display:inline-block;margin-left:8px;font-size:13px;font-weight:700;background:var(--tape);color:var(--tape-ink);padding:2px 8px;border-radius:2px}
+.nofit{padding:20px 0 0;font-size:18px}
+@media(max-width:620px){.fitbtn{order:-1}.fitbox input{width:72px}}
 </style>
 <link rel="stylesheet" href="motion.css">
 <script>document.documentElement.classList.add("js")</script>
@@ -152,7 +169,7 @@ footer{background:var(--mat-deep);color:#c6d6cc;font-size:15px;padding:30px 0 34
   <div class="wrap wide">
     <div class="top">
       <a href="index.html" class="brand"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M3 27 15 3l12 24z" fill="none" stroke="#ff5a2b" stroke-width="3.2" stroke-linejoin="round"/><path d="M10.5 20h9" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg>Axencraft</a>
-      <nav aria-label="Main"><a href="index.html#templates">Digital Studio</a><a href="print.html" aria-current="page">Print Studio</a><a href="grow.html">Grow Studio</a><a href="account.html">Log in</a><button type="button" class="bk-btn" data-basket aria-label="Basket"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h12l-1 10H5z"/><path d="M7 7V5.5a3 3 0 0 1 6 0V7" stroke-linecap="round"/></svg><span class="bk-t">Basket</span> <span class="bk-count">0</span></button></nav>
+      <nav aria-label="Main"><a href="website.html">Digital Studio</a><a href="print.html" aria-current="page">Print Studio</a><a href="grow.html">Grow Studio</a><a href="account.html" class="login">Log in</a><button type="button" class="bk-btn" data-basket aria-label="Basket"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h12l-1 10H5z"/><path d="M7 7V5.5a3 3 0 0 1 6 0V7" stroke-linecap="round"/></svg><span class="bk-t">Basket</span> <span class="bk-count">0</span></button></nav>
     </div>
     <div class="intro">
       <span class="tape">Made to order</span>
@@ -168,6 +185,7 @@ footer{background:var(--mat-deep);color:#c6d6cc;font-size:15px;padding:30px 0 34
   <div class="ruler" aria-hidden="true"></div>
 </header>
 
+<main>
 <div class="controls">
   <div class="wrap wide">
     <div class="pick">
@@ -179,11 +197,20 @@ footer{background:var(--mat-deep);color:#c6d6cc;font-size:15px;padding:30px 0 34
       <button type="button" data-view="solo" aria-pressed="false">On its own</button>
       <button type="button" data-view="use" aria-pressed="true">In use</button>
     </div>
+    <button type="button" class="fitbtn" id="fitbtn" aria-expanded="false" aria-controls="fitbox"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="5" width="16" height="10" rx="2"/><path d="M6 5v4M10 5v3M14 5v4"/></svg>Will it fit?</button>
+    <div class="fitbox" id="fitbox" hidden>
+      <p>Measure the space you have. Fill in any of the three and we’ll show every piece that fits. Pieces can be turned round to fit.</p>
+      <label>Width<span class="cm"><input type="number" inputmode="decimal" min="0" step="0.5" id="fit-w">cm</span></label>
+      <label>Depth<span class="cm"><input type="number" inputmode="decimal" min="0" step="0.5" id="fit-d">cm</span></label>
+      <label>Height<span class="cm"><input type="number" inputmode="decimal" min="0" step="0.5" id="fit-h">cm</span></label>
+      <output id="fit-out" aria-live="polite"></output>
+      <button type="button" class="clear" id="fit-clear">Clear</button>
+    </div>
     <div class="cats" id="cats" role="group" aria-label="Choose a category"></div>
   </div>
 </div>
 
-<main id="range"><p class="wrap wide loading">Loading the range...</p></main>
+<div id="range"><p class="wrap wide loading">Loading the range...</p></div>
 
 <div class="wrap wide" style="margin-top:34px">
   <p class="note">These pictures are computer drawings made from the real designs, so you can see every colour before anything is printed. Printed parts have fine layer lines and colours can look a little different on your screen. Sizes are length by width by height. The tools, jars, plants and other things shown with them are not included. Kitchen pieces are for holding and storing, not for direct contact with food. The colour you have chosen above is the colour we print.</p>
@@ -194,14 +221,15 @@ footer{background:var(--mat-deep);color:#c6d6cc;font-size:15px;padding:30px 0 34
   <ol>
     <li><b>Choose a colour</b><span>Pick from the eight colours at the top. Everything you add is printed in the colour shown.</span></li>
     <li><b>Pay securely</b><span>Checkout is handled by Stripe. Postage is <span data-postage>£3.99</span> per order, or free over <span data-free>£25</span>. UK only.</span></li>
-    <li><b>We print it</b><span>Each order is printed for you. It leaves us within <span data-days>7</span> days.</span></li>
+    <li><b>We print it</b><span>Each order is printed for you. It leaves us within <span data-days>7</span> days. <span data-leaves-line hidden>Order today and it leaves us by <b data-leaves></b>.</span></span></li>
     <li><b>It arrives</b><span>Royal Mail Tracked 48 takes 2 to 3 working days. We email you the tracking.</span></li>
   </ol>
 </div></section>
 
 <section class="wrap" style="padding-top:56px;padding-bottom:56px"><div data-news="print"></div></section>
+</main>
 <footer><div class="wrap foot">
-  <nav aria-label="Footer"><a href="index.html">Digital Studio</a><a href="print.html">Print Studio</a><a href="grow.html">Grow Studio</a><a href="account.html">Log in</a><a href="mailto:support@axencraft.co.uk">support@axencraft.co.uk</a></nav>
+  <nav aria-label="Footer"><a href="website.html">Digital Studio</a><a href="print.html">Print Studio</a><a href="grow.html">Grow Studio</a><a href="account.html">Log in</a><a href="mailto:support@axencraft.co.uk">support@axencraft.co.uk</a></nav>
   <nav aria-label="Legal"><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="cookies.html">Cookies</a></nav>
   <p>© Axencraft is a trading name of Freddie Joseph Green, sole trader. Upover, Stockleigh English, Crediton, EX17 4DD.</p>
 </div></footer>
@@ -244,7 +272,7 @@ AXC_BASKET.load().then(function(CAT){
         '<h3>'+it.name+'</h3><p>'+it.desc+'</p><p class="size">'+it.size+'</p>'+
         '<div class="buy"><span class="price">'+money(it.price)+(it.pack?'<small>'+it.pack+'</small>':'')+'</span>'+
         '<button type="button" class="add">Add to basket</button></div>';
-      var card={slug:it.id,name:it.name,view:'use',el:el,img:el.querySelector('.pic img'),btns:el.querySelectorAll('.thumbs button'),add:el.querySelector('.add')};
+      var card={dims:it.size.match(/[\d.]+/g).slice(0,3).map(Number),cat:g.id,slug:it.id,name:it.name,view:'use',el:el,img:el.querySelector('.pic img'),btns:el.querySelectorAll('.thumbs button'),add:el.querySelector('.add')};
       card.btns.forEach(function(b){b.onclick=function(){card.view=b.dataset.view;paint(card)}});
       card.add.onclick=function(){
         B.add(it.id,{colour:colour},1,{from:card.add});
@@ -306,6 +334,28 @@ AXC_BASKET.load().then(function(CAT){
     cards.forEach(function(c){c.view=b.dataset.view});paintAll();
   }});
   paintAll();
+
+  /* will it fit? Sizes are length x width x height in mm; the space is typed in cm. */
+  var fb=document.getElementById('fitbtn'),box=document.getElementById('fitbox'),fin=['fit-w','fit-d','fit-h'].map(function(i){return document.getElementById(i)});
+  fb.onclick=function(){var open=box.hidden;box.hidden=!open;fb.setAttribute('aria-expanded',String(open));if(open)fin[0].focus();else clearFit()};
+  function num(i){var v=parseFloat(String(i.value).replace(',','.'));return v>0?v*10:Infinity}
+  function fits(c,W,D,H){var a=c.dims[0],b=c.dims[1];return ((a<=W&&b<=D)||(b<=W&&a<=D))&&c.dims[2]<=H}
+  function applyFit(){
+    var W=num(fin[0]),D=num(fin[1]),H=num(fin[2]),on=isFinite(W)||isFinite(D)||isFinite(H),n=0;
+    document.body.classList.toggle('fitting',on);
+    var old=main.querySelector('.nofit');if(old)old.remove();
+    if(!on){document.getElementById('fit-out').textContent='';cards.forEach(function(c){c.el.hidden=false;var t=c.el.querySelector('.fitok');if(t)t.remove()});show(cat);return}
+    var per={};
+    cards.forEach(function(c){var ok=fits(c,W,D,H);c.el.hidden=!ok;if(ok){n++;per[c.cat]=(per[c.cat]||0)+1}
+      var t=c.el.querySelector('.fitok');if(ok&&!t){t=document.createElement('span');t.className='fitok';t.textContent='Fits';c.el.querySelector('.size').appendChild(t)}else if(!ok&&t)t.remove()});
+    RANGE.forEach(function(g){secs[g.id].hidden=!per[g.id]});
+    document.getElementById('fit-out').textContent=n?(n===1?'1 piece fits':n+' pieces fit'):'Nothing fits that space yet';
+    if(!n){var p=document.createElement('p');p.className='wrap wide nofit';p.innerHTML='Nothing in the range fits that space. Try a little more room, or email <a href="mailto:support@axencraft.co.uk">support@axencraft.co.uk</a> and tell us what you need.';main.prepend(p)}
+    cards.forEach(function(c){if(!c.el.hidden)c.el.classList.add('in')});
+  }
+  function clearFit(){fin.forEach(function(i){i.value=''});applyFit()}
+  fin.forEach(function(i){i.addEventListener('input',applyFit)});
+  document.getElementById('fit-clear').onclick=function(){clearFit();fin[0].focus()};
   AXC_FX.reveal(main);
 }).catch(function(){
   document.getElementById('range').innerHTML='<p class="wrap wide loading">The range didn’t load. Please refresh the page.</p>';
