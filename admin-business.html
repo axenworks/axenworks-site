@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Business | Axencraft admin</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2710%27 fill=%27%2314503c%27/%3E%3Cpath d=%27M20 46 32 16l12 30M24.5 36h15%27 stroke=%27white%27 stroke-width=%276%27 fill=%27none%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{--in:#1a8060;--out:#e0662e;--bad:#b42318;--warn-bg:#fff4d6}
+@media (prefers-color-scheme:dark){:root{--warn-bg:#3a3110}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--display)}
+.app>nav{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.app>nav a{text-decoration:none}
+main{max-width:1160px;margin:0 auto 96px;padding:0 24px}
+h1{font-size:34px;font-stretch:75%;margin:0 0 6px}
+h2{font-size:20px;margin:0 0 10px}
+h3{font-size:16px;margin:0 0 6px}
+.muted,.sub{color:var(--muted)}.sub{font-size:14px}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:14px 0 16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.stat b{display:block;font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums}.stat span{color:var(--muted);font-size:14px}
+.stat b.neg{color:var(--bad)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 16px}
+.tabs button{font:inherit;font-weight:700;min-height:40px;padding:6px 16px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
+.tabs .n{display:inline-block;min-width:20px;margin-left:6px;padding:0 6px;border-radius:999px;background:var(--hot);color:#fff;font-size:12px;line-height:20px}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:0 0 14px}
+.toolbar .tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.toolbar select,.toolbar input{font:inherit;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.btn{font:inherit;font-weight:700;min-height:40px;padding:6px 16px;border-radius:8px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.dang{color:var(--bad)}.btn:disabled{opacity:.6;cursor:wait}
+.btn.sm{min-height:34px;padding:4px 12px;font-size:14px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.item.low{border-color:var(--hot);box-shadow:inset 4px 0 0 var(--hot)}
+.row{display:flex;gap:12px;align-items:center}.grow{flex:1;min-width:0}.t{font-weight:700}
+.big{font-size:30px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.meter{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin:10px 0 6px}.meter i{display:block;height:100%;background:var(--brand)}
+.meter.warn i{background:var(--hot)}.meter.bad i{background:var(--bad)}
+.pill{display:inline-block;font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px;background:var(--line);white-space:nowrap}
+.pill.low{background:var(--hot);color:#fff}.pill.rep{background:var(--tape);color:var(--tape-ink)}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.qty{display:flex;align-items:center;gap:6px;margin-top:10px}
+.qty b{min-width:64px;text-align:center;font-size:22px;font-variant-numeric:tabular-nums}
+.empty{padding:28px;text-align:center;color:var(--muted);border:2px dashed var(--line);border-radius:8px}
+.note{background:var(--warn-bg);border:1px solid var(--tape);border-radius:8px;padding:12px 14px;margin:0 0 14px}
+.list{list-style:none;margin:0;padding:0}.list li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.list li:first-child{border-top:0}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--muted);font-weight:700;white-space:nowrap;position:sticky;top:0;background:var(--card)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+tfoot td{font-weight:800;border-top:2px solid var(--line)}
+.neg{color:var(--bad)}.ok{color:var(--in)}
+/* chart */
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart .gl{stroke:var(--line);stroke-width:1}
+.chart .ax{fill:var(--muted);font-size:12px;font-family:var(--display)}
+.chart rect.b{cursor:default}
+.chart .hit{fill:transparent}
+.chart .hit:hover+g rect,.chart g.on rect{opacity:1}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;margin:0 0 8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.4;padding:8px 10px;border-radius:6px;white-space:nowrap;transform:translate(-50%,-100%);margin-top:-8px}
+.linkbtn{font:inherit;font-size:14px;font-weight:700;background:none;border:0;padding:4px 0;color:var(--brand);text-decoration:underline;cursor:pointer}
+dialog{border:0;border-radius:12px;padding:0;width:min(580px,94vw);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog form{padding:20px;display:grid;gap:10px}
+dialog label{display:grid;gap:4px;font-weight:700;font-size:14px}
+dialog input,dialog select,dialog textarea{font:inherit;font-weight:400;padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+dialog .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}dialog .two>*{min-width:0}
+dialog .three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}dialog .three>*{min-width:0}
+dialog .foot{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
+dialog .hint{font-weight:400;font-size:13px;color:var(--muted)}
+.err{color:var(--bad);font-size:14px;min-height:1.2em;margin:0}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:600;z-index:10}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+[hidden]{display:none!important}
+.sm-only{display:none}
+@media(max-width:700px){.hm{display:none}.sm-only{display:inline}#costs td:last-child{white-space:normal!important}}
+@media(max-width:600px){main{padding:0 14px}h1{font-size:28px}dialog .three{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body class="app">
+<nav aria-label="Main"><a class="logo" href="admin.html">Axencraft admin</a><span><a href="admin.html">Websites</a> · <a href="admin-orders.html">Shop orders</a> · <a href="admin-printer.html">Print tracker</a> · <b>Business</b></span></nav>
+<main>
+  <div class="head">
+    <div><h1>Business</h1><p class="muted" id="sub">Loading...</p></div>
+    <button type="button" class="btn" id="open-settings" hidden>Settings</button>
+  </div>
+  <div id="app" hidden>
+    <div class="tabs" role="tablist" aria-label="Business sections">
+      <button type="button" role="tab" data-tab="overview" aria-selected="true">Overview</button>
+      <button type="button" role="tab" data-tab="costs" aria-selected="false">Costs</button>
+      <button type="button" role="tab" data-tab="stock" aria-selected="false">Stock</button>
+      <button type="button" role="tab" data-tab="suppliers" aria-selected="false">Suppliers</button>
+      <button type="button" role="tab" data-tab="products" aria-selected="false">Product costs</button>
+    </div>
+
+    <!-- OVERVIEW -->
+    <section id="tab-overview" role="tabpanel" aria-label="Overview">
+      <div class="note" id="test-note" hidden><b>Stripe is in test mode.</b> The money figures below are test payments. Switch Stripe to live before launch and these become your real takings.</div>
+      <div class="stats">
+        <div class="stat"><b id="o-in">–</b><span>Money in this month</span></div>
+        <div class="stat"><b id="o-out">–</b><span>Costs this month</span></div>
+        <div class="stat"><b id="o-profit">–</b><span>Profit this month, after Stripe fees</span></div>
+        <div class="stat"><b id="o-mrr">–</b><span id="o-mrr-l">Website plans each month</span></div>
+        <div class="stat"><b id="o-stock">–</b><span id="o-stock-l">Stock value</span></div>
+      </div>
+      <div class="card" style="margin-bottom:12px">
+        <div class="head"><h2 style="margin:0">Money in and costs, last 13 months</h2><button type="button" class="linkbtn" id="chart-tbl-btn" aria-expanded="false">Show as a table</button></div>
+        <p class="sub" id="chart-note" style="margin:4px 0 10px">Money in is what customers paid through Stripe, less refunds. Costs are what you’ve logged.</p>
+        <div class="legend" aria-hidden="true"><span><i style="background:var(--in)"></i>Money in</span><span><i style="background:var(--out)"></i>Costs</span></div>
+        <div class="chart" id="chart"></div>
+        <div class="tw" id="chart-tbl" hidden style="margin-top:12px"></div>
+      </div>
+      <div class="cols">
+        <div class="card"><h2>VAT threshold</h2>
+          <div class="big" id="vat-big">–</div><div class="sub" id="vat-sub">Sales in the last 12 months</div>
+          <div class="meter" id="vat-meter"><i style="width:0"></i></div>
+          <p class="sub" id="vat-text" style="margin:0"></p></div>
+        <div class="card"><h2>Tax pot</h2>
+          <div class="big" id="tax-big">–</div><div class="sub" id="tax-sub">to put aside from this tax year’s profit</div>
+          <p class="sub" id="tax-text" style="margin:10px 0 0"></p></div>
+        <div class="card"><h2>Coming up</h2><ul class="list" id="due"></ul></div>
+        <div class="card"><h2>Best sellers</h2><ul class="list" id="best"></ul></div>
+      </div>
+    </section>
+
+    <!-- COSTS -->
+    <section id="tab-costs" role="tabpanel" aria-label="Costs" hidden>
+      <div class="toolbar"><div class="tools">
+        <select id="c-month" aria-label="Month"></select>
+        <select id="c-cat" aria-label="Category"></select>
+        <input id="c-q" placeholder="Search costs" aria-label="Search costs">
+      </div><div class="tools"><button type="button" class="btn" id="c-csv">Download CSV</button><button type="button" class="btn pri" id="add-cost">+ Add cost</button></div></div>
+      <div id="costs"></div>
+    </section>
+
+    <!-- STOCK -->
+    <section id="tab-stock" role="tabpanel" aria-label="Stock" hidden>
+      <div class="note" id="fil-note" style="background:var(--card);border-color:var(--line)"></div>
+      <div class="toolbar"><div class="tools">
+        <select id="s-cat" aria-label="Category"></select>
+        <select id="s-show" aria-label="Show"><option value="">Everything</option><option value="low">Running low</option></select>
+        <input id="s-q" placeholder="Search stock or where it’s kept" aria-label="Search stock">
+      </div><button type="button" class="btn pri" id="add-stock">+ Add stock item</button></div>
+      <div class="grid" id="stock"></div>
+    </section>
+
+    <!-- SUPPLIERS -->
+    <section id="tab-suppliers" role="tabpanel" aria-label="Suppliers" hidden>
+      <div class="toolbar"><div class="tools"><input id="p-q" placeholder="Search suppliers" aria-label="Search suppliers"></div><button type="button" class="btn pri" id="add-sup">+ Add supplier</button></div>
+      <div class="grid" id="sups"></div>
+    </section>
+
+    <!-- PRODUCTS -->
+    <section id="tab-products" role="tabpanel" aria-label="Product costs" hidden>
+      <p class="sub" id="pc-intro" style="margin:0 0 12px"></p>
+      <div class="toolbar"><div class="tools"><select id="pc-show" aria-label="Show"><option value="">All products</option><option value="print">Print Studio</option><option value="grow">Grow Studio</option><option value="todo">Not costed yet</option><option value="thin">Low margin</option></select></div></div>
+      <div class="tw" id="products"></div>
+    </section>
+  </div>
+</main>
+
+<dialog id="dlg"><form method="dialog" id="dlg-form" novalidate></form></dialog>
+<div id="toast" role="status" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+var SB_URL="https://cvkgnrrskoptdtojcwvz.supabase.co";
+var SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN2a2ducnJza29wdGR0b2pjd3Z6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE4MTE2OTksImV4cCI6MjEwNzM4NzY5OX0.WsI6YpOpyd6q4wTV0q5FJzbjs0K3qnDTL4FNhfcbwNg";
+var sb=supabase.createClient(SB_URL,SB_KEY),BUCKET='business-receipts';
+var D={sup:[],stock:[],costs:[],pc:[],spools:[],jobs:[],models:[],orders:[],subs:[]},CAT=null,MONEY=null,MONEY_ERR='',tab='overview';
+var S={elec_p_kwh:27,printer_w:100,tax_pct:20,stripe_pct:1.5,stripe_fixed:0.20,billing_pct:0.7,postage_cost:3.65,filament_per_kg:''};
+var COST_CATS=['Materials','Filament','Packaging','Postage','Seeds and growing','Equipment','Software and hosting','Domain and email','Advertising','Fees','Other'];
+var STOCK_CATS=['Seeds','Coir and soil','Boxes','Packaging','Labels and cards','Printed stock','Hardware','Other'];
+var PLAN_P={starter:19.99,standard:39.99,pro:59.99};
+var VAT_LIMIT=90000;
+
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function num(v){var n=parseFloat(v);return isFinite(n)?n:0}
+function nOrNull(v){return v===''||v==null?null:num(v)}
+function gbp(n,dp){n=num(n);var neg=n<0;n=Math.abs(n);var s='£'+(dp===0?Math.round(n).toLocaleString('en-GB'):n.toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2}));return neg?'−'+s:s}
+function https(u){return /^https:\/\//i.test(u||'')?u:''}
+function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function today(){return iso(new Date())}
+function day(d){return d?new Date(d+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):''}
+function monthName(k,long){var p=k.split('-');return new Date(+p[0],+p[1]-1,1).toLocaleDateString('en-GB',{month:long?'long':'short',year:long?'numeric':'2-digit'})}
+function toast(t){var e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){e.hidden=true},2800)}
+function chk(r){if(r.error)throw new Error(r.error.message);return r.data}
+function safeName(n){return n.replace(/[^\w.\-]+/g,'_').slice(-120)}
+function v(f,n){var e=f.querySelector('[name="'+n+'"]');return e?e.value.trim():''}
+function supName(id){var s=D.sup.find(function(x){return x.id===id});return s?s.name:''}
+function supOptions(sel){return '<option value="">None</option>'+D.sup.slice().sort(function(a,b){return a.name.localeCompare(b.name)}).map(function(s){return '<option value="'+s.id+'"'+(s.id===sel?' selected':'')+'>'+esc(s.name)+'</option>'}).join('')}
+function opts(list,sel){return list.map(function(c){return '<option'+(c===sel?' selected':'')+'>'+esc(c)+'</option>'}).join('')}
+function isLow(s){return s.reorder_at!=null&&num(s.quantity)<=num(s.reorder_at)}
+
+/* ---------- tabs ---------- */
+document.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function(){setTab(b.dataset.tab)}});
+function setTab(t){tab=t;document.querySelectorAll('.tabs button').forEach(function(b){b.setAttribute('aria-selected',String(b.dataset.tab===t))});
+  ['overview','costs','stock','suppliers','products'].forEach(function(k){$('tab-'+k).hidden=k!==t});try{localStorage.setItem('ax-biz-tab',t)}catch(e){}}
+try{var st=localStorage.getItem('ax-biz-tab');if(st&&$('tab-'+st))setTab(st)}catch(e){}
+
+/* ---------- dialog ---------- */
+function openDlg(title,body,onSave,saveLabel){
+  var f=$('dlg-form');f.innerHTML='<h2>'+esc(title)+'</h2>'+body+'<p class="err" id="d-err" role="alert"></p><div class="foot"><button type="button" class="btn" id="d-cancel">Cancel</button><button type="submit" class="btn pri" id="d-save">'+esc(saveLabel||'Save')+'</button></div>';
+  $('d-cancel').onclick=function(){$('dlg').close()};
+  f.onsubmit=async function(e){e.preventDefault();var b=$('d-save');b.disabled=true;$('d-err').textContent='';
+    try{await onSave(f);$('dlg').close()}catch(x){$('d-err').textContent=x.message||'Something went wrong.'}b.disabled=false};
+  $('dlg').showModal();var first=f.querySelector('input,select,textarea');if(first)first.focus();
+}
+function sure(msg,fn,label){openDlg('Are you sure?','<p>'+esc(msg)+'</p>',fn,label||'Delete')}
+
+/* ---------- load ---------- */
+async function load(){
+  var r=await Promise.all([
+    sb.from('biz_suppliers').select('*'),sb.from('biz_stock').select('*'),sb.from('biz_costs').select('*').order('spent_on',{ascending:false}),sb.from('biz_product_costs').select('*'),
+    sb.from('filament_spools').select('id,material,colour,brand,total_g,remaining_g,cost'),sb.from('print_jobs').select('model_id,name,grams,minutes,status'),sb.from('print_models').select('id,name'),
+    sb.from('shop_orders').select('status,items,total_pence,paid_at,created_at').neq('status','pending'),sb.from('subscriptions').select('plan,status,billing_interval'),
+    sb.from('app_settings').select('value').eq('key','biz_settings').maybeSingle()]);
+  for(var i=0;i<r.length;i++)if(r[i].error){$('sub').textContent='Couldn’t load: '+r[i].error.message;return}
+  D.sup=r[0].data;D.stock=r[1].data;D.costs=r[2].data;D.pc=r[3].data;D.spools=r[4].data;D.jobs=r[5].data;D.models=r[6].data;D.orders=r[7].data;D.subs=r[8].data;
+  if(r[9].data&&r[9].data.value&&typeof r[9].data.value==='object')Object.keys(S).forEach(function(k){if(r[9].data.value[k]!=null&&r[9].data.value[k]!=='')S[k]=r[9].data.value[k]});
+  if(!CAT){try{CAT=await (await fetch('shop/catalog.json',{cache:'no-cache'})).json()}catch(e){CAT=null}}
+  render();
+}
+async function loadMoney(){
+  try{var r=await sb.functions.invoke('biz-money',{body:{action:'summary'}});
+    if(r.error){var m='';try{m=(await r.error.context.json()).error}catch(_){}throw new Error(m||'Couldn’t reach Stripe just now.')}
+    MONEY=r.data;MONEY_ERR=''}catch(e){MONEY=null;MONEY_ERR=e.message}
+  renderOverview();
+}
+function render(){
+  var low=D.stock.filter(isLow).length;
+  var tb=document.querySelector('.tabs [data-tab=stock]');tb.innerHTML='Stock'+(low?'<span class="n" aria-label="'+low+' running low">'+low+'</span>':'');
+  $('sub').textContent='Money, costs, stock, suppliers and what each product makes you.';
+  renderOverview();renderCosts();renderStock();renderSups();renderProducts();
+}
+
+/* ---------- money helpers ---------- */
+function monthKey(d){return String(d).slice(0,7)}
+function thisMonth(){return today().slice(0,7)}
+function costsIn(k){return D.costs.filter(function(c){return monthKey(c.spent_on)===k}).reduce(function(a,c){return a+num(c.amount)},0)}
+function months13(){var out=[],d=new Date();d.setDate(1);d.setMonth(d.getMonth()-12);for(var i=0;i<13;i++){out.push(iso(d).slice(0,7));d.setMonth(d.getMonth()+1)}return out}
+function shopIn(k){return D.orders.filter(function(o){return o.paid_at&&monthKey(o.paid_at)===k&&o.status!=='refunded'}).reduce(function(a,o){return a+num(o.total_pence)/100},0)}
+function moneyFor(k){if(MONEY){var m=MONEY.months.find(function(x){return x.month===k});return m?{in:m.gross-m.refunds,net:m.net}:{in:0,net:0}}var s=shopIn(k);return {in:s,net:s-(s?s*S.stripe_pct/100+num(S.stripe_fixed):0)}}
+function nextDue(c){if(c.repeats==='none')return null;var d=new Date(c.spent_on+'T12:00:00');var now=new Date();now.setHours(12,0,0,0);
+  var latest=D.costs.filter(function(x){return x.repeats===c.repeats&&x.description===c.description}).reduce(function(a,x){return x.spent_on>a?x.spent_on:a},c.spent_on);
+  if(latest!==c.spent_on)return null; d=new Date(latest+'T12:00:00');if(c.repeats==='monthly')d.setMonth(d.getMonth()+1);else d.setFullYear(d.getFullYear()+1);return d}
+function taxYearStart(){var d=new Date(),y=d.getFullYear(),s=new Date(y,3,6);if(d<s)s=new Date(y-1,3,6);return s}
+
+/* ---------- overview ---------- */
+function renderOverview(){
+  var k=thisMonth(),m=moneyFor(k),out=costsIn(k),profit=m.net-out;
+  $('test-note').hidden=!(MONEY&&MONEY.mode==='test');
+  $('o-in').textContent=gbp(m.in);$('o-out').textContent=gbp(out);
+  var pe=$('o-profit');pe.textContent=gbp(profit);pe.classList.toggle('neg',profit<0);
+  var paying=D.subs.filter(function(s){return s.status==='active'||s.status==='past_due'}),trial=D.subs.filter(function(s){return s.status==='trialing'}).length;
+  var mrr=paying.reduce(function(a,s){var p=PLAN_P[s.plan]||0;return a+(s.billing_interval==='year'?p*11/12:p)},0);
+  var mrrNet=paying.reduce(function(a,s){var p=PLAN_P[s.plan]||0,per=s.billing_interval==='year'?p*11:p,fee=per*(num(S.stripe_pct)+num(S.billing_pct))/100+num(S.stripe_fixed);return a+(per-fee)/(s.billing_interval==='year'?12:1)},0);
+  $('o-mrr').textContent=gbp(mrr);$('o-mrr-l').textContent='Website plans each month ('+gbp(mrrNet)+' after Stripe fees) · '+paying.length+' paying'+(trial?', '+trial+' on trial':'');
+  var val=D.stock.reduce(function(a,s){return a+num(s.quantity)*num(s.unit_cost)},0),low=D.stock.filter(isLow).length;
+  $('o-stock').textContent=gbp(val,0);$('o-stock-l').textContent='Stock value'+(low?' · '+low+' running low':'');
+  $('chart-note').textContent=MONEY?'Money in is what customers paid through Stripe, less refunds. Costs are what you’ve logged.'+(MONEY.partial?' Some older payments weren’t loaded.':''):
+    (MONEY_ERR?MONEY_ERR+' Showing shop orders only until Stripe loads.':'Loading Stripe figures… shop orders shown for now.');
+  renderChart();renderVat();renderTax();renderDue();renderBest();
+}
+function renderChart(){
+  var ks=months13(),rows=ks.map(function(k){return {k:k,in:moneyFor(k).in,out:costsIn(k)}});
+  var max=Math.max(10,Math.max.apply(null,rows.map(function(r){return Math.max(r.in,r.out)})));
+  var step=Math.pow(10,Math.floor(Math.log10(max)));var nice=[1,2,2.5,5,10].map(function(x){return x*step}).find(function(x){return x*4>=max})||step*10;var top=nice*4;
+  var box=$('chart'),W=Math.max(300,box.clientWidth||960),H=240,L=W<500?44:56,B=26,T=8,cw=(W-L)/rows.length,bw=Math.max(3,Math.min(22,(cw-6)/2)),every=Math.max(1,Math.ceil(52/cw));
+  var y=function(v){return T+(H-T-B)*(1-v/top)};
+  var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Bar chart of money in and costs for the last 13 months. Use Show as a table for the figures.">';
+  for(var i=0;i<=4;i++){var gv=nice*i,gy=y(gv);s+='<line class="gl" x1="'+L+'" x2="'+W+'" y1="'+gy+'" y2="'+gy+'"/><text class="ax" x="'+(L-8)+'" y="'+(gy+4)+'" text-anchor="end">'+gbp(gv,0)+'</text>'}
+  rows.forEach(function(r,i){var cx=L+cw*i+cw/2,x1=cx-bw-1,x2=cx+1;
+    var bar=function(x,val,c){if(val<=0)return '';var yy=y(val),h=Math.max(1,y(0)-yy),rad=Math.min(4,bw/2,h);
+      return '<path d="M'+x+','+y(0)+'V'+(yy+rad)+'Q'+x+','+yy+' '+(x+rad)+','+yy+'H'+(x+bw-rad)+'Q'+(x+bw)+','+yy+' '+(x+bw)+','+(yy+rad)+'V'+y(0)+'Z" fill="'+c+'"/>'};
+    s+=bar(x1,r.in,'var(--in)')+bar(x2,r.out,'var(--out)');
+    if((rows.length-1-i)%every===0)s+='<text class="ax" x="'+cx+'" y="'+(H-6)+'" text-anchor="middle">'+monthName(r.k)+'</text>';
+    s+='<rect class="hit" data-i="'+i+'" x="'+(L+cw*i)+'" y="'+T+'" width="'+cw+'" height="'+(H-T-B)+'"/>'});
+  s+='</svg><div class="tip" hidden></div>';
+  box.innerHTML=s;var tip=box.querySelector('.tip'),svg=box.querySelector('svg');
+  box.querySelectorAll('.hit').forEach(function(h){h.onmouseenter=function(){var r=rows[+h.dataset.i],bb=svg.getBoundingClientRect(),cx=(L+cw*(+h.dataset.i)+cw/2)/W*bb.width;
+    tip.innerHTML='<b>'+monthName(r.k,true)+'</b><br>Money in '+gbp(r.in)+'<br>Costs '+gbp(r.out);tip.style.left=cx+'px';tip.style.top=(y(Math.max(r.in,r.out))/H*bb.height)+'px';tip.hidden=false};
+    h.onmouseleave=function(){tip.hidden=true}});
+  var tot={in:0,out:0};
+  $('chart-tbl').innerHTML='<table><thead><tr><th>Month</th><th class="n">Money in</th><th class="n">Costs</th><th class="n">Difference</th></tr></thead><tbody>'+
+    rows.slice().reverse().map(function(r){tot.in+=r.in;tot.out+=r.out;var d=r.in-r.out;return '<tr><td>'+monthName(r.k,true)+'</td><td class="n">'+gbp(r.in)+'</td><td class="n">'+gbp(r.out)+'</td><td class="n'+(d<0?' neg':'')+'">'+gbp(d)+'</td></tr>'}).join('')+
+    '</tbody><tfoot><tr><td>Total</td><td class="n">'+gbp(tot.in)+'</td><td class="n">'+gbp(tot.out)+'</td><td class="n">'+gbp(tot.in-tot.out)+'</td></tr></tfoot></table>';
+}
+var rz;addEventListener('resize',function(){clearTimeout(rz);rz=setTimeout(function(){if(!$('app').hidden)renderChart()},150)});
+$('chart-tbl-btn').onclick=function(){var t=$('chart-tbl'),open=t.hidden;t.hidden=!open;this.setAttribute('aria-expanded',String(open));this.textContent=open?'Hide the table':'Show as a table'};
+function renderVat(){
+  var ks=months13().slice(1),sales=ks.reduce(function(a,k){return a+moneyFor(k).in},0),p=Math.min(100,sales/VAT_LIMIT*100);
+  $('vat-big').textContent=gbp(sales,0);$('vat-sub').textContent='Sales from '+monthName(ks[0],true)+' to now, of the '+gbp(VAT_LIMIT,0)+' limit';
+  var me=$('vat-meter');me.className='meter'+(p>=90?' bad':p>=75?' warn':'');me.querySelector('i').style.width=p.toFixed(1)+'%';
+  $('vat-text').textContent=p>=90?'You’re close to the VAT registration threshold. Speak to an accountant now: you must register within 30 days of the end of the month you go over.':
+    p>=75?'Getting closer. Keep an eye on this each month and talk to an accountant before you reach it.':
+    'You only need to register for VAT if sales over any 12 months go over '+gbp(VAT_LIMIT,0)+'. '+(MONEY?'':'(Stripe figures not loaded, so this counts shop orders only.)');
+}
+function renderTax(){
+  var start=taxYearStart(),sk=iso(start).slice(0,7),ks=months13().filter(function(k){return k>=sk});
+  var net=ks.reduce(function(a,k){return a+moneyFor(k).net},0),costs=D.costs.filter(function(c){return c.spent_on>=iso(start)}).reduce(function(a,c){return a+num(c.amount)},0);
+  var profit=net-costs,pot=Math.max(0,profit*num(S.tax_pct)/100);
+  $('tax-big').textContent=gbp(pot);$('tax-sub').textContent='to put aside ('+num(S.tax_pct)+'% of '+gbp(profit)+' profit since '+start.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})+')';
+  var now=new Date(),dl=new Date(now.getFullYear(),0,31);if(now>dl)dl=new Date(now.getFullYear()+1,0,31);var days=Math.ceil((dl-now)/864e5);
+  $('tax-text').textContent='A rough pot, not a tax bill: an accountant can tell you the real figure. Self Assessment online returns and payment are due by 31 January ('+days+' days away).';
+}
+function renderDue(){
+  var items=[],now=new Date(),soon=new Date();soon.setDate(soon.getDate()+14);
+  D.costs.forEach(function(c){var d=nextDue(c);if(d&&d<=soon)items.push({d:d,html:'<span><b>'+esc(c.description)+'</b><br><span class="sub">'+(d<now?'Was due ':'Due ')+d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' · '+gbp(c.amount)+'</span></span><button type="button" class="btn sm" data-log="'+c.id+'">Log payment</button>'})});
+  D.stock.filter(isLow).forEach(function(s){items.push({d:new Date(0),html:'<span><b>'+esc(s.name)+'</b> is running low<br><span class="sub">'+esc(String(num(s.quantity)))+' '+esc(s.unit)+' left'+(s.location?' · '+esc(s.location):'')+'</span></span><button type="button" class="btn sm" data-reorder="'+s.id+'">Order more</button>'})});
+  D.spools.filter(function(s){return num(s.remaining_g)/(num(s.total_g)||1)<.15}).forEach(function(s){items.push({d:new Date(1),html:'<span><b>'+esc([s.colour,s.material].filter(Boolean).join(' '))+' filament</b> is running low<br><span class="sub">'+Math.round(num(s.remaining_g))+' g left</span></span><a class="btn sm" href="admin-printer.html">Print tracker</a>'})});
+  var due=$('due');
+  due.innerHTML=items.length?items.sort(function(a,b){return a.d-b.d}).slice(0,8).map(function(i){return '<li>'+i.html+'</li>'}).join(''):'<li><span class="sub">Nothing due in the next 2 weeks and nothing running low. Add repeating costs and reorder levels and they’ll show up here.</span></li>';
+  due.querySelectorAll('[data-log]').forEach(function(b){b.onclick=function(){var c=D.costs.find(function(x){return x.id===b.dataset.log});costForm(null,{description:c.description,category:c.category,amount:c.amount,supplier_id:c.supplier_id,repeats:c.repeats,spent_on:today()})}});
+  due.querySelectorAll('[data-reorder]').forEach(function(b){b.onclick=function(){reorder(D.stock.find(function(x){return x.id===b.dataset.reorder}))}});
+}
+function renderBest(){
+  var tally={};D.orders.filter(function(o){return o.paid_at&&o.status!=='refunded'&&o.status!=='cancelled'}).forEach(function(o){(o.items||[]).forEach(function(i){var t=tally[i.name]||(tally[i.name]={q:0,p:0});t.q+=num(i.qty);t.p+=num(i.qty)*num(i.unit_pence)/100})});
+  var top=Object.keys(tally).map(function(n){return {n:n,q:tally[n].q,p:tally[n].p}}).sort(function(a,b){return b.q-a.q}).slice(0,6);
+  $('best').innerHTML=top.length?top.map(function(t){return '<li><span>'+esc(t.n)+'</span><span class="sub">'+t.q+' sold · '+gbp(t.p)+'</span></li>'}).join(''):'<li><span class="sub">No paid shop orders yet. Your best sellers will show here.</span></li>';
+}
+
+/* ---------- costs ---------- */
+['c-month','c-cat'].forEach(function(i){$(i).onchange=renderCosts});$('c-q').oninput=renderCosts;
+function costFilter(){var m=$('c-month').value,c=$('c-cat').value,q=$('c-q').value.toLowerCase();
+  return D.costs.filter(function(x){return (!m||monthKey(x.spent_on)===m||(m.length===4&&x.spent_on.slice(0,4)===m))&&(!c||x.category===c)&&(!q||(x.description+' '+(x.notes||'')+' '+supName(x.supplier_id)).toLowerCase().indexOf(q)>-1)})}
+function renderCosts(){
+  var ms=[...new Set(D.costs.map(function(c){return monthKey(c.spent_on)}))].sort().reverse(),ys=[...new Set(D.costs.map(function(c){return c.spent_on.slice(0,4)}))].sort().reverse(),cm=$('c-month').value,cc=$('c-cat').value;
+  $('c-month').innerHTML='<option value="">All dates</option>'+ys.map(function(y){return '<option value="'+y+'"'+(y===cm?' selected':'')+'>All of '+y+'</option>'}).join('')+ms.map(function(k){return '<option value="'+k+'"'+(k===cm?' selected':'')+'>'+monthName(k,true)+'</option>'}).join('');
+  $('c-cat').innerHTML='<option value="">All categories</option>'+opts(COST_CATS,cc);
+  var l=costFilter(),box=$('costs');
+  if(!l.length){box.innerHTML='<div class="empty">'+(D.costs.length?'No costs match.':'No costs yet. Log what you spend (filament, boxes, postage, hosting, adverts) and this page works out your real profit.')+'</div>';return}
+  var tot=l.reduce(function(a,c){return a+num(c.amount)},0),monthly=D.costs.filter(function(c){return c.repeats==='monthly'&&nextDue(c)}).reduce(function(a,c){return a+num(c.amount)},0)+D.costs.filter(function(c){return c.repeats==='yearly'&&nextDue(c)}).reduce(function(a,c){return a+num(c.amount)/12},0);
+  box.innerHTML=(monthly?'<p class="sub" style="margin:0 0 10px">Your repeating costs come to about <b>'+gbp(monthly)+' a month</b>.</p>':'')+
+    '<div class="tw"><table><thead><tr><th>Date</th><th>What</th><th class="hm">Category</th><th class="hm">Supplier</th><th class="n">Amount</th><th><span class="sub">Actions</span></th></tr></thead><tbody>'+
+    l.map(function(c){return '<tr><td style="white-space:nowrap">'+day(c.spent_on)+'</td><td><b>'+esc(c.description)+'</b>'+(c.repeats!=='none'?' <span class="pill rep">'+(c.repeats==='monthly'?'Monthly':'Yearly')+'</span>':'')+'<span class="sm-only sub"><br>'+esc(c.category)+(c.supplier_id?' · '+esc(supName(c.supplier_id)):'')+'</span>'+(c.notes?'<br><span class="sub">'+esc(c.notes)+'</span>':'')+'</td><td class="hm">'+esc(c.category)+'</td><td class="hm">'+esc(supName(c.supplier_id))+'</td><td class="n">'+gbp(c.amount)+'</td>'+
+      '<td style="white-space:nowrap">'+(c.receipt_path?'<button type="button" class="btn sm hm" data-a="rec" data-id="'+c.id+'">Receipt</button> ':'')+'<button type="button" class="btn sm" data-a="edit" data-id="'+c.id+'">Edit</button> <button type="button" class="btn sm dang hm" data-a="del" data-id="'+c.id+'" aria-label="Delete '+esc(c.description)+'">Delete</button></td></tr>'}).join('')+
+    '</tbody><tfoot><tr><td colspan="2">'+l.length+' cost'+(l.length===1?'':'s')+'</td><td class="hm"></td><td class="hm"></td><td class="n">'+gbp(tot)+'</td><td></td></tr></tfoot></table></div>';
+  box.querySelectorAll('button[data-a]').forEach(function(b){var c=D.costs.find(function(x){return x.id===b.dataset.id});
+    b.onclick=b.dataset.a==='edit'?function(){costForm(c)}:b.dataset.a==='rec'?function(){openReceipt(c)}:function(){delCost(c)}});
+}
+async function openReceipt(c){var w=window.open('','_blank');var r=await sb.storage.from(BUCKET).createSignedUrl(c.receipt_path,300);if(r.data&&w)w.location=r.data.signedUrl;else{if(w)w.close();toast('Couldn’t open the receipt')}}
+function delCost(c){sure('Delete “'+c.description+'” ('+gbp(c.amount)+')?',async function(){if(c.receipt_path)await sb.storage.from(BUCKET).remove([c.receipt_path]);chk(await sb.from('biz_costs').delete().eq('id',c.id));await load();toast('Cost deleted')})}
+$('add-cost').onclick=function(){costForm()};
+function costForm(c,pre){var e=c||pre||{};
+  openDlg(c?'Edit cost':'Add a cost',
+  '<div class="two"><label>What was it<input name="description" value="'+esc(e.description)+'" placeholder="e.g. 100 kraft boxes" required></label><label>Amount £<input name="amount" type="number" step="0.01" min="0" inputmode="decimal" value="'+esc(e.amount!=null?e.amount:'')+'" required></label></div>'+
+  '<div class="two"><label>Date<input name="spent_on" type="date" value="'+esc(e.spent_on||today())+'"></label><label>Category<select name="category">'+opts(COST_CATS,e.category||'Materials')+'</select></label></div>'+
+  '<div class="two"><label>Supplier<select name="supplier_id">'+supOptions(e.supplier_id)+'</select></label><label>Repeats<select name="repeats"><option value="none">No, one-off</option><option value="monthly"'+(e.repeats==='monthly'?' selected':'')+'>Every month</option><option value="yearly"'+(e.repeats==='yearly'?' selected':'')+'>Every year</option></select></label></div>'+
+  '<label>Receipt (photo or PDF, optional)<input type="file" name="file" accept="image/*,application/pdf"><span class="hint">'+(c&&c.receipt_path?'A receipt is saved. Pick a new file to replace it.':'Up to 10 MB. Kept privately, only you can see it.')+'</span></label>'+
+  '<label>Notes<textarea name="notes" rows="2">'+esc(e.notes)+'</textarea></label>'+
+  (c?'<div class="acts" style="margin:0">'+(c.receipt_path?'<button type="button" class="btn sm" id="cf-rec">View receipt</button>':'')+'<button type="button" class="btn sm dang" id="cf-del">Delete this cost</button></div>':''),
+  async function(f){var d=v(f,'description'),a=v(f,'amount');if(!d)throw new Error('Say what the cost was for.');if(a===''||num(a)<0)throw new Error('Enter the amount in pounds, e.g. 12.50');
+    var row={description:d,amount:Math.round(num(a)*100)/100,spent_on:v(f,'spent_on')||today(),category:v(f,'category'),supplier_id:v(f,'supplier_id')||null,repeats:v(f,'repeats'),notes:v(f,'notes')||null};
+    var file=f.querySelector('[name=file]').files[0];
+    if(file){if(file.size>10485760)throw new Error('That file is over 10 MB.');$('d-err').textContent='Uploading receipt…';var p='receipts/'+row.spent_on.slice(0,7)+'/'+Date.now()+'-'+safeName(file.name);chk(await sb.storage.from(BUCKET).upload(p,file));if(c&&c.receipt_path)await sb.storage.from(BUCKET).remove([c.receipt_path]);row.receipt_path=p;$('d-err').textContent=''}
+    if(row.supplier_id&&!c){await sb.from('biz_suppliers').update({last_ordered:row.spent_on}).eq('id',row.supplier_id).or('last_ordered.is.null,last_ordered.lt.'+row.spent_on)}
+    chk(c?await sb.from('biz_costs').update(row).eq('id',c.id):await sb.from('biz_costs').insert(row));await load();toast(c?'Cost saved':'Cost added')});
+  if(c){var r=$('cf-rec');if(r)r.onclick=function(){openReceipt(c)};$('cf-del').onclick=function(){$('dlg').close();delCost(c)}}
+}
+$('c-csv').onclick=function(){var l=costFilter();if(!l.length){toast('No costs to download');return}
+  var q=function(s){s=String(s==null?'':s);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+  var csv=['Date,Description,Category,Supplier,Amount (GBP),Repeats,Has receipt,Notes'].concat(l.map(function(c){return [c.spent_on,c.description,c.category,supName(c.supplier_id),num(c.amount).toFixed(2),c.repeats,c.receipt_path?'yes':'no',c.notes].map(q).join(',')})).join('\r\n');
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'}));a.download='axencraft-costs-'+($('c-month').value||'all')+'.csv';a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},2000)};
+
+/* ---------- stock ---------- */
+['s-cat','s-show'].forEach(function(i){$(i).onchange=renderStock});$('s-q').oninput=renderStock;
+function renderStock(){
+  var kg=D.spools.reduce(function(a,s){return a+Math.max(0,num(s.remaining_g))},0)/1000,lowF=D.spools.filter(function(s){return num(s.remaining_g)/(num(s.total_g)||1)<.15}).length;
+  $('fil-note').innerHTML='<b>Filament:</b> '+kg.toFixed(2)+' kg on '+D.spools.length+' spool'+(D.spools.length===1?'':'s')+(lowF?', '+lowF+' running low':'')+'. Filament is tracked in the <a href="admin-printer.html">Print tracker</a>.';
+  var cc=$('s-cat').value;$('s-cat').innerHTML='<option value="">All categories</option>'+opts(STOCK_CATS,cc);
+  var q=$('s-q').value.toLowerCase(),lo=$('s-show').value==='low';
+  var l=D.stock.filter(function(s){return (!cc||s.category===cc)&&(!lo||isLow(s))&&(!q||(s.name+' '+(s.location||'')+' '+(s.notes||'')).toLowerCase().indexOf(q)>-1)})
+    .sort(function(a,b){return (isLow(b)-isLow(a))||a.name.localeCompare(b.name)});
+  var box=$('stock');
+  if(!l.length){box.innerHTML='<div class="empty">'+(D.stock.length?'Nothing matches.':'Nothing in stock yet. Add the things you keep for orders: seeds, coir pellets, boxes, labels, instruction cards, magnets. Set a reorder level and you’ll be told when to buy more.')+'</div>';return}
+  box.innerHTML=l.map(function(s){var low=isLow(s),val=num(s.quantity)*num(s.unit_cost);
+    return '<article class="item'+(low?' low':'')+'"><div class="row"><div class="grow"><div class="t">'+esc(s.name)+(low?' <span class="pill low">Running low</span>':'')+'</div><div class="sub">'+esc(s.category)+(s.location?' · Kept in: '+esc(s.location):'')+'</div></div></div>'+
+      '<div class="qty"><button type="button" class="btn sm" data-a="d10" data-id="'+s.id+'" aria-label="Take 10 off '+esc(s.name)+'">−10</button><button type="button" class="btn sm" data-a="d1" data-id="'+s.id+'" aria-label="Take 1 off '+esc(s.name)+'">−1</button>'+
+      '<b aria-live="polite">'+esc(String(num(s.quantity)))+'</b><button type="button" class="btn sm" data-a="u1" data-id="'+s.id+'" aria-label="Add 1 to '+esc(s.name)+'">+1</button><button type="button" class="btn sm" data-a="u10" data-id="'+s.id+'" aria-label="Add 10 to '+esc(s.name)+'">+10</button><span class="sub">'+esc(s.unit)+'</span></div>'+
+      '<p class="sub" style="margin:8px 0 0">'+(s.reorder_at!=null?'Reorder at '+esc(String(num(s.reorder_at)))+' · ':'')+(s.unit_cost!=null?gbp(s.unit_cost)+' each, '+gbp(val)+' in stock':'No cost set')+(s.supplier_id?' · From '+esc(supName(s.supplier_id)):'')+'</p>'+
+      (s.notes?'<p class="sub" style="margin:6px 0 0">'+esc(s.notes)+'</p>':'')+
+      '<div class="acts">'+(s.supplier_id?'<button type="button" class="btn sm" data-a="order" data-id="'+s.id+'">Order more</button>':'')+'<button type="button" class="btn sm" data-a="edit" data-id="'+s.id+'">Edit</button><button type="button" class="btn sm dang" data-a="del" data-id="'+s.id+'">Delete</button></div></article>'}).join('');
+  box.querySelectorAll('button[data-a]').forEach(function(b){var s=D.stock.find(function(x){return x.id===b.dataset.id}),a=b.dataset.a;
+    b.onclick=a==='edit'?function(){stockForm(s)}:a==='order'?function(){reorder(s)}:a==='del'?function(){sure('Delete '+s.name+' from stock?',async function(){chk(await sb.from('biz_stock').delete().eq('id',s.id));await load();toast('Deleted')})}:
+      async function(){var d={d10:-10,d1:-1,u1:1,u10:10}[a],q=Math.max(0,num(s.quantity)+d);b.disabled=true;
+        try{chk(await sb.from('biz_stock').update({quantity:q,updated_at:new Date().toISOString()}).eq('id',s.id));s.quantity=q;render();}catch(x){toast(x.message)}b.disabled=false}});
+}
+$('add-stock').onclick=function(){stockForm()};
+function stockForm(s){var e=s||{};
+  openDlg(s?'Edit stock item':'Add a stock item',
+  '<div class="two"><label>Name<input name="name" value="'+esc(e.name)+'" placeholder="e.g. Coir pellets 38 mm"></label><label>Category<select name="category">'+opts(STOCK_CATS,e.category||'Other')+'</select></label></div>'+
+  '<div class="three"><label>How many<input name="quantity" type="number" step="any" min="0" inputmode="decimal" value="'+esc(e.quantity!=null?e.quantity:0)+'"></label><label>Counted in<input name="unit" value="'+esc(e.unit||'items')+'" placeholder="items, packs, g"></label><label>Reorder at<input name="reorder_at" type="number" step="any" min="0" inputmode="decimal" value="'+esc(e.reorder_at!=null?e.reorder_at:'')+'" placeholder="optional"></label></div>'+
+  '<div class="two"><label>Where it’s kept<input name="location" value="'+esc(e.location)+'" placeholder="e.g. Shed, shelf 2, blue box"></label><label>Cost each £<input name="unit_cost" type="number" step="0.001" min="0" inputmode="decimal" value="'+esc(e.unit_cost!=null?e.unit_cost:'')+'" placeholder="optional"></label></div>'+
+  '<label>Supplier<select name="supplier_id">'+supOptions(e.supplier_id)+'</select></label>'+
+  '<label>Notes<textarea name="notes" rows="2" placeholder="Best before date, size, which product uses it…">'+esc(e.notes)+'</textarea></label>',
+  async function(f){if(!v(f,'name'))throw new Error('Give it a name.');
+    var row={name:v(f,'name'),category:v(f,'category'),quantity:num(v(f,'quantity')),unit:v(f,'unit')||'items',reorder_at:nOrNull(v(f,'reorder_at')),location:v(f,'location')||null,unit_cost:nOrNull(v(f,'unit_cost')),supplier_id:v(f,'supplier_id')||null,notes:v(f,'notes')||null,updated_at:new Date().toISOString()};
+    chk(s?await sb.from('biz_stock').update(row).eq('id',s.id):await sb.from('biz_stock').insert(row));await load();toast('Stock saved')});
+}
+function reorder(s){var p=D.sup.find(function(x){return x.id===s.supplier_id});
+  if(!p){stockForm(s);toast('Choose a supplier for this item first');return}
+  var body='Hello,\n\nI’d like to order more '+s.name+'.\n\nQuantity: \n\nThanks,\nFreddie\nAxencraft';
+  openDlg('Order more '+s.name,
+    '<p style="margin:0">'+esc(String(num(s.quantity)))+' '+esc(s.unit)+' left'+(s.reorder_at!=null?', reorder level '+esc(String(num(s.reorder_at))):'')+'.</p>'+
+    '<p class="sub" style="margin:0">From <b>'+esc(p.name)+'</b>'+(p.lead_days?', usually '+p.lead_days+' days to arrive':'')+(p.min_order?', minimum order '+esc(p.min_order):'')+'.</p>'+
+    '<div class="acts">'+(https(p.website)?'<a class="btn" href="'+esc(p.website)+'" target="_blank" rel="noopener">Open their website</a>':'')+(p.email?'<a class="btn" href="mailto:'+esc(p.email)+'?subject='+encodeURIComponent('Order: '+s.name)+'&body='+encodeURIComponent(body)+'">Email them</a>':'')+(p.phone?'<a class="btn" href="tel:'+esc(p.phone.replace(/\s+/g,''))+'">Call '+esc(p.phone)+'</a>':'')+'</div>'+
+    '<p class="sub" style="margin:0">When it arrives, add it with + on the stock card and log the cost.</p>',
+    async function(){chk(await sb.from('biz_suppliers').update({last_ordered:today()}).eq('id',p.id));await load();toast('Marked as ordered today')},'Mark as ordered today');
+}
+
+/* ---------- suppliers ---------- */
+$('p-q').oninput=renderSups;
+function renderSups(){
+  var q=$('p-q').value.toLowerCase(),l=D.sup.filter(function(s){return !q||(s.name+' '+(s.supplies||'')+' '+(s.notes||'')).toLowerCase().indexOf(q)>-1}).sort(function(a,b){return a.name.localeCompare(b.name)}),box=$('sups');
+  if(!l.length){box.innerHTML='<div class="empty">'+(D.sup.length?'No suppliers match.':'No suppliers yet. Add where you buy seeds, coir, boxes, filament and labels, with their lead times and minimum orders, so reordering takes a minute.')+'</div>';return}
+  box.innerHTML=l.map(function(s){var spent=D.costs.filter(function(c){return c.supplier_id===s.id}).reduce(function(a,c){return a+num(c.amount)},0),items=D.stock.filter(function(x){return x.supplier_id===s.id});
+    return '<article class="item"><div class="t">'+esc(s.name)+'</div><div class="sub">'+esc(s.supplies||'')+'</div>'+
+      '<ul class="list" style="margin-top:8px;font-size:15px">'+
+      (s.lead_days?'<li><span>Delivery</span><span>about '+s.lead_days+' day'+(s.lead_days===1?'':'s')+'</span></li>':'')+(s.min_order?'<li><span>Minimum order</span><span>'+esc(s.min_order)+'</span></li>':'')+
+      '<li><span>Last ordered</span><span>'+(s.last_ordered?day(s.last_ordered):'Not yet')+'</span></li><li><span>Spent with them</span><span>'+gbp(spent)+'</span></li>'+
+      (items.length?'<li><span>Stock from them</span><span style="text-align:right">'+items.map(function(i){return esc(i.name)}).join(', ')+'</span></li>':'')+'</ul>'+
+      (s.notes?'<p class="sub" style="margin:6px 0 0">'+esc(s.notes)+'</p>':'')+
+      '<div class="acts">'+(https(s.website)?'<a class="btn sm" href="'+esc(s.website)+'" target="_blank" rel="noopener">Website</a>':'')+(s.email?'<a class="btn sm" href="mailto:'+esc(s.email)+'">Email</a>':'')+(s.phone?'<a class="btn sm" href="tel:'+esc(s.phone.replace(/\s+/g,''))+'">Call</a>':'')+
+      '<button type="button" class="btn sm" data-a="edit" data-id="'+s.id+'">Edit</button><button type="button" class="btn sm dang" data-a="del" data-id="'+s.id+'">Delete</button></div></article>'}).join('');
+  box.querySelectorAll('button[data-a]').forEach(function(b){var s=D.sup.find(function(x){return x.id===b.dataset.id});
+    b.onclick=b.dataset.a==='edit'?function(){supForm(s)}:function(){sure('Delete '+s.name+'? Stock and costs linked to them are kept.',async function(){chk(await sb.from('biz_suppliers').delete().eq('id',s.id));await load();toast('Supplier deleted')})}});
+}
+$('add-sup').onclick=function(){supForm()};
+function supForm(s){var e=s||{};
+  openDlg(s?'Edit supplier':'Add a supplier',
+  '<div class="two"><label>Name<input name="name" value="'+esc(e.name)+'" placeholder="e.g. Kings Seeds"></label><label>What you buy<input name="supplies" value="'+esc(e.supplies)+'" placeholder="e.g. Herb and salad seeds"></label></div>'+
+  '<label>Website<input name="website" type="url" value="'+esc(e.website)+'" placeholder="https://…"></label>'+
+  '<div class="two"><label>Email<input name="email" type="email" value="'+esc(e.email)+'"></label><label>Phone<input name="phone" type="tel" value="'+esc(e.phone)+'"></label></div>'+
+  '<div class="three"><label>Days to arrive<input name="lead_days" type="number" min="0" inputmode="numeric" value="'+esc(e.lead_days!=null?e.lead_days:'')+'"></label><label>Minimum order<input name="min_order" value="'+esc(e.min_order)+'" placeholder="e.g. 100 boxes"></label><label>Last ordered<input name="last_ordered" type="date" value="'+esc(e.last_ordered||'')+'"></label></div>'+
+  '<label>Notes<textarea name="notes" rows="2" placeholder="Account number, discount codes, who to ask for. Don’t save passwords here.">'+esc(e.notes)+'</textarea></label>',
+  async function(f){if(!v(f,'name'))throw new Error('Give the supplier a name.');var w=v(f,'website');if(w&&!https(w))throw new Error('Websites need to start with https://');
+    var row={name:v(f,'name'),supplies:v(f,'supplies')||null,website:w||null,email:v(f,'email')||null,phone:v(f,'phone')||null,lead_days:v(f,'lead_days')===''?null:Math.round(num(v(f,'lead_days'))),min_order:v(f,'min_order')||null,last_ordered:v(f,'last_ordered')||null,notes:v(f,'notes')||null};
+    chk(s?await sb.from('biz_suppliers').update(row).eq('id',s.id):await sb.from('biz_suppliers').insert(row));await load();toast('Supplier saved')});
+}
+
+/* ---------- product costs ---------- */
+$('pc-show').onchange=renderProducts;
+function perGram(){if(S.filament_per_kg!==''&&S.filament_per_kg!=null&&num(S.filament_per_kg)>0)return num(S.filament_per_kg)/1000;
+  var w=D.spools.filter(function(s){return num(s.cost)>0&&num(s.total_g)>0});if(!w.length)return null;
+  return w.reduce(function(a,s){return a+num(s.cost)},0)/w.reduce(function(a,s){return a+num(s.total_g)},0)}
+function products(){if(!CAT)return [];var out=[];
+  CAT.print.categories.forEach(function(g){g.items.forEach(function(i){out.push({id:i.id,name:i.name,studio:'print',group:'Print Studio, '+(g.title||g.id),price:i.price/100})})});
+  CAT.grow.items.forEach(function(i){out.push({id:i.id,name:i.name,studio:'grow',group:'Grow Studio',price:i.price/100})});return out}
+function logAvg(name){var n=name.toLowerCase(),ids=D.models.filter(function(m){return (m.name||'').toLowerCase()===n}).map(function(m){return m.id});
+  var js=D.jobs.filter(function(j){return j.status==='success'&&(ids.indexOf(j.model_id)>-1||(j.name||'').toLowerCase()===n)&&num(j.grams)>0});
+  if(!js.length)return null;return {g:js.reduce(function(a,j){return a+num(j.grams)},0)/js.length,m:js.reduce(function(a,j){return a+num(j.minutes)},0)/js.length,n:js.length}}
+function costOf(p){var c=D.pc.find(function(x){return x.product_id===p.id})||{},pg=perGram();
+  var fil=c.grams!=null&&pg!=null?num(c.grams)*pg:null,el=c.minutes!=null?num(c.minutes)/60*num(S.printer_w)/1000*num(S.elec_p_kwh)/100:0;
+  var make=(fil||0)+el+num(c.packaging)+num(c.extras),known=c.grams!=null||c.packaging!=null||c.extras!=null;
+  var post=CAT&&p.price*100<CAT.postage.free_over_pence?CAT.postage.pence/100:0,rev=p.price+post;
+  var fee=rev*num(S.stripe_pct)/100+num(S.stripe_fixed),profit=rev-fee-num(S.postage_cost)-make;
+  return {c:c,known:known,make:make,fil:fil,el:el,fee:fee,post:post,profit:profit,margin:p.price?profit/p.price*100:0}}
+function renderProducts(){
+  var pg=perGram();
+  $('pc-intro').innerHTML='What each product makes you if someone buys just that one thing: the price plus the postage they pay, minus Stripe’s fee, the postage you pay ('+gbp(S.postage_cost)+'), filament ('+(pg!=null?gbp(pg*1000)+' a kg':'<b>add spool costs in the Print tracker or set a price per kg in Settings</b>')+'), electricity, packaging and extras. Bigger baskets make more, because postage and the fixed 20p fee are shared.';
+  var show=$('pc-show').value,list=products().map(function(p){return {p:p,k:costOf(p)}}).filter(function(x){return !show||(show==='todo'?!x.k.known:show==='thin'?x.k.known&&x.k.margin<20:x.p.studio===show)});
+  var box=$('products');
+  if(!CAT){box.innerHTML='<div class="empty">Couldn’t load the price list (shop/catalog.json).</div>';return}
+  if(!list.length){box.innerHTML='<div class="empty">Nothing to show here.</div>';return}
+  var done=products().filter(function(p){return costOf(p).known}).length;
+  box.innerHTML='<table><thead><tr><th>Product</th><th class="n">Price</th><th class="n">Cost to make</th><th class="n">Stripe fee</th><th class="n">Profit if bought alone</th><th class="n">Margin</th><th><span class="sub">'+done+' of '+products().length+' costed</span></th></tr></thead><tbody>'+
+    list.map(function(x){var p=x.p,k=x.k,c=k.c;
+      return '<tr><td><b>'+esc(p.name)+'</b><br><span class="sub">'+esc(p.group)+(c.grams!=null?' · '+num(c.grams)+' g':'')+(c.minutes!=null?' · '+c.minutes+' min':'')+'</span></td><td class="n">'+gbp(p.price)+'</td>'+
+      '<td class="n">'+(k.known?gbp(k.make):'<span class="sub">Not set</span>')+'</td><td class="n">'+gbp(k.fee)+'</td>'+
+      '<td class="n'+(k.known&&k.profit<0?' neg':'')+'">'+(k.known?gbp(k.profit):'–')+'</td><td class="n'+(k.known&&k.margin<20?' neg':k.known?' ok':'')+'">'+(k.known?Math.round(k.margin)+'%':'–')+'</td>'+
+      '<td><button type="button" class="btn sm" data-id="'+esc(p.id)+'">'+(k.known?'Edit':'Add costs')+'</button></td></tr>'}).join('')+'</tbody></table>';
+  box.querySelectorAll('button[data-id]').forEach(function(b){b.onclick=function(){pcForm(products().find(function(p){return p.id===b.dataset.id}))}});
+}
+function pcForm(p){var c=D.pc.find(function(x){return x.product_id===p.id})||{},avg=logAvg(p.name),pg=perGram();
+  openDlg(p.name,
+  (avg?'<p class="sub" style="margin:0">Your print log: '+avg.n+' successful print'+(avg.n===1?'':'s')+', on average '+Math.round(avg.g)+' g and '+Math.round(avg.m)+' minutes. <button type="button" class="linkbtn" id="use-avg">Use these</button></p>':'')+
+  (p.studio==='print'||c.grams!=null?'<div class="two"><label>Filament per item (g)<input name="grams" type="number" step="any" min="0" inputmode="decimal" value="'+esc(c.grams!=null?c.grams:'')+'"></label><label>Print time (minutes)<input name="minutes" type="number" min="0" inputmode="numeric" value="'+esc(c.minutes!=null?c.minutes:'')+'"></label></div>':'<div class="two"><label>Filament per item (g)<input name="grams" type="number" step="any" min="0" inputmode="decimal" value=""><span class="hint">For the printed pot</span></label><label>Print time (minutes)<input name="minutes" type="number" min="0" inputmode="numeric" value=""></label></div>')+
+  '<div class="two"><label>Packaging £<input name="packaging" type="number" step="0.01" min="0" inputmode="decimal" value="'+esc(c.packaging!=null?c.packaging:'')+'"><span class="hint">Box, bag, label, card</span></label><label>Extras £<input name="extras" type="number" step="0.01" min="0" inputmode="decimal" value="'+esc(c.extras!=null?c.extras:'')+'"><span class="hint">'+(p.studio==='grow'?'Seeds, coir pellet, instructions':'Magnets, screws, felt pads')+'</span></label></div>'+
+  '<label>Notes<textarea name="notes" rows="2">'+esc(c.notes)+'</textarea></label>'+
+  (pg==null?'<p class="sub" style="margin:0">Filament cost isn’t counted yet: add what your spools cost in the Print tracker, or set a price per kg in Settings.</p>':''),
+  async function(f){var row={product_id:p.id,grams:nOrNull(v(f,'grams')),minutes:v(f,'minutes')===''?null:Math.round(num(v(f,'minutes'))),packaging:nOrNull(v(f,'packaging')),extras:nOrNull(v(f,'extras')),notes:v(f,'notes')||null,updated_at:new Date().toISOString()};
+    chk(await sb.from('biz_product_costs').upsert(row));await load();toast('Costs saved')});
+  var u=$('use-avg');if(u)u.onclick=function(){var f=$('dlg-form');f.querySelector('[name=grams]').value=Math.round(avg.g*10)/10;f.querySelector('[name=minutes]').value=Math.round(avg.m)};
+}
+
+/* ---------- settings ---------- */
+$('open-settings').onclick=function(){
+  var row=function(k,label,hint,step){return '<label>'+label+'<input name="'+k+'" type="number" step="'+(step||'any')+'" min="0" inputmode="decimal" value="'+esc(S[k])+'"><span class="hint">'+hint+'</span></label>'};
+  openDlg('Settings',
+  '<p class="sub" style="margin:0">Used to work out product costs and your tax pot. Check them against your own bills.</p>'+
+  '<div class="two">'+row('elec_p_kwh','Electricity, pence per kWh','From your energy bill')+row('printer_w','Printer power, watts','Average while printing')+'</div>'+
+  '<div class="two">'+row('postage_cost','Postage you pay per parcel £','Your Royal Mail label price','0.01')+row('filament_per_kg','Filament price per kg £ (optional)','Leave empty to use your spool costs','0.01')+'</div>'+
+  '<div class="three">'+row('stripe_pct','Stripe card fee %','UK cards: 1.5%')+row('stripe_fixed','Stripe fixed fee £','UK cards: £0.20','0.01')+row('billing_pct','Stripe Billing %','On website plans: 0.7%')+'</div>'+
+  row('tax_pct','Put aside for tax, % of profit','A rough guide. Ask an accountant for your real rate'),
+  async function(f){var val={};Object.keys(S).forEach(function(k){var x=v(f,k);val[k]=k==='filament_per_kg'?(x===''?'':num(x)):num(x)});
+    chk(await sb.from('app_settings').upsert({key:'biz_settings',value:val,updated_at:new Date().toISOString()}));Object.assign(S,val);render();toast('Settings saved')});
+};
+
+/* ---------- start ---------- */
+(async function(){
+  var s=(await sb.auth.getSession()).data.session;
+  if(!s){$('sub').innerHTML='Please <a href="account.html">log in</a> with your admin account.';return}
+  var r=await sb.rpc('is_admin');
+  if(r.error||!r.data){$('sub').textContent='This account doesn’t have admin access.';return}
+  $('app').hidden=false;$('open-settings').hidden=false;await load();loadMoney();
+})();
+</script>
+</body>
+</html>
