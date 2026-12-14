@@ -365,6 +365,17 @@ footer{background:var(--mat-deep);color:#c6d6cc;font-size:15px;padding:34px 0 38
 .finder output:empty{display:none}
 .plan.match{outline:4px solid var(--hot);outline-offset:6px}
 .plan .tape.fits{position:absolute;top:-14px;left:18px;right:auto;width:auto;transform:rotate(-2deg)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* do it yourself vs Axencraft */
+.vs{width:100%;border-collapse:separate;border-spacing:0;margin-top:30px;font-size:17px;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.vs th,.vs td{padding:16px 18px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+.vs tr:last-child th,.vs tr:last-child td{border-bottom:0}
+.vs thead th{font-size:15px;color:var(--muted);font-weight:700;background:var(--bg)}
+.vs thead th.us{color:#fff;background:var(--mat)}
+.vs tbody th{font-weight:700;width:24%}
+.vs td.us{background:color-mix(in srgb,var(--mat) 7%,var(--card));font-weight:600}
+@media(max-width:700px){.vs,.vs tbody,.vs tr,.vs th,.vs td{display:block;width:auto}.vs thead{display:none}.vs tbody tr{border-bottom:1px solid var(--line);padding:14px 16px}.vs tbody tr:last-child{border-bottom:0}
+ .vs th,.vs td{padding:2px 0;border:0}.vs tbody th{width:auto;margin-bottom:6px}.vs td::before{content:attr(data-l);display:block;font-size:13px;font-weight:700;color:var(--muted)}.vs td.us{background:none;margin-top:8px}}
 </style>
 <link rel="stylesheet" href="motion.css">
 <script>document.documentElement.classList.add("js")</script>
@@ -448,6 +459,11 @@ footer{background:var(--mat-deep);color:#c6d6cc;font-size:15px;padding:34px 0 38
   </div>
 </div></section>
 
+<section class="sec" id="why" style="padding-top:0" aria-labelledby="why-h"><div class="wrap">
+  <h2 class="hd" id="why-h" data-reveal>Why not build it yourself?</h2>
+  <p class="lead" data-reveal>You can, and website builders are good tools. Here’s what changes when we do it for you.</p>
+  <table class="vs" data-reveal><thead><tr><th scope="col"><span class="sr-only">Question</span></th><th scope="col">Doing it yourself</th><th scope="col" class="us">With Axencraft</th></tr></thead><tbody><tr><th scope="row">Who builds it</th><td data-l="Doing it yourself">You, page by page</td><td class="us" data-l="With Axencraft">We do, from your answers</td></tr><tr><th scope="row">Your time</th><td data-l="Doing it yourself">Learning the builder, then building each page</td><td class="us" data-l="With Axencraft">One questionnaire, then a preview link</td></tr><tr><th scope="row">Looking right on phones</th><td data-l="Doing it yourself">Up to you to check</td><td class="us" data-l="With Axencraft">Checked by hand before you see it</td></tr><tr><th scope="row">Changes later</th><td data-l="Doing it yourself">You make them</td><td class="us" data-l="With Axencraft">Type them in yourself with AI, or ask us</td></tr><tr><th scope="row">When you get stuck</th><td data-l="Doing it yourself">You look for the answer</td><td class="us" data-l="With Axencraft">Email Freddie in Devon</td></tr></tbody></table>
+</div></section>
 <section class="sec" id="pricing"><div class="wrap">
   <h2 class="hd" data-reveal>Website plans</h2>
   <p class="lead" data-reveal>One setup fee, then a plan that covers hosting and care. Pay yearly and get a month free.</p>
