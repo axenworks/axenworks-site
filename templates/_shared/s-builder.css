@@ -48,3 +48,4 @@ h3{font-family:var(--font-display);font-size:1.5rem;line-height:1.1}
 .lv-pro .marquee{background:var(--main);color:var(--on-main);border:0}.lv-pro .marquee-track span::after{border-radius:1px;width:26px;height:12px}
 @media(max-width:820px){.lv-pro .hero-in{padding-left:0;width:100%}.lv-pro .hero-copy{padding-inline:var(--gut)}}
 :root[data-theme=dark]{--bg:#1b2420;--surface:#2a3530;--ink:#f4f1ec;--muted:#c0c4bd;--line:#46534c;--art-bg:#33403a;--main-text:var(--accent-bright);--accent-text:var(--accent-bright)}
+.lv-pro .hero{align-items:stretch}.lv-pro .hero-copy{align-self:center}
