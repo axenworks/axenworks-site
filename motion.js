@@ -64,7 +64,30 @@
     function close(){clearTimeout(timer);if(!t.parentNode)return;if(still){t.remove();return}t.classList.add('out');setTimeout(function(){t.remove()},300)}
   }
 
+  /* On smaller screens the top bar only has room for Log in and the basket, so the three
+     studios get their own row underneath. Built from the page's own menu links. */
+  function studios(){
+    var top=document.querySelector('.top'),nav=top&&top.querySelector('nav[aria-label="Main"]');
+    if(!nav||document.querySelector('.srow'))return;
+    var links=Array.prototype.filter.call(nav.querySelectorAll('a'),function(a){return /^(website|print|grow)\.html$/.test(a.getAttribute('href')||'')});
+    if(links.length<3)return;
+    var row=document.createElement('nav');row.className='srow';row.setAttribute('aria-label','Studios');
+    links.forEach(function(a){
+      var c=document.createElement('a');c.href=a.getAttribute('href');c.textContent=a.textContent;
+      if(a.hasAttribute('aria-current')||location.pathname.replace(/^\//,'')===c.getAttribute('href'))c.setAttribute('aria-current','page');
+      row.appendChild(c);
+    });
+    top.insertAdjacentElement('afterend',row);
+  }
+
   window.AXC_FX={fly:fly,toast:toast,reveal:reveal,still:still};
-  function ready(){tape();reveal()}
+  /* first thing a keyboard reaches: jump past the menu */
+  function skip(){
+    var m=document.querySelector('[data-skip-to]')||document.querySelector('main');if(!m||document.querySelector('.skip'))return;
+    if(!m.id)m.id=m.tagName==='MAIN'?'main':'content';if(!m.hasAttribute('tabindex'))m.setAttribute('tabindex','-1');
+    var a=document.createElement('a');a.className='skip';a.href='#'+m.id;a.textContent='Skip to main content';
+    document.body.insertBefore(a,document.body.firstChild);
+  }
+  function ready(){skip();tape();studios();reveal()}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ready);else ready();
 })();

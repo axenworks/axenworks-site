@@ -26,7 +26,7 @@
 
     var toMake = (orders || [])
       .filter(function (o) { return (o.status === 'paid' || o.status === 'printing') && o.paid_at; })
-      .map(function (o) { return { ref: o.ref, status: o.status, name: o.name || '', daysLeft: PROMISE_DAYS - daysSince(o.paid_at, now) }; })
+      .map(function (o) { return { ref: o.ref, status: o.status, name: o.name || '', daysLeft: (o.dispatch_days || PROMISE_DAYS) - daysSince(o.paid_at, now) }; })
       .sort(function (x, y) { return x.daysLeft - y.daysLeft; });
 
     var newNoPlan = customers.filter(function (c) {

@@ -221,7 +221,8 @@ button:disabled{opacity:.6;cursor:wait}
 .levels button[aria-pressed="true"]{background:#fff;color:var(--mat)}
 #level-note{margin:14px 0 30px;font-size:17px;color:#fff;min-height:1.6em}
 .gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:40px 26px}
-@media(max-width:1180px){.gallery{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:620px){.gallery{grid-template-columns:1fr}}
+@media(max-width:1180px){.gallery{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:620px){.gallery{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;margin:0 -24px;padding:18px 24px 22px;scroll-padding-inline:24px;scrollbar-width:none;overscroll-behavior-x:contain}.gallery::-webkit-scrollbar{display:none}.gallery>.tpl{flex:0 0 84%;scroll-snap-align:center}.gallery-hint{display:block!important}}
+.gallery-hint{display:none;margin:4px 0 0;font-size:15px;color:#d6e6dc}
 .tpl{position:relative;background:#fff;color:#15201b;border-radius:3px;padding:10px 10px 0;display:flex;flex-direction:column;box-shadow:var(--sh-paper);transition:box-shadow .4s,translate .4s var(--ease-out,ease)}
 .tpl:hover{box-shadow:var(--sh-paper-up);translate:0 -4px}
 .tpl::before{content:"";position:absolute;top:-11px;left:50%;width:92px;height:24px;margin-left:-46px;background:var(--tape);opacity:.92;transform:rotate(-2deg);z-index:2}
@@ -306,11 +307,26 @@ footer{background:var(--mat-deep);color:#c6d6cc;font-size:15px;padding:34px 0 38
 .foot nav{display:flex;flex-wrap:wrap;gap:6px 20px}
 .foot a{color:#fff;display:inline-block;padding:10px 0}
 .foot p{flex-basis:100%;max-width:70ch}
+/* maker's note */
+.maker-in{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
+.letter{position:relative;background:#fbfbf8;color:#15201b;border-radius:3px;padding:40px clamp(24px,4vw,44px) 34px;box-shadow:var(--sh-paper);rotate:-.6deg;max-width:62ch}
+.letter::before{content:"";position:absolute;top:-12px;left:42px;width:100px;height:26px;background:var(--tape);opacity:.92;transform:rotate(-3deg)}
+.letter h2{font-stretch:75%;font-weight:800;font-size:clamp(34px,4.4vw,52px);line-height:.95;margin:0 0 18px}
+.letter p{margin:0 0 14px;font-size:18px;line-height:1.6}
+.letter .sig{margin:22px 0 0;font-weight:800;font-size:20px;line-height:1.2}
+.letter .sig span{display:block;font-weight:400;font-size:15px;color:#55605a;margin-top:2px}
+.promises{list-style:none;margin:0;padding:0;display:grid;gap:22px}
+.promises li{display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:start}
+.promises svg{width:44px;height:44px;padding:10px;border-radius:12px;background:var(--mat);color:#fff}
+.promises b{display:block;font-size:18px;line-height:1.3}
+.promises span{color:var(--muted);font-size:16px}
+@media(max-width:860px){.maker-in{grid-template-columns:1fr}.letter{rotate:0deg}}
 </style>
 <link rel="stylesheet" href="motion.css">
 <script>document.documentElement.classList.add("js")</script>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
 <script defer src="/_vercel/insights/script.js"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","@id":"https://axencraft.co.uk/#org","name":"Axencraft","url":"https://axencraft.co.uk/","logo":"https://axencraft.co.uk/og/axencraft.png","email":"support@axencraft.co.uk","description":"Websites for small businesses, 3D printed organisers and grow-your-own kits, made to order in Devon.","address":{"@type":"PostalAddress","addressLocality":"Crediton","addressRegion":"Devon","addressCountry":"GB"},"areaServed":"GB","founder":{"@type":"Person","name":"Freddie Joseph Green"}}</script>
 </head>
 <body data-shopbar>
 <header class="mat">
@@ -319,7 +335,7 @@ footer{background:var(--mat-deep);color:#c6d6cc;font-size:15px;padding:34px 0 38
       <a href="index.html" class="brand"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M3 27 15 3l12 24z" fill="none" stroke="#ff5a2b" stroke-width="3.2" stroke-linejoin="round"/><path d="M10.5 20h9" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg>Axencraft</a>
       <nav aria-label="Main"><a href="website.html">Digital Studio</a><a href="print.html">Print Studio</a><a href="grow.html">Grow Studio</a><a href="#faq">Questions</a><a href="account.html" class="login">Log in</a><button type="button" class="bk-btn" data-basket aria-label="Basket"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h12l-1 10H5z"/><path d="M7 7V5.5a3 3 0 0 1 6 0V7" stroke-linecap="round"/></svg><span class="bk-t">Basket</span> <span class="bk-count">0</span></button></nav>
     </div>
-    <div class="intro">
+    <div class="intro" data-skip-to>
       <div>
         <h1 class="printed"><span class="ink">Made to order in Devon</span><span class="nozzle" aria-hidden="true"><i></i></span></h1>
         <p>Three small studios at one workbench. We build and host websites for small businesses, 3D print organisers for your home and workshop, and send grow-your-own kits in a pot printed just for you.</p>
@@ -340,7 +356,7 @@ footer{background:var(--mat-deep);color:#c6d6cc;font-size:15px;padding:34px 0 38
         <h2>Digital Studio</h2>
         <p>A website built around your business. Pick a style, answer a few questions, and we build it and host it for you.</p>
         <div class="swatches" role="group" aria-label="Show a style in the sample website">
-          <button type="button" data-st="classic" data-as="an accountancy practice" aria-pressed="false" aria-label="Classic" style="--a:#1d2b4f;--b:#b08a3e"></button><button type="button" data-st="bold" data-as="a garage" aria-pressed="false" aria-label="Bold" style="--a:#d7261e;--b:#ffcd1f"></button><button type="button" data-st="minimal" data-as="a ceramics studio" aria-pressed="false" aria-label="Minimal" style="--a:#22262b;--b:#4f7f72"></button><button type="button" data-st="playful" data-as="a dog groomer" aria-pressed="false" aria-label="Playful" style="--a:#4b3bd6;--b:#ffb72b"></button><button type="button" data-st="modern" data-as="a phone repair shop" aria-pressed="false" aria-label="Modern" style="--a:#2f54ff;--b:#12c99b"></button><button type="button" data-st="rustic" data-as="a farm shop" aria-pressed="true" aria-label="Rustic" style="--a:#7d2a20;--b:#d79a2b"></button><button type="button" data-st="editorial" data-as="a wedding florist" aria-pressed="false" aria-label="Editorial" style="--a:#8f1d3f;--b:#e9b8a8"></button><span>7 styles</span>
+          <button type="button" data-st="classic" data-as="an accountancy practice" aria-pressed="false" aria-label="Classic" style="--a:#1d2b4f;--b:#b08a3e"></button><button type="button" data-st="bold" data-as="a garage" aria-pressed="false" aria-label="Bold" style="--a:#d7261e;--b:#ffcd1f"></button><button type="button" data-st="minimal" data-as="a ceramics studio" aria-pressed="false" aria-label="Minimal" style="--a:#22262b;--b:#4f7f72"></button><button type="button" data-st="playful" data-as="a dog groomer" aria-pressed="false" aria-label="Playful" style="--a:#4b3bd6;--b:#ffb72b"></button><button type="button" data-st="modern" data-as="a phone repair shop" aria-pressed="false" aria-label="Modern" style="--a:#2f54ff;--b:#12c99b"></button><button type="button" data-st="rustic" data-as="a farm shop" aria-pressed="true" aria-label="Rustic" style="--a:#7d2a20;--b:#d79a2b"></button><button type="button" data-st="editorial" data-as="a wedding florist" aria-pressed="false" aria-label="Editorial" style="--a:#8f1d3f;--b:#e9b8a8"></button><button type="button" data-st="electrician" data-as="an electrician" aria-pressed="false" aria-label="Electrician" style="--a:#12355b;--b:#f2b705"></button><button type="button" data-st="plumber" data-as="a plumber" aria-pressed="false" aria-label="Plumber" style="--a:#0b5c6b;--b:#c4693a"></button><button type="button" data-st="builder" data-as="a building firm" aria-pressed="false" aria-label="Builder" style="--a:#26352e;--b:#b5482a"></button><span>10 styles</span>
         </div>
         <p class="from">£50 to set up, then from <b>£19.99 a month</b> once your site is live.</p>
         <div class="acts"><a class="btn" href="website.html#pricing">See plans and prices</a><a class="more" href="#templates">Browse the styles</a></div>
@@ -349,8 +365,9 @@ footer{background:var(--mat-deep);color:#c6d6cc;font-size:15px;padding:34px 0 38
         <span class="tape hot">Now open</span>
         <a class="peek" href="print.html" tabindex="-1" aria-hidden="true"><img src="print/cable_bar_5_slot-use-orange.webp" width="720" height="540" alt="" loading="lazy"></a>
         <h2>Print Studio</h2>
-        <p>Organisers for the workshop, garage, garden, kitchen, home and desk, printed to order in eight colours.</p>
+        <p>Organisers for the workshop, garage, garden, kitchen, home and desk, printed to order in a choice of colours.</p>
         <p class="from">65 pieces from <b>£2.99</b>. Posted within 7 days.</p>
+        <p class="bench on-paper" data-bench hidden></p>
         <div class="acts"><a class="btn" href="print.html">Shop Print Studio</a></div>
       </article>
       <article class="piece growp">
@@ -384,13 +401,13 @@ footer{background:var(--mat-deep);color:#c6d6cc;font-size:15px;padding:34px 0 38
 
   <div class="panel show" role="tabpanel" id="p-digital" aria-labelledby="tab-digital">
     <ol class="steps">
-      <li><span class="tape who">You</span><b>Pick a plan and style</b><p>Pay the one-off £50 setup fee and choose from 7 styles.</p></li>
+      <li><span class="tape who">You</span><b>Pick a plan and style</b><p>Pay the one-off £50 setup fee and choose from 10 styles.</p></li>
       <li><span class="tape who">You</span><b>Answer a few questions</b><p>Tell us about your business in your own words and add your logo and photos.</p></li>
       <li><span class="tape who us">Axencraft</span><b>We build and check it</b><p>Your answers become your website within 7 days, and we check every draft by hand.</p></li>
       <li><span class="tape who">You</span><b>Preview and ask for changes</b><p>A private preview link. Ask for as many changes as you like, free.</p></li>
       <li><span class="tape who us">Axencraft</span><b>We put it live</b><p>We host it at your own web address. Monthly billing starts now.</p></li>
     </ol>
-    <div class="acts"><a class="btn" href="#pricing">See plans and prices</a><a class="more" href="#templates">Browse the 7 styles</a></div>
+    <div class="acts"><a class="btn" href="#pricing">See plans and prices</a><a class="more" href="#templates">Browse the 10 styles</a></div>
   </div>
   <div class="panel" role="tabpanel" id="p-print" aria-labelledby="tab-print" hidden>
     <ol class="steps">
@@ -420,13 +437,13 @@ footer{background:var(--mat-deep);color:#c6d6cc;font-size:15px;padding:34px 0 38
     <div class="pick" data-reveal><b>Colour: <span id="rail-colour-name">Orange</span></b><div class="dots" id="rail-dots" role="group" aria-label="Choose a colour"></div></div>
   </div>
   <div class="rail" id="rail" aria-label="Popular prints"></div>
-  <div class="rail-foot"><p class="note">Made to order and posted within <span data-days>7</span> days. Pictures are drawings made from our designs.</p><a class="btn line" href="print.html">See all 65 pieces</a></div>
+  <div class="rail-foot"><p class="note">Made to order and posted within <span data-days>7</span> days. <span data-leaves-line hidden>Order today and it leaves us by <b data-leaves></b>.</span> Pictures are drawings made from our designs.</p><a class="btn line" href="print.html">See all 65 pieces</a></div>
 </div></section>
 
 <section class="sec kraft" id="grow"><div class="wrap grow-in">
   <div>
     <h2 class="hd" data-reveal>Grow herbs on your windowsill</h2>
-    <p class="lead" data-reveal>Each kit has everything you need to start, in a pot we print for you. Choose from four shapes, three sizes and eight colours.</p>
+    <p class="lead" data-reveal>Each kit has everything you need to start, in a pot we print for you. Choose from four shapes, three sizes and a choice of colours.</p>
     <ul class="kit-list" data-stagger>
       <li>A 3D-printed pot with a drain hole</li><li>A packet of seeds: basil, salad leaves, chives or microgreens</li><li>Coir growing pellets, just add water</li><li>A step-by-step card for sowing and care</li>
     </ul>
@@ -436,8 +453,9 @@ footer{background:var(--mat-deep);color:#c6d6cc;font-size:15px;padding:34px 0 38
 </div></section>
 
 <section class="sec mat" id="templates"><div class="wrap">
-  <h2 class="hd" style="color:#fff" data-reveal>Seven website styles, three levels</h2>
+  <h2 class="hd" style="color:#fff" data-reveal>Ten website styles, three levels</h2>
   <p class="lead" data-reveal>These previews use sample businesses. Yours will have your own words, colours and photos. Open one to see it full size, or choose one now and we'll remember it.</p>
+  <p data-reveal style="margin:14px 0 0"><a class="btn hot" href="website.html#try">Try them with your business name</a></p>
   <div class="levels" role="group" aria-label="Show plan level">
     <button type="button" data-level="starter" aria-pressed="false">Starter</button>
     <button type="button" data-level="standard" aria-pressed="true">Standard</button>
@@ -446,6 +464,7 @@ footer{background:var(--mat-deep);color:#c6d6cc;font-size:15px;padding:34px 0 38
   <p id="level-note" aria-live="polite"></p>
 </div><div class="wrap wide">
   <div class="gallery" id="gallery"></div>
+  <p class="gallery-hint" aria-hidden="true">Swipe to see all 10 styles</p>
 </div></section>
 
 <section class="sec" id="pricing"><div class="wrap">
@@ -463,7 +482,7 @@ footer{background:var(--mat-deep);color:#c6d6cc;font-size:15px;padding:34px 0 38
     <div class="plan">
       <div class="plan-head"><h3>Starter</h3><span>1 page</span></div>
       <div class="price" data-m="£19.99" data-y="£219.89">£19.99 <span>a month</span></div>
-      <ul><li>One tidy page with services, about and contact</li><li>Any of the 7 styles in your colours</li><li>Working contact form</li><li>Edit it yourself with AI, just by typing</li><li>1 change request a month</li></ul>
+      <ul><li>One tidy page with services, about and contact</li><li>Any of the 10 styles in your colours</li><li>Working contact form</li><li>Edit it yourself with AI, just by typing</li><li>1 change request a month</li></ul>
       <a class="btn choose" href="account.html?plan=starter">Choose Starter</a>
     </div>
     <div class="plan pop">
@@ -485,6 +504,19 @@ footer{background:var(--mat-deep);color:#c6d6cc;font-size:15px;padding:34px 0 38
   <p class="note" style="margin-top:10px"><b>Two ways to change your site.</b> AI edits are for text, prices, opening hours and colours: type what you want, preview it and publish it. They're included in every plan up to a fair-use limit, and you can buy more if you run out. Change requests are for bigger jobs like new photos or pages, and we do them for you. Extra change requests are £10 each.</p>
 </div></section>
 
+<section class="sec" id="maker" aria-labelledby="maker-h"><div class="wrap maker-in">
+  <div class="letter" data-reveal>
+    <h2 id="maker-h">Hello, I’m Freddie</h2>
+    <p>Axencraft is me, working from Stockleigh English, a few miles outside Crediton in Devon.</p>
+    <p>I check every website draft by hand before you see it. Every print and grow kit is made to order here and posted from Devon. And when you email <a href="mailto:support@axencraft.co.uk">support@axencraft.co.uk</a>, I’m the one who replies, usually within a working day.</p>
+    <p class="sig">Freddie Green<span>Axencraft</span></p>
+  </div>
+  <ul class="promises" data-reveal>
+    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><div><b>Secure payments through Stripe</b><span>We never see your card details.</span></div></li>
+    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v4h4"/></svg><div><b>No contract on website plans</b><span>Switch plan or cancel any time from your account.</span></div></li>
+    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg><div><b>14 days to change your mind</b><span>On shop orders, from the day they arrive. <a href="terms.html#shop">How returns work</a></span></div></li>
+  </ul>
+</div></section>
 <section class="sec" id="faq" style="padding-top:0"><div class="wrap faq-in">
   <div>
     <h2 class="hd" data-reveal>Questions</h2>
@@ -540,6 +572,7 @@ footer{background:var(--mat-deep);color:#c6d6cc;font-size:15px;padding:34px 0 38
 </div></footer>
 
 <script src="motion.js"></script>
+<script src="shop/bench.js" defer></script>
 <script src="shop/basket.js"></script>
 <script src="shop/pots.js"></script>
 <script>
@@ -624,9 +657,10 @@ AXC_BASKET.load().then(function(CAT){
   var PICKS=['spice_rack_3_tier','cable_bar_5_slot','key_rail_5_peg','phone_stand','socket_rail_quarter_inch_x10','desk_tidy_3_section','plant_pot_120mm','headphone_hook_under_desk','hose_hanger','wall_hook'];
   var colour='orange',names={},rail=document.getElementById('rail'),cards=[];
   CAT.colours.forEach(function(c){names[c.id]=c.name});
+  if(!names[colour])colour=CAT.colours[0].id;
   try{var saved=localStorage.getItem('axc-print-colour');if(names[saved])colour=saved}catch(_){}
   var dots=document.getElementById('rail-dots');
-  dots.innerHTML=CAT.colours.map(function(c){return '<button type="button" data-c="'+c.id+'" aria-label="'+c.name+'" title="'+c.name+'" style="--c:'+c.hex+'"></button>'}).join('');
+  dots.innerHTML=CAT.colours.map(function(c){return '<button type="button" data-c="'+c.id+'" aria-label="'+c.name+(c.materialName?', '+c.materialName:'')+'" title="'+c.name+(c.materialName?' '+c.materialName:'')+'" style="--c:'+c.hex+'"></button>'}).join('');
   PICKS.forEach(function(id){
     var it=B.item(id);if(!it)return;
     var el=document.createElement('article');el.className='prod';
@@ -640,7 +674,7 @@ AXC_BASKET.load().then(function(CAT){
   function paint(){
     document.getElementById('rail-colour-name').textContent=names[colour];
     dots.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.c===colour))});
-    cards.forEach(function(c){c.img.src='print/'+c.it.id+'-use-'+colour+'.webp';c.img.alt=c.it.name+' in '+names[colour].toLowerCase();c.btn.setAttribute('aria-label','Add '+c.it.name+' in '+names[colour].toLowerCase()+' to basket')});
+    cards.forEach(function(c){c.img.src='print/'+c.it.id+'-use-'+(CAT.renders&&CAT.renders[colour]?colour:'white')+'.webp';c.img.alt=c.it.name+' in '+names[colour].toLowerCase();c.btn.setAttribute('aria-label','Add '+c.it.name+' in '+names[colour].toLowerCase()+' to basket')});
   }
   dots.onclick=function(e){var b=e.target.closest('button');if(!b)return;colour=b.dataset.c;try{localStorage.setItem('axc-print-colour',colour)}catch(_){}paint()};
   paint();
@@ -661,7 +695,10 @@ AXC_BASKET.load().then(function(CAT){
   var STYLES=[['classic','Classic','Serif type and fine rules, like good stationery.','an accountancy practice'],['bold','Bold','Huge capitals and flat colour, like a workshop poster.','a garage'],
     ['minimal','Minimal','Thin lines and plenty of space, like a quiet catalogue.','a ceramics studio'],['playful','Playful','Chunky outlines and bright stickers.','a dog groomer'],
     ['modern','Modern','Soft light, rounded panels and a wash of colour.','a phone repair shop'],['rustic','Rustic','Brown paper, taped snapshots and an ink stamp.','a farm shop'],
-    ['editorial','Editorial','Giant headlines and pull quotes, like a magazine.','a wedding florist']];
+    ['editorial','Editorial','Giant headlines and pull quotes, like a magazine.','a wedding florist'],
+    ['electrician','Electrician','Neat wiring lines that link each section together.','an electrician'],
+    ['plumber','Plumber','Rounded and calm, with copper pipework running through it.','a plumber'],
+    ['builder','Builder','Brick courses and big, solid headlines.','a building firm']];
   var LEVEL_NOTES={starter:'Starter is one tidy page: what you do, who you are and how to get in touch.',
     standard:'Standard is five pages with photos, reviews, key numbers and your own fonts.',
     pro:'Pro is eight pages with a portfolio, before-and-after photos, a booking form, FAQ and the most AI edits each month.'};

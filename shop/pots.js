@@ -17,6 +17,18 @@ function potSVG(style,hex,opts){
   }else if(style==='twist'){
     body='M50 70 L150 70 L132 172 L68 172 Z';
     for(var i=-3;i<6;i++){var x=40+i*22;extra+='<path d="M'+x+' 70 C'+(x+18)+' 105 '+(x+6)+' 140 '+(x+26)+' 172" stroke="'+dark+'" stroke-opacity=".4" stroke-width="5" fill="none"/>'}
+  }else if(style==='ribbed'){
+    body='M50 70 L150 70 L133 172 L67 172 Z';
+    for(var r=0;r<9;r++)extra+='<path d="M'+(55+r*11.2)+' 70 L'+(70+r*7.5)+' 172" stroke="'+dark+'" stroke-opacity=".5" stroke-width="3.5"/>';
+  }else if(style==='stepped'){
+    body='M48 70 H152 V98 L145 105 H143 V132 L136 139 H134 V172 H66 V139 H64 L57 132 V105 H55 L48 98 Z';
+    extra='<path d="M48 98 H152 M57 132 H143" stroke="'+dark+'" stroke-opacity=".5" stroke-width="2.5"/><path d="M48 98 H152 L145 105 H55Z M57 132 H143 L136 139 H64Z" fill="#000" fill-opacity=".18"/>';
+  }else if(style==='petal'){
+    body='M46 76 Q58 62 72 72 Q86 60 100 71 Q114 60 128 72 Q142 62 154 76 L134 172 L66 172 Z';
+    extra='<path d="M72 72 C76 110 80 140 82 172 M100 71 V172 M128 72 C124 110 120 140 118 172" stroke="'+dark+'" stroke-opacity=".5" stroke-width="4" fill="none"/>';
+  }else if(style==='honeycomb'){
+    body='M54 70 H146 V172 H54 Z';
+    for(var hy=0;hy<6;hy++)for(var hx=0;hx<6;hx++){var cx=56+hx*19+(hy%2?9.5:0),cy=80+hy*17;extra+='<path d="M'+cx+' '+(cy-9)+'l8 4.5v9l-8 4.5l-8 -4.5v-9z" fill="#000" fill-opacity=".16" stroke="'+dark+'" stroke-opacity=".5" stroke-width="1.5"/>'}
   }else{
     body='M54 82 L146 82 L132 172 L68 172 Z';
     extra='<rect x="44" y="66" width="112" height="18" rx="4" fill="'+hex+'" stroke="'+edge+'" stroke-width="2"/><rect x="44" y="66" width="112" height="18" rx="4" fill="url(#'+id+'g)"/>';

@@ -93,6 +93,8 @@ ol.next{margin:0;padding-left:20px;display:grid;gap:8px}
 a.btn{display:inline-block;font-weight:600;padding:13px 22px;border-radius:999px;background:var(--blue);color:#fff;text-decoration:none}
 @media(max-width:520px){.nav button{padding:13px 18px}.box{padding:20px}}
 footer.mini{text-align:center;padding:24px 20px 32px;font-size:14px;color:var(--muted)}footer.mini a{color:var(--muted)}
+.keep{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:0;padding:12px 14px;border-radius:10px;background:color-mix(in srgb,var(--brand) 8%,var(--card));border:1px solid color-mix(in srgb,var(--brand) 30%,var(--line))}
+.keep button{font:inherit;font-weight:700;min-height:44px;padding:8px 16px;border-radius:9px;border:0;background:var(--brand);color:#fff;cursor:pointer}
 </style>
 <link rel="stylesheet" href="site.css">
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
@@ -133,6 +135,7 @@ footer.mini{text-align:center;padding:24px 20px 32px;font-size:14px;color:var(--
       <!-- 1 Template -->
       <div class="step box" data-title="Style">
         <div><h2>Pick a style</h2><p class="muted" style="margin:0" id="tpl-intro">Tap a style to select it. These previews show your plan's version with a sample business. Your colours, words and photos will make it your own, and you can change your mind later.</p></div>
+        <p class="keep" id="tpl-keep" hidden><span id="tpl-keep-t"></span> <button type="button" id="tpl-keep-go">Keep it and continue</button></p>
         <div class="templates" role="radiogroup" aria-label="Style" id="tpl-list"></div>
       </div>
 
@@ -187,6 +190,10 @@ footer.mini{text-align:center;padding:24px 20px 32px;font-size:14px;color:var(--
         <label>Your services or products<span class="hint">One per line, with prices if you'd like them shown.</span><textarea data-k="services"></textarea></label>
         <label>Your story<span class="hint">How you started, what makes you different.</span><textarea data-k="story"></textarea></label>
         <label>Customer reviews you'd like to show<textarea data-k="reviews" style="min-height:80px"></textarea></label>
+        <div class="q" id="trade-q">For trades<span class="hint">Leave blank if these don't apply. We only show what you fill in.</span></div>
+        <label>Areas you cover<span class="hint">Towns or postcodes, separated by commas.</span><textarea data-k="areas" style="min-height:70px" placeholder="Exeter, Crediton, Tiverton"></textarea></label>
+        <label>Emergency call-outs<span class="hint">One line, shown across the top of your site next to your phone number.</span><input type="text" data-k="emergency" maxlength="90" placeholder="Urgent calls until 10pm, 7 days a week"></label>
+        <label>Trade registrations<span class="hint">One per line with your registration number, for example "Gas Safe Register: 123456". We leave out any without a number. Only list schemes you belong to now.</span><textarea data-k="accreditations" style="min-height:70px"></textarea></label>
         <label>Anything else you need on your website?<span class="hint">For example a menu, price list or map.</span><textarea data-k="pages_other" style="min-height:80px"></textarea></label>
         <label>Anything else we should know?<textarea data-k="notes" style="min-height:80px"></textarea></label>
       </div>
@@ -241,7 +248,18 @@ footer.mini{text-align:center;padding:24px 20px 32px;font-size:14px;color:var(--
 </main>
 
 <footer class="mini"><a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="cookies.html">Cookies</a> · <a href="mailto:support@axencraft.co.uk">support@axencraft.co.uk</a></footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="vendor/supabase-2.45.4.js"></script>
+<script>
+/* If the login service can't be reached, say so instead of leaving a blank or loading page. */
+(function(){
+  function stuck(){var m=document.querySelector('main');if(!m||window.AXC_READY||m.querySelector('.offline'))return;
+    var d=document.createElement('div');d.className='offline';d.setAttribute('role','alert');
+    d.innerHTML='<h1>We can\u2019t connect right now</h1><p>Nothing has been lost. Check your internet connection and try again. If it keeps happening, email <a href="mailto:support@axencraft.co.uk">support@axencraft.co.uk</a> and we\u2019ll sort it out.</p><p><button type="button" class="offline-retry">Try again</button></p>';
+    d.querySelector('button').onclick=function(){location.reload()};m.prepend(d)}
+  function arm(){if(!window.supabase)stuck();else setTimeout(stuck,12000)}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',arm);else arm();
+})();
+</script>
 <script>
 var SB_URL="https://cvkgnrrskoptdtojcwvz.supabase.co";
 var SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN2a2ducnJza29wdGR0b2pjd3Z6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE4MTE2OTksImV4cCI6MjEwNzM4NzY5OX0.WsI6YpOpyd6q4wTV0q5FJzbjs0K3qnDTL4FNhfcbwNg";
@@ -257,7 +275,10 @@ var STYLES=[
   ['playful','Playful','Stickers on a pinboard: chunky outlines and bright colour. Suits pet businesses, kids\u2019 clubs and caf\u00e9s.'],
   ['modern','Modern','Soft light, rounded panels and a wash of colour. Suits repair shops, clinics and agencies.'],
   ['rustic','Rustic','Brown paper, taped snapshots and an ink stamp. Suits farm shops, bakers and outdoor trades.'],
-  ['editorial','Editorial','A fashion magazine: giant headlines, drop caps and pull quotes. Suits florists, photographers and salons.']
+  ['editorial','Editorial','A fashion magazine: giant headlines, drop caps and pull quotes. Suits florists, photographers and salons.'],
+  ['electrician','Electrician','Clean lines of coloured wire joining each section. Made for electricians.'],
+  ['plumber','Plumber','Rounded, calm and joined up by copper pipework. Made for plumbers and heating engineers.'],
+  ['builder','Builder','Brick courses and big solid headlines. Made for builders, bricklayers and roofers.']
 ];
 var TEMPLATE_NAMES={};STYLES.forEach(function(x){TEMPLATE_NAMES[x[0]]=x[1]});
 var PLAN_RANK={starter:1,standard:2,pro:3};
@@ -283,7 +304,7 @@ function renderStyles(){
   else{shots.forEach(fit);window.addEventListener('resize',function(){shots.forEach(fit)})}
 }
 
-function view(v){['loading','locked','done','form'].forEach(function(n){$('v-'+n).hidden=(n!==v)})}
+function view(v){if(v!=='loading')window.AXC_READY=true;['loading','locked','done','form'].forEach(function(n){$('v-'+n).hidden=(n!==v)})}
 function say(t,err){$('msg').textContent=t||'';$('msg').className=err?'err':''}
 
 /* ---------- Saving ---------- */
@@ -425,7 +446,7 @@ function summary(){
     ['Your business',[['Business name',answers.business_name],['What you do',answers.business_about],['Customers',answers.audience],['Location',answers.location],['Email',answers.contact_email],['Phone',answers.contact_phone],['Social links',answers.socials]]],
     ['Look and feel',[['Feel',(answers.style_words||[]).join(', ')],['Colours',answers.colour_choice==='mine'?(answers.colour_main||'#2430d6')+' and '+(answers.colour_second||'#ffb703'):(answers.colour_choice==='you_choose'?'Choose for me':'')],['Inspiration',answers.inspiration]]],
     ['Your words',[['Tagline',answers.tagline],['Services',answers.services],['Your story',answers.story],['Reviews',answers.reviews],['Other needs',answers.pages_other],['Notes',answers.notes]]],
-    ['More details',[['Opening hours',answers.hours],['Key numbers',[1,2,3].map(function(n){var v=answers['stat'+n+'_value'],l=answers['stat'+n+'_label'];return v?v+' '+(l||''):''}).filter(Boolean).join(', ')],['Team',answers.team],['Values',answers.values],['Projects',answers.projects],['FAQ',answers.faq],['How you work',answers.process]]],
+    ['More details',[['Opening hours',answers.hours],['Emergency call-outs',answers.emergency],['Areas covered',answers.areas],['Trade registrations',answers.accreditations],['Key numbers',[1,2,3].map(function(n){var v=answers['stat'+n+'_value'],l=answers['stat'+n+'_label'];return v?v+' '+(l||''):''}).filter(Boolean).join(', ')],['Team',answers.team],['Values',answers.values],['Projects',answers.projects],['FAQ',answers.faq],['How you work',answers.process]]],
     ['Logo and photos',[['Logo',answers.logo?'Uploaded':'None'],['Photos',(answers.photos||[]).length+' uploaded'+(answers.stock_ok?', stock photos OK':'')]]]
   ];
   var box=$('summary');box.innerHTML='';
@@ -513,11 +534,28 @@ $('next').onclick=async function(){
   if(project.status!=='draft'){view('done');return}
 
   answers=project.answers||{};
+  /* details typed into "See your name on it" on the website page */
+  if(!(answers.business_name||'').trim()){
+    try{
+      var tr=JSON.parse(localStorage.getItem('axc-try')||'null'),hx=/^#[0-9a-f]{6}$/i,got=false;
+      if(tr&&typeof tr==='object'){
+        var put=function(k,v){v=typeof v==='string'?v.trim().slice(0,200):'';if(v&&!(answers[k]||'').trim()){answers[k]=v;got=true}};
+        put('business_name',tr.business_name);put('tagline',tr.tagline);put('business_about',tr.trust_line);
+        if(tr.colours&&hx.test(tr.colours.main)&&hx.test(tr.colours.accent)&&!answers.colour_choice){answers.colour_choice='mine';answers.colour_main=tr.colours.main;answers.colour_second=tr.colours.accent;got=true}
+        if(got)queueSave();
+      }
+    }catch(_){}
+  }
   if(!project.template){
     var pre='';try{pre=localStorage.getItem('axc-style')||''}catch(_){}
     if(TEMPLATE_NAMES[pre]){project.template=pre;queueSave()}
   }
   fill();view('form');renderUploads();
+  if(project.template&&TEMPLATE_NAMES[project.template]){
+    $('tpl-keep-t').innerHTML='<b>'+TEMPLATE_NAMES[project.template]+'</b> is selected, the style you chose earlier.';$('tpl-keep').hidden=false;
+    $('tpl-keep-go').onclick=function(){$('next').click()};
+    document.querySelectorAll('#tpl-list input[name=template]').forEach(function(r){r.addEventListener('change',function(){$('tpl-keep').hidden=true})});
+  }
   var saved=0;try{saved=+localStorage.getItem('axw-q-step')||0}catch(_){}
   go(saved,true);
 })();

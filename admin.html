@@ -105,7 +105,7 @@ a{color:var(--blue)}
 <body class="app">
 <nav aria-label="Main">
   <a class="logo" href="index.html">Axencraft<small>Admin</small></a>
-  <span style="display:flex;gap:16px"><a href="admin-orders.html" style="font-weight:700">Shop orders</a><a href="admin-printer.html" style="font-weight:700">Print tracker</a></span>
+  <span style="display:flex;gap:16px"><a href="admin-orders.html" style="font-weight:700">Shop orders</a><a href="admin-shop.html" style="font-weight:700">Custom and colours</a><a href="admin-printer.html" style="font-weight:700">Print tracker</a><a href="admin-business.html" style="font-weight:700">Business</a></span>
   <span class="me"><span id="who"></span><button type="button" class="link" id="out" hidden>Log out</button></span>
 </nav>
 <main>
@@ -133,6 +133,8 @@ a{color:var(--blue)}
         <div><h3>Websites to draft <span class="muted">(7-day promise)</span></h3><ul id="t-sites"></ul></div>
         <div><h3>Change requests</h3><ul id="t-changes"></ul></div>
         <div><h3>Shop orders to make <span class="muted">(7-day dispatch)</span></h3><ul id="t-orders"></ul><a href="admin-orders.html" style="font-size:14px">Open the order queue →</a></div>
+        <div><h3>Custom requests</h3><ul id="t-custom"></ul><a href="admin-shop.html" style="font-size:14px">Open custom orders →</a></div>
+        <div><h3>Stock and bills</h3><ul id="t-biz"></ul><a href="admin-business.html" style="font-size:14px">Open Business →</a></div>
       </div>
     </div>
     <details class="card news-card" id="news">
@@ -154,7 +156,7 @@ a{color:var(--blue)}
       <span class="muted" style="font-size:14px">Locked in when a customer pays, and starts when their site goes live.</span>
     </form>
     <div class="filters" id="filters" role="group" aria-label="Filter by stage"></div>
-    <div class="card list">
+    <div class="card list" tabindex="0" role="region" aria-label="Customers table">
       <table>
         <thead><tr><th>Business</th><th>Customer</th><th>Plan</th><th>Stage</th><th>Updated</th></tr></thead>
         <tbody id="rows"></tbody>
@@ -241,7 +243,7 @@ a{color:var(--blue)}
   </section>
 </main>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="vendor/supabase-2.45.4.js"></script>
 <script src="admin-today.js"></script>
 <script>
 var SB_URL="https://cvkgnrrskoptdtojcwvz.supabase.co";
@@ -257,13 +259,13 @@ var STAGES=[
 var STAGE_LABEL={};STAGES.forEach(function(s){STAGE_LABEL[s[0]]=s[1]});
 var PLAN={starter:'Starter £19.99',standard:'Standard £39.99',pro:'Pro £59.99'};
 var SUB_LABEL={trialing:'Free trial',active:'Active',past_due:'Payment failed',canceled:'Cancelled',unpaid:'Unpaid',incomplete:'Incomplete',incomplete_expired:'Expired',paused:'Paused'};
-var TEMPLATE={classic:'Classic',bold:'Bold',minimal:'Minimal',playful:'Playful',modern:'Modern',rustic:'Rustic',editorial:'Editorial'};
+var TEMPLATE={classic:'Classic',bold:'Bold',minimal:'Minimal',playful:'Playful',modern:'Modern',rustic:'Rustic',editorial:'Editorial',electrician:'Electrician',plumber:'Plumber',builder:'Builder'};
 var LEVEL={starter:'Starter',standard:'Standard',pro:'Pro'};
 var LIVE_SUB=['trialing','active','past_due'];
 var customers=[],filter='all',current=null;
 
 /* ---- Do today ---- */
-var shopOrders=null,newsStats=null;
+var shopOrders=null,newsStats=null,bizToDo=null,customToDo=null;
 function dueTag(n){var t=el('span',n<0?(-n)+(n===-1?' day late':' days late'):n===0?'Due today':n+(n===1?' day left':' days left'),'due');if(n<=1)t.classList.add(n<0?'late':'soon');if(n<0)t.classList.add('late');return t}
 function fillList(ul,items,empty,draw){ul.innerHTML='';if(!items.length){ul.appendChild(el('li',empty,'muted'));return}items.slice(0,8).forEach(function(i){ul.appendChild(draw(i))});if(items.length>8)ul.appendChild(el('li','and '+(items.length-8)+' more','muted'))}
 function renderToday(){
@@ -272,15 +274,32 @@ function renderToday(){
   fillList($('t-changes'),t.changes,'No open requests.',function(c){var li=el('li'),b=el('button',c.name+': '+(c.message.length>40?c.message.slice(0,40)+'…':c.message),'link');b.type='button';b.onclick=function(){openDetail(c.customer)};li.appendChild(b);li.appendChild(el('span',c.ageDays?c.ageDays+'d':'new','due'));return li});
   if(shopOrders===null)fillList($('t-orders'),[],'Loading…',null);
   else fillList($('t-orders'),t.orders,'No orders to make.',function(o){var li=el('li');li.appendChild(el('span',o.ref+(o.name?' · '+o.name:'')+(o.status==='printing'?' (printing)':'')));li.appendChild(dueTag(o.daysLeft));return li});
+  var CK={new:'price to send',paid:'paid, ready to make',making:'making'};
+  if(customToDo===null)fillList($('t-custom'),[],'Loading…',null);
+  else fillList($('t-custom'),customToDo,'Nothing waiting.',function(x){var li=el('li');li.appendChild(el('span',x.ref+' · '+x.name+' ('+(x.kind==='material'?'colour request':CK[x.status])+')'));return li});
+  if(bizToDo===null)fillList($('t-biz'),[],'Loading…',null);
+  else fillList($('t-biz'),bizToDo,'Nothing low or due.',function(x){var li=el('li');li.appendChild(el('span',x.text));if(x.days!=null)li.appendChild(dueTag(x.days));return li});
   var bits=[];if(t.newNoPlan)bits.push(t.newNoPlan+' new account'+(t.newNoPlan>1?'s':'')+' this week without a plan');
   if(newsStats)bits.push(newsStats.counts.all+' on the news list'+(newsStats.newThisWeek?' ('+newsStats.newThisWeek+' new this week)':''));
   $('today-sub').textContent=bits.join(' · ')||'Your to-do list across websites, changes and shop orders.';
 }
 async function loadExtras(){
-  var r=await Promise.all([sb.functions.invoke('shop-admin',{body:{action:'list'}}),sb.functions.invoke('news',{body:{action:'stats'}})]);
+  var r=await Promise.all([sb.functions.invoke('shop-admin',{body:{action:'list'}}),sb.functions.invoke('news',{body:{action:'stats'}}),sb.from('biz_stock').select('name,quantity,unit,reorder_at'),sb.from('biz_costs').select('description,amount,repeats,spent_on').neq('repeats','none'),sb.from('custom_requests').select('ref,name,kind,status,submitted_at').in('status',['new','paid','making']).not('submitted_at','is',null).order('created_at')]);
+  customToDo=r[4].data||[];
+  bizToDo=bizList(r[2].data||[],r[3].data||[]);
   shopOrders=(r[0].data&&r[0].data.orders)||[];
   if(r[1].data&&r[1].data.counts){newsStats=r[1].data;drawNews()}
   renderToday();
+}
+
+/* low stock and repeating bills due within a week (details on admin-business.html) */
+function bizList(stock,costs){
+  var out=[],now=new Date();now.setHours(12,0,0,0);
+  stock.forEach(function(s){if(s.reorder_at!=null&&+s.quantity<=+s.reorder_at)out.push({text:s.name+': '+(+s.quantity)+' '+s.unit+' left',days:null,o:-1})});
+  var latest={};costs.forEach(function(c){var k=c.repeats+'|'+c.description;if(!latest[k]||c.spent_on>latest[k].spent_on)latest[k]=c});
+  Object.keys(latest).forEach(function(k){var c=latest[k],d=new Date(c.spent_on+'T12:00:00');if(c.repeats==='monthly')d.setMonth(d.getMonth()+1);else d.setFullYear(d.getFullYear()+1);
+    var days=Math.round((d-now)/864e5);if(days<=7)out.push({text:c.description+' (£'+(+c.amount).toFixed(2)+')',days:days,o:days})});
+  return out.sort(function(a,b){return a.o-b.o});
 }
 
 /* ---- News list ---- */

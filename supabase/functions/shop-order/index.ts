@@ -13,9 +13,13 @@ Deno.serve(async (req) => {
   if (!/^AX-[A-Z0-9]{6}$/.test(String(ref)) || !/^[0-9a-f]{32}$/.test(String(t))) return reply(404, { error: "Order not found." });
 
   const { data: o } = await admin().from("shop_orders")
-    .select("ref,view_token,status,items,subtotal_pence,postage_pence,total_pence,tracking,created_at,paid_at,dispatched_at")
+    .select("*")
     .eq("ref", ref).maybeSingle();
   if (!o || o.view_token !== t) return reply(404, { error: "Order not found." });
-  const { view_token: _, ...safe } = o;
+  const safe = {
+    ref: o.ref, status: o.status, items: o.items, subtotal_pence: o.subtotal_pence, postage_pence: o.postage_pence,
+    total_pence: o.total_pence, tracking: o.tracking, created_at: o.created_at, paid_at: o.paid_at,
+    dispatched_at: o.dispatched_at, dispatch_days: o.dispatch_days ?? 7,
+  };
   return reply(200, { order: safe });
 });

@@ -1,0 +1,223 @@
+{
+ "business_name": "Harbour Electrical",
+ "tagline": "Safe, tidy electrics, tested before we leave",
+ "intro": "Rewires, new consumer units, lighting and car chargers for homes and small businesses around Plymouth.",
+ "cta_label": "Get a free quote",
+ "trust": [
+  "Fixed quotes in writing",
+  "Every job tested",
+  "Dust sheets down first",
+  "Certificates emailed to you"
+ ],
+ "trust_line": "Electrician in Plymouth",
+ "emergency": "No power or a burning smell? We take urgent calls until 10pm.",
+ "areas": [
+  "Plymouth",
+  "Plymstock",
+  "Plympton",
+  "Saltash",
+  "Ivybridge",
+  "Tavistock",
+  "Yelverton"
+ ],
+ "highlights": [
+  {
+   "value": "2",
+   "label": "hour arrival slots, not all day"
+  },
+  {
+   "value": "24",
+   "label": "hours to get your written quote"
+  },
+  {
+   "value": "6",
+   "label": "years looking after local homes"
+  }
+ ],
+ "about_title": "One electrician, start to finish",
+ "about": "The person who quotes your job is the person who does it. No call centre and no handing you over to someone you have never met.\n\nWe explain what needs doing now, what can wait and what you can leave alone. When we finish, everything is tested, labelled and left clean.",
+ "services": [
+  {
+   "name": "Consumer units",
+   "description": "Old fuse boxes replaced with modern protection, tested and certified.",
+   "price": "From £480"
+  },
+  {
+   "name": "Rewires",
+   "description": "Whole houses or single rooms, planned around how you live.",
+   "price": "Free quote"
+  },
+  {
+   "name": "Lighting",
+   "description": "Downlights, garden lights and dimmers that do not buzz.",
+   "price": "From £75"
+  },
+  {
+   "name": "Sockets and switches",
+   "description": "Extra sockets where you need them, neatly chased in.",
+   "price": "From £65"
+  },
+  {
+   "name": "Car chargers",
+   "description": "Home chargers fitted, with the paperwork done for you.",
+   "price": "From £850"
+  },
+  {
+   "name": "Safety inspections",
+   "description": "A full check with a clear report in plain English.",
+   "price": "From £160"
+  }
+ ],
+ "values": [
+  {
+   "title": "Clear prices",
+   "text": "You get the price in writing before we start."
+  },
+  {
+   "title": "Tested every time",
+   "text": "Nothing is finished until the readings are right."
+  },
+  {
+   "title": "Left tidy",
+   "text": "We clean up as if it were our own house."
+  }
+ ],
+ "process": [
+  {
+   "title": "Tell us the problem",
+   "text": "Call or send photos. Most questions are answered the same day."
+  },
+  {
+   "title": "Get a fixed quote",
+   "text": "We visit if we need to and put the price in writing."
+  },
+  {
+   "title": "We do the work",
+   "text": "Power is off for as little time as possible."
+  },
+  {
+   "title": "Tested and signed off",
+   "text": "You get your certificate and a tidy house."
+  }
+ ],
+ "faq": [
+  {
+   "q": "How long will my power be off?",
+   "a": "For a new consumer unit, usually half a day. We agree the time with you first."
+  },
+  {
+   "q": "Do I get a certificate?",
+   "a": "Yes, for every job that needs one. We email it when the work is done."
+  },
+  {
+   "q": "Do you do small jobs?",
+   "a": "Yes. One socket is fine."
+  }
+ ],
+ "testimonials": [
+  {
+   "quote": "Turned up when he said, explained everything and hoovered before he left.",
+   "name": "Janet P.",
+   "detail": "New consumer unit",
+   "rating": 5
+  },
+  {
+   "quote": "Clear price, no surprises, and the kitchen looks brilliant.",
+   "name": "Owen T.",
+   "detail": "Kitchen lighting",
+   "rating": 5
+  }
+ ],
+ "team": [
+  {
+   "name": "Rob Tregenza",
+   "role": "Electrician and owner",
+   "bio": "Started as an apprentice in Devonport and has worked on homes ever since.",
+   "photo": null
+  }
+ ],
+ "contact": {
+  "phone": "01632 960 184",
+  "email": "hello@harbourelectrical.example",
+  "area": "Plymouth and nearby",
+  "address": null,
+  "hours": [
+   [
+    "Monday to Friday",
+    "8am to 6pm"
+   ],
+   [
+    "Saturday",
+    "9am to 1pm"
+   ],
+   [
+    "Urgent calls",
+    "Until 10pm"
+   ]
+  ]
+ },
+ "socials": [],
+ "cta_title": "Need an electrician?",
+ "hero_image": "https://images.unsplash.com/photo-1660330589693-99889d60181e?auto=format&fit=crop&w=1400&q=70",
+ "about_image": "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=1100&q=70",
+ "gallery": [
+  {
+   "src": "https://images.unsplash.com/photo-1660330589693-99889d60181e?auto=format&fit=crop&w=1000&q=70",
+   "caption": "Working at the board"
+  },
+  {
+   "src": "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=1000&q=70",
+   "caption": "First fix"
+  },
+  {
+   "src": "https://images.unsplash.com/photo-1635335874521-7987db781153?auto=format&fit=crop&w=1000&q=70",
+   "caption": "A tidy consumer unit"
+  },
+  {
+   "src": "https://images.unsplash.com/photo-1576446470246-499c738d1c8e?auto=format&fit=crop&w=1000&q=70",
+   "caption": "New breakers in"
+  },
+  {
+   "src": "https://images.unsplash.com/photo-1758101755915-462eddc23f57?auto=format&fit=crop&w=1000&q=70",
+   "caption": "Testing before we leave"
+  },
+  {
+   "src": "https://images.unsplash.com/photo-1621905251918-48416bd8575a?auto=format&fit=crop&w=1000&q=70",
+   "caption": "Sockets going in"
+  }
+ ],
+ "projects": [
+  {
+   "title": "1930s semi, full rewire",
+   "location": "Peverell",
+   "category": "Rewires",
+   "summary": "Every circuit replaced while the family stayed at home.",
+   "details": "We worked two rooms at a time so there was always power to the kitchen.",
+   "after": "https://images.unsplash.com/photo-1635335874521-7987db781153?auto=format&fit=crop&w=1200&q=70"
+  },
+  {
+   "title": "New consumer unit",
+   "location": "Plympton",
+   "category": "Safety",
+   "summary": "An old fuse box swapped for modern protection in a morning.",
+   "details": "Every circuit was tested and labelled before the power went back on.",
+   "after": "https://images.unsplash.com/photo-1576446470246-499c738d1c8e?auto=format&fit=crop&w=1200&q=70"
+  },
+  {
+   "title": "Kitchen lighting",
+   "location": "Saltash",
+   "category": "Lighting",
+   "summary": "Downlights and under-cupboard lights on separate dimmers.",
+   "details": "Planned with the kitchen fitter so nothing had to be done twice.",
+   "after": "https://images.unsplash.com/photo-1758101755915-462eddc23f57?auto=format&fit=crop&w=1200&q=70"
+  }
+ ],
+ "photo_credit": "Sample photos by Raze Solar, Emmanuel Ikwuegbu, mostafa mahmoudi, Mark Kats, Toolmash Expo on Unsplash",
+ "accreditations": [
+  {
+   "name": "Your trade body",
+   "number": "Your registration number"
+  }
+ ],
+ "_sample": true
+}

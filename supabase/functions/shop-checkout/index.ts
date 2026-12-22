@@ -4,6 +4,7 @@
 import { admin, cors, siteFor, stripe } from "../_shared/stripe.ts";
 import { catalog, index } from "../_shared/shop.ts";
 import { postageFor } from "../_shared/growth.ts";
+import { priceOf } from "../_shared/stock.ts";
 
 const REF_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 function newRef() {
@@ -32,30 +33,50 @@ Deno.serve(async (req) => {
     const cat = await catalog();
     const { items, lists } = index(cat);
     const lines: any[] = [];
+    let extra = 0; // longest wait among colours that are on order
     for (const r of raw) {
       const it = items[String(r?.id)];
       const qty = Math.floor(Number(r?.qty));
       if (!it || !(qty >= 1 && qty <= 20)) return reply(400, { error: "Something in your basket is no longer available. Please remove it and try again." });
       const details: string[] = [];
       const opts: Record<string, string> = {};
+      let style: any;
       for (const k of it.options ?? []) {
         const v = String(r?.opts?.[k] ?? "");
         const hit = (lists[k] ?? []).find((x: any) => x.id === v);
-        if (!hit) return reply(400, { error: `Please choose a ${k} for ${it.name}.` });
+        if (!hit) {
+          return reply(400, {
+            error: k === "colour" && v
+              ? `The colour you chose for ${it.name} isn't available right now. Remove it and add it again in another colour.`
+              : `Please choose a ${k} for ${it.name}.`,
+          });
+        }
+        if (k === "colour" && hit.status === "unavailable") {
+          return reply(400, { error: `${hit.name} has run out, so we can't print ${it.name} in it right now. Remove it and choose another colour.` });
+        }
+        if (k === "colour" && hit.status === "on_order") extra = Math.max(extra, hit.extra);
+        if (k === "style") style = hit;
         opts[k] = v;
-        details.push(hit.name);
+        details.push(k === "colour" && hit.materialName ? `${hit.name} ${hit.materialName}` : hit.name);
       }
       if (it.pack) details.push(it.pack);
-      lines.push({ id: it.id, studio: it.studio, name: it.name, details: details.join(" · "), opts, qty, unit_pence: it.price });
+      lines.push({ id: it.id, studio: it.studio, name: it.name, details: details.join(" · "), opts, qty, unit_pence: priceOf(it, style) });
     }
     const subtotal = lines.reduce((n, l) => n + l.unit_pence * l.qty, 0);
     const postage = postageFor(subtotal, cat.postage);
+
+    const days = Number(cat.dispatchDays) + extra;
+    // The page says what the customer was shown. If anything has changed since, tell them before they pay.
+    if (Number.isFinite(body?.expect?.subtotal) && (body.expect.subtotal !== subtotal || body.expect.days < days)) {
+      return reply(409, { error: "Prices or waiting times have just changed. Refresh the page to see the new ones, then check out again.", changed: true });
+    }
 
     // Save the order first, so the webhook only has to mark it paid.
     let order: any = null;
     for (let i = 0; i < 3 && !order; i++) {
       const { data, error } = await db.from("shop_orders").insert({
         ref: newRef(), items: lines, subtotal_pence: subtotal, postage_pence: postage, total_pence: subtotal + postage,
+        ...(extra ? { dispatch_days: days } : {}),
       }).select().single();
       if (!error) order = data;
       else if (!String(error.message).includes("duplicate")) throw error;
@@ -75,15 +96,15 @@ Deno.serve(async (req) => {
       "shipping_address_collection[allowed_countries][0]": "GB",
       "phone_number_collection[enabled]": "false",
       "shipping_options[0][shipping_rate_data][type]": "fixed_amount",
-      "shipping_options[0][shipping_rate_data][display_name]": `${postage === 0 ? "Free postage: " : ""}${cat.postage.name} (made to order, dispatched within ${cat.dispatchDays} days)`,
+      "shipping_options[0][shipping_rate_data][display_name]": `${postage === 0 ? "Free postage: " : ""}${cat.postage.name} (made to order, dispatched within ${days} days)`,
       "shipping_options[0][shipping_rate_data][fixed_amount][amount]": String(postage),
       "shipping_options[0][shipping_rate_data][fixed_amount][currency]": "gbp",
       "shipping_options[0][shipping_rate_data][delivery_estimate][minimum][unit]": "business_day",
       "shipping_options[0][shipping_rate_data][delivery_estimate][minimum][value]": "3",
       "shipping_options[0][shipping_rate_data][delivery_estimate][maximum][unit]": "business_day",
-      "shipping_options[0][shipping_rate_data][delivery_estimate][maximum][value]": String(Number(cat.dispatchDays) + 3),
+      "shipping_options[0][shipping_rate_data][delivery_estimate][maximum][value]": String(days + 3),
       "custom_text[submit][message]":
-        `Made to order in Devon: dispatched within ${cat.dispatchDays} days. By paying you agree to our terms at axencraft.co.uk/terms.html, including your 14-day right to cancel.`,
+        `Made to order in Devon: dispatched within ${days} days${extra ? " (longer than usual because a colour is on order)" : ""}. By paying you agree to our terms at axencraft.co.uk/terms.html, including your 14-day right to cancel.`,
       success_url: `${site}/order.html?ref=${order.ref}&t=${order.view_token}&paid=1`,
       cancel_url: `${site}/${lines.some((l) => l.studio === "grow") ? "grow" : "print"}.html?checkout=cancelled`,
       expires_at: String(Math.floor(Date.now() / 1000) + 3600),

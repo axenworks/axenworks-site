@@ -1,0 +1,216 @@
+{
+ "business_name": "Copperbeck Plumbing",
+ "tagline": "Leaks fixed. Bathrooms finished.",
+ "intro": "Friendly plumbers in Kendal for repairs, radiators and complete bathrooms, with a price agreed before we pick up a spanner.",
+ "cta_label": "Ask for a quote",
+ "trust": [
+  "No call-out charge",
+  "Price agreed first",
+  "Clean boots, clean house",
+  "Work guaranteed for a year"
+ ],
+ "trust_line": "Plumbers in Kendal and the South Lakes",
+ "emergency": "Burst pipe? Turn off your stopcock, then ring us.",
+ "areas": [
+  "Kendal",
+  "Windermere",
+  "Ambleside",
+  "Milnthorpe",
+  "Staveley",
+  "Kirkby Lonsdale"
+ ],
+ "highlights": [
+  {
+   "value": "£0",
+   "label": "call-out charge"
+  },
+  {
+   "value": "12",
+   "label": "month guarantee on our work"
+  },
+  {
+   "value": "2",
+   "label": "plumbers, both local"
+  }
+ ],
+ "about_title": "Two plumbers and a well-packed van",
+ "about": "We are Meera and Tom. We met on a training course, got fed up of working for big firms and started Copperbeck in 2018.\n\nWe carry the parts that usually fail, so most repairs are finished on the first visit. If something can be mended, we will not talk you into a new one.",
+ "services": [
+  {
+   "name": "Leaks and repairs",
+   "description": "Taps, toilets, pipes and stopcocks, usually fixed on the first visit.",
+   "price": "From £70"
+  },
+  {
+   "name": "Bathrooms",
+   "description": "Designed, plumbed, tiled and finished by the same two people.",
+   "price": "From £4,200"
+  },
+  {
+   "name": "Radiators",
+   "description": "Moved, replaced or balanced so every room warms up.",
+   "price": "From £140"
+  },
+  {
+   "name": "Outside taps",
+   "description": "Fitted with an isolation valve so they do not freeze.",
+   "price": "£95"
+  },
+  {
+   "name": "Blockages",
+   "description": "Sinks, showers and toilets cleared without the drama.",
+   "price": "From £80"
+  },
+  {
+   "name": "Kitchen plumbing",
+   "description": "Sinks, dishwashers and washing machines connected.",
+   "price": "From £85"
+  }
+ ],
+ "values": [
+  {
+   "title": "Mend it first",
+   "text": "A repair is cheaper than a replacement, so we start there."
+  },
+  {
+   "title": "Say it plainly",
+   "text": "No jargon, and photos of anything you cannot see."
+  },
+  {
+   "title": "Look after the house",
+   "text": "Dust sheets, shoe covers and a proper tidy up."
+  }
+ ],
+ "process": [
+  {
+   "title": "Send a photo",
+   "text": "A picture of the problem often gets you a price the same day."
+  },
+  {
+   "title": "Agree the price",
+   "text": "You say yes before we start."
+  },
+  {
+   "title": "We fix it",
+   "text": "Most repairs take one visit."
+  },
+  {
+   "title": "We check back",
+   "text": "A quick message a week later to make sure it is still dry."
+  }
+ ],
+ "faq": [
+  {
+   "q": "Where is my stopcock?",
+   "a": "Usually under the kitchen sink. Turn it clockwise to shut the water off."
+  },
+  {
+   "q": "Do you charge to look?",
+   "a": "No. We only charge for the work you agree to."
+  },
+  {
+   "q": "How long does a bathroom take?",
+   "a": "Most take around two weeks from the old suite coming out."
+  }
+ ],
+ "testimonials": [
+  {
+   "quote": "Fixed a leak two others had walked away from, and charged what they said they would.",
+   "name": "Alan W.",
+   "detail": "Leak repair",
+   "rating": 5
+  },
+  {
+   "quote": "We love the bathroom. They were a pleasure to have in the house.",
+   "name": "Priti S.",
+   "detail": "New bathroom",
+   "rating": 5
+  }
+ ],
+ "team": [
+  {
+   "name": "Meera Nair",
+   "role": "Plumber",
+   "bio": "Bathrooms, tiling and anything fiddly.",
+   "photo": null
+  },
+  {
+   "name": "Tom Airey",
+   "role": "Plumber",
+   "bio": "Leaks, heating and very cold lofts.",
+   "photo": null
+  }
+ ],
+ "contact": {
+  "phone": "01632 960 257",
+  "email": "hello@copperbeck.example",
+  "area": "Kendal and the South Lakes",
+  "address": null,
+  "hours": [
+   [
+    "Monday to Friday",
+    "8am to 5.30pm"
+   ],
+   [
+    "Saturday",
+    "Emergencies only"
+   ]
+  ]
+ },
+ "socials": [],
+ "cta_title": "Something dripping?",
+ "hero_image": "https://images.unsplash.com/photo-1676210134188-4c05dd172f89?auto=format&fit=crop&w=1400&q=70",
+ "about_image": "https://images.unsplash.com/photo-1607472586893-edb57bdc0e39?auto=format&fit=crop&w=1100&q=70",
+ "gallery": [
+  {
+   "src": "https://images.unsplash.com/photo-1676210134188-4c05dd172f89?auto=format&fit=crop&w=1000&q=70",
+   "caption": "Pipework before the tiles go on"
+  },
+  {
+   "src": "https://images.unsplash.com/photo-1607472586893-edb57bdc0e39?auto=format&fit=crop&w=1000&q=70",
+   "caption": "Working in tight corners"
+  },
+  {
+   "src": "https://images.unsplash.com/photo-1650551182991-b07558247564?auto=format&fit=crop&w=1000&q=70",
+   "caption": "Valves you can reach"
+  },
+  {
+   "src": "https://images.unsplash.com/photo-1538474705339-e87de81450e8?auto=format&fit=crop&w=1000&q=70",
+   "caption": "Larger jobs too"
+  }
+ ],
+ "projects": [
+  {
+   "title": "Family bathroom",
+   "location": "Windermere",
+   "category": "Bathrooms",
+   "summary": "A cold, cramped bathroom turned into one with a proper walk-in shower.",
+   "details": "We moved the soil pipe to make room and finished in eleven working days.",
+   "after": "https://images.unsplash.com/photo-1650551182991-b07558247564?auto=format&fit=crop&w=1200&q=70"
+  },
+  {
+   "title": "Cottage pipework",
+   "location": "Staveley",
+   "category": "Repairs",
+   "summary": "Old lead pipe replaced through a stone wall.",
+   "details": "The kitchen floor stayed down and the water was off for four hours.",
+   "after": "https://images.unsplash.com/photo-1538474705339-e87de81450e8?auto=format&fit=crop&w=1200&q=70"
+  },
+  {
+   "title": "Heating that heats",
+   "location": "Kendal",
+   "category": "Radiators",
+   "summary": "Three cold bedrooms, one stuck valve.",
+   "details": "A new valve and an hour of balancing sorted all three.",
+   "after": "https://images.unsplash.com/photo-1676210134188-4c05dd172f89?auto=format&fit=crop&w=1200&q=70"
+  }
+ ],
+ "photo_credit": "Sample photos by Timur Shakerzianov, Compagnons, Immo Wegmann, Samuel Sianipar on Unsplash",
+ "accreditations": [
+  {
+   "name": "Your trade body",
+   "number": "Your registration number"
+  }
+ ],
+ "_sample": true
+}

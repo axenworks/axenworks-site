@@ -291,3 +291,12 @@ legend{padding:0;margin-bottom:6px;font-family:var(--font-display);font-weight:v
 .lv-pro .hero h1{font-size:min(var(--h1),clamp(40px,12vh,200px))}
 .btn{text-align:center}
 .foot-credit{margin-top:14px;font-size:.8rem;opacity:.7}
+
+/* trade extras: emergency line, areas covered, registrations. Shown only when the business has filled them in. */
+.urgent{background:var(--accent);color:var(--on-accent);font-weight:700}
+.urgent .wrap{display:flex;flex-wrap:wrap;gap:4px 18px;justify-content:center;padding:10px 0;text-align:center}
+.areas ul{display:flex;flex-wrap:wrap;gap:10px}
+.areas li{padding:8px 16px;border:2px solid var(--line);border-radius:var(--btn-r);font-weight:600}
+.regs{display:flex;flex-wrap:wrap;gap:14px 40px;margin-top:clamp(24px,4vw,44px);padding-top:22px;border-top:1px solid var(--line)}
+.regs b{display:block}.regs span{color:var(--muted);font-size:.95rem}
+.a-sm,.a-sa,.a-si{fill:none;stroke-width:9}.a-sm{stroke:var(--main)}.a-sa{stroke:var(--accent)}.a-si{stroke:var(--ink)}.a-pipe{fill:none;stroke:var(--accent);stroke-width:22}
