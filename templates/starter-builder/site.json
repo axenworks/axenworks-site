@@ -1,0 +1,215 @@
+{
+ "business_name": "Tarrant & Wade",
+ "tagline": "Extensions built properly",
+ "intro": "A small Taunton building firm for extensions, loft conversions and renovations. One team, one job at a time.",
+ "cta_label": "Talk to us about your project",
+ "trust": [
+  "One job at a time",
+  "Fixed price contracts",
+  "Weekly progress meeting",
+  "Building control handled"
+ ],
+ "trust_line": "Builders in Taunton, Somerset",
+ "emergency": "",
+ "areas": [
+  "Taunton",
+  "Wellington",
+  "Bridgwater",
+  "Wiveliscombe",
+  "Ilminster",
+  "Minehead"
+ ],
+ "highlights": [
+  {
+   "value": "1",
+   "label": "project on site at a time"
+  },
+  {
+   "value": "5",
+   "label": "people on the team, all employed"
+  },
+  {
+   "value": "10",
+   "label": "years in business"
+  }
+ ],
+ "about_title": "We only build one at a time",
+ "about": "Most building jobs go wrong because the builder is somewhere else. So we take on one project, stay until it is finished and then start the next.\n\nYou will know everyone on site by name. We meet every Friday to go through what is done, what is next and what it costs.",
+ "services": [
+  {
+   "name": "Extensions",
+   "description": "Single and double storey, from groundworks to paint.",
+   "price": "From £48,000"
+  },
+  {
+   "name": "Loft conversions",
+   "description": "Dormers and rooflights, with stairs that feel like they belong.",
+   "price": "From £42,000"
+  },
+  {
+   "name": "Renovations",
+   "description": "Whole houses brought back to life, room by room.",
+   "price": "Free visit"
+  },
+  {
+   "name": "Brickwork",
+   "description": "Walls, chimneys and repointing matched to what is there.",
+   "price": "From £900"
+  },
+  {
+   "name": "Garage conversions",
+   "description": "Warm, dry rooms from cold, damp garages.",
+   "price": "From £16,000"
+  }
+ ],
+ "values": [
+  {
+   "title": "Finish what we start",
+   "text": "We do not leave for another job half way through yours."
+  },
+  {
+   "title": "No surprises",
+   "text": "Extras are priced and agreed before they happen."
+  },
+  {
+   "title": "Good neighbours",
+   "text": "Sensible hours, a swept road and a quiet radio."
+  }
+ ],
+ "process": [
+  {
+   "title": "A visit",
+   "text": "We look, listen and tell you honestly what your budget can do."
+  },
+  {
+   "title": "A fixed price",
+   "text": "Drawings, a full breakdown and a start date."
+  },
+  {
+   "title": "The build",
+   "text": "One team on site every day and a meeting every Friday."
+  },
+  {
+   "title": "Handover",
+   "text": "Snags fixed, paperwork done, keys back to you."
+  }
+ ],
+ "faq": [
+  {
+   "q": "How far ahead are you booked?",
+   "a": "Usually four to six months, because we only do one job at a time."
+  },
+  {
+   "q": "Do I need planning permission?",
+   "a": "Not always. We will tell you at the first visit and can recommend an architect."
+  },
+  {
+   "q": "How do payments work?",
+   "a": "In stages, after each part is finished. You never pay for work that is not done."
+  }
+ ],
+ "testimonials": [
+  {
+   "quote": "They were here every single day until it was done. That alone is worth the money.",
+   "name": "Helen and Mark D.",
+   "detail": "Kitchen extension",
+   "rating": 5
+  },
+  {
+   "quote": "The brick match is so good people ask which part is new.",
+   "name": "Colin R.",
+   "detail": "Two storey extension",
+   "rating": 5
+  }
+ ],
+ "team": [
+  {
+   "name": "Dan Tarrant",
+   "role": "Bricklayer and site lead",
+   "bio": "Runs the job and lays most of the bricks.",
+   "photo": null
+  },
+  {
+   "name": "Esther Wade",
+   "role": "Projects and pricing",
+   "bio": "Does the drawings, the numbers and the Friday meetings.",
+   "photo": null
+  }
+ ],
+ "contact": {
+  "phone": "01632 960 391",
+  "email": "hello@tarrantwade.example",
+  "area": "Taunton and West Somerset",
+  "address": null,
+  "hours": [
+   [
+    "Monday to Friday",
+    "8am to 5pm"
+   ]
+  ]
+ },
+ "socials": [],
+ "cta_title": "Planning some work?",
+ "hero_image": "https://images.unsplash.com/photo-1593786267440-550458cc882a?auto=format&fit=crop&w=1400&q=70",
+ "about_image": "https://images.unsplash.com/photo-1701850009190-2859ba2aeea6?auto=format&fit=crop&w=1100&q=70",
+ "gallery": [
+  {
+   "src": "https://images.unsplash.com/photo-1593786267440-550458cc882a?auto=format&fit=crop&w=1000&q=70",
+   "caption": "Rear extension, week six"
+  },
+  {
+   "src": "https://images.unsplash.com/photo-1701850009190-2859ba2aeea6?auto=format&fit=crop&w=1000&q=70",
+   "caption": "Pointing by hand"
+  },
+  {
+   "src": "https://images.unsplash.com/photo-1593012671976-1422185230fb?auto=format&fit=crop&w=1000&q=70",
+   "caption": "Steels in, walls going up"
+  },
+  {
+   "src": "https://images.unsplash.com/photo-1601303981881-f630d27a7df5?auto=format&fit=crop&w=1000&q=70",
+   "caption": "Two storeys under scaffold"
+  },
+  {
+   "src": "https://images.unsplash.com/photo-1593623671658-6b842c7f9697?auto=format&fit=crop&w=1000&q=70",
+   "caption": "Blockwork"
+  },
+  {
+   "src": "https://images.unsplash.com/photo-1663058480259-2213d39f4f90?auto=format&fit=crop&w=1000&q=70",
+   "caption": "On the roof"
+  }
+ ],
+ "projects": [
+  {
+   "title": "Kitchen extension",
+   "location": "Wellington",
+   "category": "Extensions",
+   "summary": "A dark galley kitchen opened up to the garden.",
+   "details": "Two steels, a flat roof with a long rooflight and bricks matched to the 1950s house.",
+   "after": "https://images.unsplash.com/photo-1593012671976-1422185230fb?auto=format&fit=crop&w=1200&q=70"
+  },
+  {
+   "title": "Two storey extension",
+   "location": "Taunton",
+   "category": "Extensions",
+   "summary": "A bedroom and bathroom above, a family room below.",
+   "details": "The family stayed in the house the whole time.",
+   "after": "https://images.unsplash.com/photo-1601303981881-f630d27a7df5?auto=format&fit=crop&w=1200&q=70"
+  },
+  {
+   "title": "Block and beam garage",
+   "location": "Bridgwater",
+   "category": "New build",
+   "summary": "A dry workshop with room for a car.",
+   "details": "Built in nine weeks through a wet spring.",
+   "after": "https://images.unsplash.com/photo-1593623671658-6b842c7f9697?auto=format&fit=crop&w=1200&q=70"
+  }
+ ],
+ "photo_credit": "Sample photos by Brett Jordan, Solømen, Oleksandr Skochko on Unsplash",
+ "accreditations": [
+  {
+   "name": "Your trade body",
+   "number": "Your registration number"
+  }
+ ],
+ "_sample": true
+}

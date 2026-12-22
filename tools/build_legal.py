@@ -1,3 +1,4 @@
+raise SystemExit("STOP: terms.html, privacy.html and cookies.html have been edited directly since 14 December 2026. Running this would bring back the old wording. Edit the HTML pages instead.")
 import re
 OWNER='Freddie Joseph Green'
 ADDR='Upover, Stockleigh English, Crediton, EX17 4DD'

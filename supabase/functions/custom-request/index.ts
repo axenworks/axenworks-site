@@ -1,12 +1,12 @@
 // Custom print requests from print.html, and the owner's tools for them in admin-shop.html.
 // Public:
-//   { action: "start", kind, name, email, details, size?, quantity?, material_id?, colour_id?, wanted?, files?: [{ name, size }] }
+//   { action: "start", kind, name, email, details, size?, quantity?, material_id?, colour_id?, wanted?, rights?, source?, files?: [{ name, size }] }
 //       -> { id, ref, uploads: [{ name, path, token }] }   (upload each file to the custom-uploads bucket with its token)
 //   { action: "done", id, ref }   confirm uploads and send the emails
 // Admin (is_admin()):
 //   { action: "files", id }                       short-lived download links
 //   { action: "quote", id, pence, note? }         Stripe payment link, emailed to the customer
-//   { action: "update", id, status, tracking?, note? }
+//   { action: "update", id, status, tracking?, note?, message? }   message: emailed to the customer when declining
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { admin, cors, stripe } from "../_shared/stripe.ts";
 import { esc, layout, money, ownerEmail, send, shopOptions, SITE } from "../_shared/shop.ts";
@@ -55,7 +55,7 @@ Deno.serve(async (req) => {
         const c = clean(body.colour_id, 40);
         if (c && c !== "any") {
           const hit = opts?.colours.find((x: any) => x.id === c);
-          if (!hit) return reply(400, { error: "That colour isn't available right now. Choose another, or ask us for it." });
+          if (!hit || hit.status === "unavailable") return reply(400, { error: "That colour isn't available right now. Choose another, or ask us for it." });
           colour_id = hit.id;
           material_id = hit.material;
         }
@@ -76,6 +76,13 @@ Deno.serve(async (req) => {
         }
         if (!(s > 0 && s <= MAX_BYTES)) return reply(400, { error: `${n} is over 50 MB. Email us and we'll find another way.` });
       }
+
+      // Anyone sending a file must say they may have it printed. Checked here, not just in the page.
+      if (files.length && body.rights !== true) {
+        return reply(400, { error: "Please confirm you own the design or have permission to have it printed." });
+      }
+      const source = files.length ? clean(body.source, 300) : "";
+      if (kind === "file" && !source) return reply(400, { error: "Please tell us where the file came from." });
 
       // A light limit on repeat requests from one address.
       const since = new Date(Date.now() - 3600_000).toISOString();
@@ -98,6 +105,7 @@ Deno.serve(async (req) => {
           material_id,
           colour_id,
           wanted: wanted || null,
+          ...(files.length ? { rights_confirmed_at: new Date().toISOString(), file_source: source || null } : {}),
         }).select("id,ref").single();
         if (!error) row = data;
         else if (!String(error.message).includes("duplicate")) throw error;
@@ -141,6 +149,7 @@ Deno.serve(async (req) => {
         col ? `Colour: ${esc(col.name)} ${esc(col.materialName)}` : r.kind !== "material" ? "Colour: any, or advise" : "",
         r.size ? `Size: ${esc(r.size)}` : "",
         files.length ? `Files: ${files.map((f) => esc(f.name)).join(", ")}` : "",
+        r.file_source ? `Where the file came from: ${esc(r.file_source)}` : "",
       ].filter(Boolean).join("<br>");
       await send(
         await ownerEmail(),
@@ -261,6 +270,11 @@ Deno.serve(async (req) => {
       const { data: u, error } = await db.from("custom_requests").update(patch).eq("id", r.id).select().single();
       if (error) throw error;
       let emailed = false;
+      const message = clean(body.message, 2000);
+      if (u.status === "declined" && r.status !== "declined" && message) {
+        emailed = await send(u.email, `About your custom request ${u.ref}`,
+          layout(`Your custom request ${esc(u.ref)}`, `<p style="margin:0;white-space:pre-wrap">${esc(message)}</p>`));
+      }
       if (u.status === "dispatched" && !u.dispatch_emailed_at) {
         const track = u.tracking
           ? `<p style="margin:0 0 10px">Your Royal Mail tracking number is <b>${

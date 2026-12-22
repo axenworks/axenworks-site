@@ -158,6 +158,10 @@ footer{background:var(--mat-deep);color:#c6d6cc;font-size:15px;padding:30px 0 34
 .item .fitok{display:inline-block;margin-left:8px;font-size:13px;font-weight:700;background:var(--tape);color:var(--tape-ink);padding:2px 8px;border-radius:2px}
 .nofit{padding:20px 0 0;font-size:18px}
 @media(max-width:620px){.fitbtn{order:-1}.fitbox input{width:72px}}
+.swatches button.out,.swatches .choice.out label{cursor:not-allowed;opacity:.45;background-image:linear-gradient(to top right,transparent 46%,#fff 46% 49%,#111 49% 52%,transparent 52%)}
+.swatches button.order{position:relative}.swatches button.order::after{content:"";position:absolute;right:-2px;top:-2px;width:12px;height:12px;border-radius:50%;background:var(--tape);border:2px solid var(--ink)}
+.wait-note{flex-basis:100%;font-size:15px;font-weight:700;background:var(--tape);color:var(--tape-ink);padding:6px 10px;border-radius:6px}.wait-note[hidden]{display:none}
+.rights{display:flex!important;gap:10px;align-items:flex-start;font-weight:400!important;cursor:pointer}.rights input{width:20px!important;height:20px;flex:none;margin-top:3px;accent-color:var(--brand)}
 .swatches .mat-l{align-self:center;font-size:13px;font-weight:700;color:var(--muted);margin:0 2px 0 6px}
 .swatches .mat-l:first-child{margin-left:0}
 /* custom orders */
@@ -228,6 +232,7 @@ footer{background:var(--mat-deep);color:#c6d6cc;font-size:15px;padding:30px 0 34
     <div class="pick">
       <b>Colour: <span id="colour-name"></span></b>
       <div class="swatches" id="swatches" role="group" aria-label="Choose a colour"></div>
+      <span class="wait-note" id="wait-note" role="status" hidden></span>
       <span class="hint" id="pic-note" hidden></span>
       <button type="button" class="ask-colour" id="ask-colour">Want another colour or material?</button>
       <span class="hint"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 6v4M7 3.6v.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Everything you add is printed in the colour picked here. Pick again for the next item.</span>
@@ -291,6 +296,13 @@ footer{background:var(--mat-deep);color:#c6d6cc;font-size:15px;padding:30px 0 34
       <input id="cu-files" type="file" multiple>
       <ul class="cu-list" id="cu-list"></ul>
     </div>
+    <div id="cu-rights-box" hidden>
+      <label for="cu-source">Where did the file come from? <span class="opt" id="cu-source-opt"></span></label>
+      <span class="hint">For example: I designed it, a friend made it for me, or the website you got it from.</span>
+      <input id="cu-source" maxlength="300">
+      <label class="rights" style="margin-top:12px"><input type="checkbox" id="cu-rights"><span>I own this design, or I have permission to have it printed by a business that charges for it.</span></label>
+      <span class="hint" style="margin:6px 0 0">We can’t print film, game or cartoon characters, brand logos, or copies of someone else’s product without permission.</span>
+    </div>
     <div data-for="material">
       <label for="cu-wanted">Which material or colour?</label>
       <input id="cu-wanted" maxlength="200" placeholder="e.g. Glow-in-the-dark, or PETG in pink">
@@ -306,7 +318,7 @@ footer{background:var(--mat-deep);color:#c6d6cc;font-size:15px;padding:30px 0 34
     <div class="hp" aria-hidden="true"><label for="cu-web">Leave this empty</label><input id="cu-web" tabindex="-1" autocomplete="off"></div>
     <button type="submit" class="btn" id="cu-send">Send request</button>
     <p class="cu-msg" id="cu-msg" role="status" aria-live="polite"></p>
-    <p class="cu-small">No payment now. If you send a file, you confirm you have the right to have it printed. Custom orders follow our <a href="terms.html#shop">terms</a>, and we use your details only to reply about this request (<a href="privacy.html">privacy</a>).</p>
+    <p class="cu-small">No payment now. Custom orders follow our <a href="terms.html#shop">terms</a>, and we use your details only to reply about this request (<a href="privacy.html">privacy</a>).</p>
   </form>
 </div></section>
 <section class="how mat" id="ordering"><div class="wrap wide">
@@ -347,17 +359,18 @@ footer{background:var(--mat-deep);color:#c6d6cc;font-size:15px;padding:30px 0 34
     $('cu-files-l').innerHTML=k==='file'?'Your 3D file':'Photos, sketches or 3D files <span class="opt">(optional)</span>';
     $('cu-files-h').textContent=k==='file'?'STL, 3MF, OBJ or STEP. Up to 6 files, 50 MB each.':'Up to 6 files, 50 MB each.';
     $('cu-files').accept=k==='file'?'.stl,.3mf,.obj,.step,.stp':'image/*,.pdf,.svg,.dxf,.stl,.3mf,.obj,.step,.stp';
-    send.textContent=k==='material'?'Send suggestion':'Send request';say('');
+    send.textContent=k==='material'?'Send suggestion':'Send request';rights();say('');
   }
+  function rights(){var k=kind();$('cu-rights-box').hidden=k==='material'||(k!=='file'&&!files.length);$('cu-source-opt').textContent=k==='file'?'':'(optional)'}
   form.querySelectorAll('input[name=kind]').forEach(function(r){r.onchange=sync});
   form.addEventListener('input',function(){if(msg.classList.contains('err'))say('')});
   function drawFiles(){list.innerHTML='';files.forEach(function(f,i){var li=document.createElement('li');li.innerHTML='<span></span><span class="sz"></span>';li.firstChild.textContent=f.name;li.lastChild.textContent=size(f.size);f.li=li;list.appendChild(li)})}
-  $('cu-files').onchange=function(){files=[].slice.call(this.files);drawFiles()};
+  $('cu-files').onchange=function(){files=[].slice.call(this.files);drawFiles();rights()};
   /* colours come from the shop's managed list, grouped by material */
   document.addEventListener('DOMContentLoaded',function(){if(window.AXC_BASKET)AXC_BASKET.load().then(function(CAT){
     var sel=$('cu-colour'),groups={};
     CAT.colours.forEach(function(c){var m=c.materialName||'Colours';if(!groups[m]){groups[m]=document.createElement('optgroup');groups[m].label=m;sel.appendChild(groups[m])}
-      var o=document.createElement('option');o.value=c.id;o.textContent=c.name+(c.materialName?' '+c.materialName:'');groups[m].appendChild(o)});
+      var o=document.createElement('option');o.value=c.id;o.textContent=c.name+(c.materialName?' '+c.materialName:'')+(c.status==='unavailable'?' (unavailable)':c.status==='on_order'?' (on order, up to '+c.extra+' days extra)':'');o.disabled=c.status==='unavailable';groups[m].appendChild(o)});
   })});
   $('ask-colour')&&($('ask-colour').onclick=function(){form.querySelector('input[value=material]').checked=true;sync();$('custom').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});setTimeout(function(){$('cu-wanted').focus()},400)});
   if(/[?&]custom=paid/.test(location.search))$('custom-paid').hidden=false;
@@ -381,6 +394,8 @@ footer{background:var(--mat-deep);color:#c6d6cc;font-size:15px;padding:30px 0 34
       for(var i=0;i<files.length;i++){if(!EXT[k].test(files[i].name)){say(files[i].name+(k==='file'?' isn’t a 3D model file. Send STL, 3MF, OBJ or STEP.':' can’t be sent. Send photos, PDFs, sketches or 3D model files.'),true);return}
         if(files[i].size>MAX){say(files[i].name+' is over 50 MB. Email support@axencraft.co.uk and we’ll find another way.',true);return}}
     }
+    if(k==='file'&&!$('cu-source').value.trim()){say('Tell us where the file came from.',true);$('cu-source').focus();return}
+    if(k!=='material'&&files.length&&!$('cu-rights').checked){say('Please tick the box to confirm you may have this printed.',true);$('cu-rights').focus();return}
     if(!name){say('Please add your name.',true);$('cu-name').focus();return}
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){say('Please check your email address.',true);$('cu-email').focus();return}
     if(k==='file'&&details.length<10)details='Please print the attached file.'+(details?' '+details:'');
@@ -388,7 +403,7 @@ footer{background:var(--mat-deep);color:#c6d6cc;font-size:15px;padding:30px 0 34
     try{
       var r=await fetch(FN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'start',kind:k,name:name,email:email,details:details,
         size:k==='design'?$('cu-size').value.trim():'',quantity:+$('cu-qty').value||1,colour_id:k==='material'?'':$('cu-colour').value,wanted:k==='material'?$('cu-wanted').value.trim():'',
-        files:k==='material'?[]:files.map(function(f){return {name:f.name,size:f.size}}),website:$('cu-web').value})});
+        files:k==='material'?[]:files.map(function(f){return {name:f.name,size:f.size}}),rights:$('cu-rights').checked,source:$('cu-source').value.trim(),website:$('cu-web').value})});
       var j=await r.json().catch(function(){return {}});if(!r.ok)throw new Error(j.error||'We couldn’t send that. Please try again.');
       for(var n=0;n<(j.uploads||[]).length;n++)await upload(j.uploads[n],files[n]);
       var d=await fetch(FN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'done',id:j.id,ref:j.ref})});
@@ -408,6 +423,8 @@ footer{background:var(--mat-deep);color:#c6d6cc;font-size:15px;padding:30px 0 34
 var VIEW_NAMES={solo:'On its own',use:'In use'};
 AXC_BASKET.load().then(function(CAT){
   var B=AXC_BASKET,money=B.money;
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  var STOCK={};CAT.colours.forEach(function(c){STOCK[c.id]={status:c.status||'available',extra:c.extra||0}});
   var COLOURS=CAT.colours.map(function(c){return [c.id,c.name,c.hex,c.materialName||'']});
   var MANY=(CAT.materials||[]).length>1,mat={};COLOURS.forEach(function(c){mat[c[0]]=c[3]});
   var RANGE=CAT.print.categories;
@@ -418,10 +435,11 @@ AXC_BASKET.load().then(function(CAT){
   function set(k,v){try{localStorage.setItem(k,v)}catch(_){}}
   var colour=get('axc-print-colour','orange'),names={};
   COLOURS.forEach(function(c){names[c[0]]=c[1]});
-  if(!names[colour])colour=names.orange?'orange':COLOURS[0][0];
+  function canBuy(id){return names[id]&&STOCK[id].status!=='unavailable'}
+  if(!canBuy(colour))colour=canBuy('orange')?'orange':((COLOURS.filter(function(c){return canBuy(c[0])})[0]||COLOURS[0])[0]);
   /* Pictures exist for the original colours; newer colours are pictured in white. */
   function pic(){return CAT.renders&&CAT.renders[colour]?colour:'white'}
-  function src(slug,view){return 'print/'+slug+'-'+view+'-'+pic()+'.webp'}
+  function src(slug,view){var it=B.item(slug);return it.photo||(it.added?'og/print.png':'print/'+slug+'-'+view+'-'+pic()+'.webp')}
   var cards=[];
 
   /* the range */
@@ -438,15 +456,16 @@ AXC_BASKET.load().then(function(CAT){
     g.items.forEach(function(it){
       var el=document.createElement('article');el.className='item';el.setAttribute('data-reveal','');el.style.setProperty('--i',grid.children.length%3);
       el.innerHTML='<span class="pic"><img width="720" height="540" loading="lazy" decoding="async" alt=""></span>'+
-        '<div class="thumbs" role="group" aria-label="Pictures of the '+it.name+'">'+
+        '<div class="thumbs" role="group" aria-label="Pictures of the '+esc(it.name)+'"'+(it.photo||it.added?' hidden':'')+'>'+
         ['solo','use'].map(function(v){return '<button type="button" data-view="'+v+'"><img width="96" height="72" loading="lazy" decoding="async" alt="">'+VIEW_NAMES[v]+'</button>'}).join('')+'</div>'+
-        '<h3>'+it.name+'</h3><p>'+it.desc+'</p><p class="size">'+it.size+'</p>'+
-        '<div class="buy"><span class="price">'+money(it.price)+(it.pack?'<small>'+it.pack+'</small>':'')+'</span>'+
+        '<h3>'+esc(it.name)+'</h3><p>'+esc(it.desc)+'</p><p class="size">'+esc(it.size)+'</p>'+
+        '<div class="buy"><span class="price">'+money(it.price)+(it.pack?'<small>'+esc(it.pack)+'</small>':'')+'</span>'+
         '<button type="button" class="add">Add to basket</button></div>';
-      var card={dims:it.size.match(/[\d.]+/g).slice(0,3).map(Number),cat:g.id,slug:it.id,name:it.name,view:'use',el:el,img:el.querySelector('.pic img'),btns:el.querySelectorAll('.thumbs button'),add:el.querySelector('.add')};
+      var card={dims:((it.size||'').match(/[\d.]+/g)||[]).slice(0,3).map(Number),cat:g.id,slug:it.id,name:it.name,view:'use',el:el,img:el.querySelector('.pic img'),btns:el.querySelectorAll('.thumbs button'),add:el.querySelector('.add')};
       card.btns.forEach(function(b){b.onclick=function(){card.view=b.dataset.view;paint(card)}});
       card.add.onclick=function(){
-        B.add(it.id,{colour:colour},1,{from:card.add});
+        if(!canBuy(colour))return;
+      B.add(it.id,{colour:colour},1,{from:card.add});
         card.add.textContent='Added in '+names[colour].toLowerCase();card.add.classList.add('done');
         clearTimeout(card.t);card.t=setTimeout(function(){card.add.textContent='Add to basket';card.add.classList.remove('done')},2200);
       };
@@ -491,11 +510,13 @@ AXC_BASKET.load().then(function(CAT){
     if(MANY&&c[3]!==lastMat){var l=document.createElement('span');l.className='mat-l';l.textContent=c[3];sw.appendChild(l);lastMat=c[3]}
     var b=document.createElement('button');b.type='button';b.dataset.c=c[0];b.setAttribute('aria-label',c[1]+(c[3]?', '+c[3]:''));b.title=c[1]+(c[3]?' '+c[3]:'');
     b.style.setProperty('--c',c[2]);if(/matte/i.test(c[0]+' '+c[3]))b.className='matte';
+    var sk=STOCK[c[0]];if(sk.status!=='available'){b.classList.add(sk.status==='unavailable'?'out':'order');var t=sk.status==='unavailable'?', unavailable':', on order, adds up to '+sk.extra+' days';b.setAttribute('aria-label',b.getAttribute('aria-label')+t);b.title+=t;if(sk.status==='unavailable')b.disabled=true}
     b.onclick=function(){colour=c[0];set('axc-print-colour',colour);paintAll()};
     sw.appendChild(b);
   });
   function paintAll(){
     document.getElementById('colour-name').textContent=names[colour]+(mat[colour]?' '+mat[colour]:'');
+    var wn=document.getElementById('wait-note'),wk=STOCK[colour];wn.hidden=wk.status!=='on_order';wn.textContent=names[colour]+' is on order. You can still buy it: it adds up to '+wk.extra+' days, so your order leaves us by '+B.leavesBy((+CAT.dispatchDays||7)+wk.extra)+'.';
     var pn=document.getElementById('pic-note');if(pn){pn.hidden=pic()===colour;pn.textContent='Pictured in white. Yours will be printed in '+names[colour].toLowerCase()+'.'}
     sw.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.c===colour))});
     cards.forEach(paint);
@@ -513,7 +534,7 @@ AXC_BASKET.load().then(function(CAT){
   var fb=document.getElementById('fitbtn'),box=document.getElementById('fitbox'),fin=['fit-w','fit-d','fit-h'].map(function(i){return document.getElementById(i)});
   fb.onclick=function(){var open=box.hidden;box.hidden=!open;fb.setAttribute('aria-expanded',String(open));if(open)fin[0].focus();else clearFit()};
   function num(i){var v=parseFloat(String(i.value).replace(',','.'));return v>0?v*10:Infinity}
-  function fits(c,W,D,H){var a=c.dims[0],b=c.dims[1];return ((a<=W&&b<=D)||(b<=W&&a<=D))&&c.dims[2]<=H}
+  function fits(c,W,D,H){if(c.dims.length<3)return false;var a=c.dims[0],b=c.dims[1];return ((a<=W&&b<=D)||(b<=W&&a<=D))&&c.dims[2]<=H}
   function applyFit(){
     var W=num(fin[0]),D=num(fin[1]),H=num(fin[2]),on=isFinite(W)||isFinite(D)||isFinite(H),n=0;
     document.body.classList.toggle('fitting',on);

@@ -18,7 +18,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--display)
 main{max-width:1100px;margin:0 auto 64px;padding:0 24px}
 h1{font-size:34px;font-stretch:75%;margin:0 0 6px}
 .muted{color:var(--muted)}
-.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;margin:14px 0 18px}
+.obar{height:auto;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;margin:14px 0 18px}
 .filters{display:flex;flex-wrap:wrap;gap:8px}
 .filters button{font:inherit;font-weight:700;min-height:40px;padding:6px 14px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .filters button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
@@ -37,6 +37,22 @@ h1{font-size:34px;font-stretch:75%;margin:0 0 6px}
 .act button{font:inherit;font-weight:700;min-height:42px;border-radius:8px;border:0;background:var(--brand);color:#fff;cursor:pointer}
 .act p{font-size:14px;color:var(--muted);margin:0;min-height:1.2em}
 .addr{font-size:15px;margin-top:8px}
+.job{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:10px 16px;border-top:1px solid var(--line);cursor:pointer}
+.job input{width:24px;height:24px;accent-color:var(--brand)}.job.done{color:var(--muted)}.job.done b{text-decoration:line-through}
+.job span{color:var(--muted);font-size:14px;display:block}.job time{font-size:14px;font-weight:700;white-space:nowrap}
+.late{color:#b42318}
+.q{background:var(--card);border:1px solid var(--line);border-radius:8px;margin-bottom:14px;overflow:hidden}
+.q h2{display:flex;align-items:center;gap:10px;font-size:20px;margin:0;padding:14px 16px}.q h2 small{font-weight:400;color:var(--muted);font-size:15px;margin-left:auto}
+.dot{width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.3);flex:none}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.tools button,.order .slip{font:inherit;font-weight:700;min-height:40px;padding:6px 14px;border-radius:8px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.tools button:disabled{opacity:.5;cursor:default}
+.ready{display:inline-block;margin-top:8px;font-weight:700;background:var(--tape);color:var(--tape-ink);padding:2px 10px;border-radius:4px;font-size:14px}
+#slips{display:none}
+@media print{body{background:#fff;color:#000}.app>nav,main{display:none!important}#slips{display:block}
+ .slip-p{break-after:page;padding:8mm;font:12pt/1.45 Arial,sans-serif;color:#000}.slip-p:last-child{break-after:auto}
+ .slip-p h1{font-size:20pt;margin:0}.slip-p table{width:100%;border-collapse:collapse;margin:6mm 0}.slip-p td,.slip-p th{text-align:left;padding:2mm 0;border-bottom:1px solid #999;vertical-align:top}
+ .slip-p .to{margin:6mm 0;font-size:13pt}.slip-p small{font-size:10pt}}
 </style>
 </head>
 <body class="app">
@@ -44,19 +60,21 @@ h1{font-size:34px;font-stretch:75%;margin:0 0 6px}
 <main>
   <h1>Shop orders</h1>
   <p class="muted" id="sub">Loading...</p>
-  <div class="bar" id="bar" hidden>
+  <div class="obar" id="bar" hidden>
     <div class="filters" id="filters" role="group" aria-label="Show orders"></div>
     <div class="switch"><span id="open-txt"></span><button type="button" id="open-btn"></button></div>
   </div>
   <div id="list"></div>
 </main>
+<div id="slips" aria-hidden="true"></div>
+<script src="shop/queue.js"></script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script>
 var SB_URL="https://cvkgnrrskoptdtojcwvz.supabase.co";
 var SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN2a2ducnJza29wdGR0b2pjd3Z6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE4MTE2OTksImV4cCI6MjEwNzM4NzY5OX0.WsI6YpOpyd6q4wTV0q5FJzbjs0K3qnDTL4FNhfcbwNg";
-var sb=supabase.createClient(SB_URL,SB_KEY),token='',orders=[],open=true,filter='todo';
+var sb=supabase.createClient(SB_URL,SB_KEY),token='',orders=[],open=true,filter='queue',COL={},HEX={};
 var NAMES={paid:'Paid, not started',printing:'Printing',dispatched:'Dispatched',cancelled:'Cancelled',refunded:'Refunded'};
-var FILTERS=[['todo','To do'],['dispatched','Dispatched'],['all','All']];
+var FILTERS=[['queue','Print queue'],['todo','To pack and post'],['dispatched','Dispatched'],['all','All']];
 function $(i){return document.getElementById(i)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function money(p){return '£'+(p/100).toFixed(2)}
@@ -66,24 +84,27 @@ function call(body){
 }
 function render(){
   var todo=orders.filter(function(o){return o.status==='paid'||o.status==='printing'});
-  $('sub').textContent=todo.length?todo.length+(todo.length===1?' order':' orders')+' to print and post. Oldest first under To do.':'Nothing waiting. New orders appear here and are emailed to you.';
+  $('sub').textContent=todo.length?todo.length+(todo.length===1?' order':' orders')+' to print and post.':'Nothing waiting. New orders appear here and are emailed to you.';
   $('filters').innerHTML=FILTERS.map(function(f){return '<button type="button" data-f="'+f[0]+'" aria-pressed="'+(f[0]===filter)+'">'+f[1]+'</button>'}).join('');
   $('filters').querySelectorAll('button').forEach(function(b){b.onclick=function(){filter=b.dataset.f;render()}});
   $('open-txt').textContent=open?'Shop is taking orders':'Shop is paused';
   $('open-btn').textContent=open?'Pause orders':'Reopen orders';
   var list=filter==='todo'?todo.slice().reverse():filter==='all'?orders:orders.filter(function(o){return o.status===filter});
+  if(filter==='queue'){renderQueue();return}
   $('list').innerHTML=list.length?'':'<p class="muted">No orders here.</p>';
+  if(filter==='todo'&&list.length)packTools(list);
   list.forEach(function(o){
     var a=o.address||{};
     var el=document.createElement('article');el.className='order';
     el.innerHTML='<div><h2>'+esc(o.ref)+' <span class="pill '+o.status+'">'+NAMES[o.status]+'</span></h2>'+
       '<p class="muted" style="margin:2px 0 0;font-size:14px">'+new Date(o.paid_at||o.created_at).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'})+' · '+money(o.total_pence)+' incl. '+money(o.postage_pence)+' postage</p>'+
       '<ul>'+o.items.map(function(i){return '<li><b>'+i.qty+' × '+esc(i.name)+'</b>'+(i.details?' <span>'+esc(i.details)+'</span>':'')+'</li>'}).join('')+'</ul>'+
-      '<p class="addr"><b>'+esc(o.name)+'</b><br>'+[a.line1,a.line2,a.city,a.state,a.postal_code].filter(Boolean).map(esc).join('<br>')+'<br><a href="mailto:'+esc(o.email)+'">'+esc(o.email)+'</a></p></div>'+
+      '<p class="addr"><b>'+esc(o.name)+'</b><br>'+[a.line1,a.line2,a.city,a.state,a.postal_code].filter(Boolean).map(esc).join('<br>')+'<br><a href="mailto:'+esc(o.email)+'">'+esc(o.email)+'</a></p>'+((o.status==='paid'||o.status==='printing')?(AXC_QUEUE.allMade(o)?'<span class="ready">All printed, ready to pack</span> ':'<span class="muted" style="font-size:14px">Due out '+day(AXC_QUEUE.dueDate(o))+'</span> ')+'<br><button type="button" class="slip" style="margin-top:8px">Print packing slip</button>':'')+'</div>'+
       '<form class="act"><label>Status<select name="status">'+Object.keys(NAMES).map(function(k){return '<option value="'+k+'"'+(k===o.status?' selected':'')+'>'+NAMES[k]+'</option>'}).join('')+'</select></label>'+
       '<label>Royal Mail tracking number<input name="tracking" value="'+esc(o.tracking||'')+'" autocomplete="off"></label>'+
       '<label>Private note<input name="note" value="'+esc(o.admin_note||'')+'" autocomplete="off"></label>'+
       '<button type="submit">Save</button><p role="status">'+(o.dispatch_emailed_at?'Dispatch email sent.':'Setting Dispatched emails the customer.')+'</p></form>';
+    var sl=el.querySelector('.slip');if(sl)sl.onclick=function(){slips([o])};
     var f=el.querySelector('form');
     f.onsubmit=function(e){
       e.preventDefault();var msg=f.querySelector('p');msg.textContent='Saving...';
@@ -94,6 +115,40 @@ function render(){
     $('list').appendChild(el);
   });
 }
+function day(d){return d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}
+function renderQueue(){
+  var q=AXC_QUEUE.buildQueue(orders,COL),now=new Date();
+  $('list').innerHTML=q.length?'<p class="muted">Grouped by colour, so you can print everything in one colour before changing the spool. Tick each item when it’s printed.</p>':'<p class="muted">Nothing to print. Paid orders appear here on their own.</p>';
+  q.forEach(function(g){
+    var s=document.createElement('section');s.className='q';
+    s.innerHTML='<h2>'+(HEX[g.id]?'<i class="dot" style="background:'+HEX[g.id]+'"></i>':'')+esc(g.colour)+'<small>'+g.left+' to print</small></h2>'+g.jobs.map(function(j){
+      return '<label class="job'+(j.done?' done':'')+'"><input type="checkbox"'+(j.done?' checked':'')+' data-o="'+j.order+'" data-l="'+j.line+'"><div><b>'+j.qty+' × '+esc(j.name)+'</b><span>'+esc(j.details)+' · '+esc(j.ref)+'</span></div><time class="'+(j.due<now&&!j.done?'late':'')+'">'+(j.due<now&&!j.done?'Late: was due ':'Due out ')+day(j.due)+'</time></label>'}).join('');
+    s.querySelectorAll('input').forEach(function(i){i.onchange=function(){
+      i.disabled=true;
+      call({action:'made',id:i.dataset.o,line:+i.dataset.l,done:i.checked}).then(function(j){orders=orders.map(function(x){return x.id===j.order.id?j.order:x});render()})
+        .catch(function(e){i.checked=!i.checked;i.disabled=false;$('sub').textContent='Couldn’t save that: '+e.message});
+    }});
+    $('list').appendChild(s);
+  });
+}
+function packTools(list){
+  var ready=list.filter(AXC_QUEUE.allMade),n=ready.length,t=document.createElement('div');t.className='tools';
+  t.innerHTML='<button type="button">Print '+(n===1?'1 packing slip':n+' packing slips')+'</button><button type="button">Royal Mail file ('+n+')</button><span class="muted" style="align-self:center;font-size:14px">For orders that are fully printed.</span>';
+  var b=t.querySelectorAll('button');b[0].disabled=b[1].disabled=!n;
+  b[0].onclick=function(){slips(ready)};
+  b[1].onclick=function(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+AXC_QUEUE.royalMail(ready)],{type:'text/csv'}));a.download='royal-mail-'+new Date().toISOString().slice(0,10)+'.csv';a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},5000)};
+  $('list').appendChild(t);
+}
+function slips(list){
+  $('slips').innerHTML=list.map(function(o){var a=o.address||{};
+    return '<section class="slip-p"><h1>Axencraft</h1><p>Order <b>'+esc(o.ref)+'</b>, '+new Date(o.paid_at||o.created_at).toLocaleDateString('en-GB',{dateStyle:'long'})+'</p>'+
+      '<p class="to"><b>'+esc(o.name)+'</b><br>'+[a.line1,a.line2,a.city,a.state,a.postal_code].filter(Boolean).map(esc).join('<br>')+'</p>'+
+      '<table><tr><th>Qty</th><th>Item</th><th>Product ref</th></tr>'+o.items.map(function(i){return '<tr><td>'+i.qty+'</td><td><b>'+esc(i.name)+'</b><br><small>'+esc(i.details||'')+'</small></td><td><small>'+esc(i.id)+'</small></td></tr>'}).join('')+'</table>'+
+      '<p>Thank you for your order. Something not right? Email support@axencraft.co.uk with your order number. You can cancel within 14 days of receiving it.</p>'+
+      '<p><small>3D printed parts are not toys, so keep small parts away from young children. Not for direct contact with food. Keep away from heat above 60°C. Pots have a drain hole, so stand them on a tray.</small></p>'+
+      '<p><small>Made by Axencraft (Freddie Joseph Green), Upover, Stockleigh English, Crediton, EX17 4DD. Batch: '+esc(o.ref)+'</small></p></section>'}).join('');
+  window.print();
+}
 $('open-btn').onclick=function(){
   call({action:'shop_open',value:!open}).then(function(j){open=j.shop_open;render()}).catch(function(e){alertless(e)});
 };
@@ -102,6 +157,8 @@ function alertless(e){$('sub').textContent=e.message}
   var s=(await sb.auth.getSession()).data.session;
   if(!s){$('sub').innerHTML='Please <a href="account.html">log in</a> with your admin account.';return}
   token=s.access_token;
+  /* colour names and swatches for the queue; it still works without them */
+  sb.from('shop_colours').select('id,name,hex,material_id').then(function(r){(r.data||[]).forEach(function(c){COL[c.id]=c.name;if(/^#[0-9a-f]{6}$/i.test(c.hex))HEX[c.id]=c.hex});if(orders.length)render()});
   call({action:'list'}).then(function(j){orders=j.orders||[];open=j.shop_open;$('bar').hidden=false;render()})
     .catch(function(e){$('sub').textContent=e.message==='Admins only.'?'This account doesn’t have admin access.':'Couldn’t load orders: '+e.message});
 })();

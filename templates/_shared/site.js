@@ -42,7 +42,7 @@
     if (Array.isArray(h)) return h.filter(function (r) { return r && (r[0] || r[1]); });
     return h ? [['', String(h)]] : [];
   }
-  function stars(n) { n = Math.max(1, Math.min(5, Math.round(n || 5))); return '<span class="stars" role="img" aria-label="' + n + ' out of 5 stars">' + '★★★★★'.slice(0, n) + '</span>'; }
+  function stars(n) { if (!n) return ''; n = Math.max(1, Math.min(5, Math.round(n || 5))); return '<span class="stars" role="img" aria-label="' + n + ' out of 5 stars">' + '★★★★★'.slice(0, n) + '</span>'; }
 
   /* ---------- colour: any two customer colours must stay readable ---------- */
   function hex(h) { var m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(String(h || '').trim()); if (!m) return null; var s = m[1]; if (s.length === 3) s = s.replace(/./g, '$&$&'); return [0, 2, 4].map(function (i) { return parseInt(s.substr(i, 2), 16); }); }
@@ -113,6 +113,13 @@
       o += '<path class="a-m" d="M0 ' + h3 + 'C140 ' + (h3 - n(10, 40)) + ' 260 ' + (h3 + 20) + ' 400 ' + (h3 - 16) + 'V' + H + 'H0z"/>';
       for (var f = 0; f < 6; f++) o += '<path class="a-fw" d="M' + (20 + f * 70) + ' ' + H + 'q20 -' + (H * 0.1) + ' 50 -' + (H * 0.16) + '"/>';
       o += '<path class="a-bd" d="M' + n(60, 300) + ' ' + n(40, 80) + 'q7 -8 14 0q7 -8 14 0M' + n(180, 330) + ' ' + n(80, 110) + 'q6 -7 12 0q6 -7 12 0"/>';
+    } else if (ST === 'electrician') {
+      for (var w = 0; w < 3; w++) { var wy = H * 0.3 + w * 26, wx = n(120, 260); o += '<path class="' + ['a-sm', 'a-sa', 'a-si'][w] + '" d="M0 ' + wy + 'H' + wx + 'V' + (wy + H * 0.34) + 'H' + W + '"/><circle class="a-a" cx="' + wx + '" cy="' + wy + '" r="9"/>'; }
+    } else if (ST === 'plumber') {
+      var px = n(90, 200), py = n(H * 0.3, H * 0.5);
+      o += '<circle class="a-m" opacity=".18" cx="' + n(240, 330) + '" cy="' + H * 0.4 + '" r="' + n(90, 130) + '"/><path class="a-pipe" d="M0 ' + py + 'H' + (px - 30) + 'q30 0 30 30V' + (H - 70) + 'q0 30 30 30H' + W + '"/><path class="a-m" d="M' + (px + 120) + ' ' + H * 0.36 + 'c26 34 34 48 34 64a34 34 0 0 1 -68 0c0 -16 8 -30 34 -64z"/>';
+    } else if (ST === 'builder') {
+      for (var by = 0; by * 30 < H; by++) for (var bx = -1; bx < 6; bx++) { var q = r(); if (by * 30 > H * 0.25 || q > 0.55) o += '<rect class="' + (q > 0.86 ? 'a-m' : 'a-a') + '" opacity="' + (0.72 + q * 0.28).toFixed(2) + '" x="' + (bx * 82 + (by % 2 ? 41 : 0)) + '" y="' + by * 30 + '" width="78" height="26"/>'; }
     } else {
       var rx = n(46, 110), ry = n(30, 60), rw = n(140, 190), rh = H * 0.58;
       o += '<rect class="a-a" x="' + rx + '" y="' + ry + '" width="' + rw + '" height="' + rh + '"/>';
@@ -131,6 +138,7 @@
 
   /* ---------- page furniture ---------- */
   function navItems() { return NAV[LV].filter(function (p) { return has(p[0]); }); }
+  function urgent() { return d.emergency ? '<div class="urgent"><div class="wrap"><span>' + esc(d.emergency) + '</span>' + (C.phone ? '<a href="tel:' + tel(C.phone) + '">Call ' + esc(C.phone) + '</a>' : '') + '</div></div>' : ''; }
   function header() {
     var brand = '<a class="brand" href="' + href('index.html') + '">' + (d.logo ? '<img src="' + esc(d.logo) + '" alt="">' : '<span class="brand-mark" aria-hidden="true">' + INIT + '</span>') + '<span class="brand-name">' + esc(d.business_name) + '</span></a>';
     if (LV === 'starter') {
@@ -162,8 +170,8 @@
 
   /* ---------- sections ---------- */
   function rating() {
-    var t = arr(d.testimonials); if (!t.length) return null;
-    var sum = t.reduce(function (a, x) { return a + (+x.rating || 5); }, 0);
+    var t = arr(d.testimonials).filter(function (x) { return +x.rating > 0; }); if (!t.length) return null;
+    var sum = t.reduce(function (a, x) { return a + +x.rating; }, 0);
     return { avg: (sum / t.length).toFixed(1).replace(/\.0$/, ''), n: t.length };
   }
   function hero() {
@@ -233,7 +241,7 @@
   function secReviews(limit, full) {
     var t = arr(d.testimonials); if (!t.length) return '';
     var rt = rating(), list = limit ? t.slice(0, limit) : t;
-    return '<section class="sec reviews"><div class="wrap">' + (full ? '<p class="rev-sum">' + stars(Math.round(rt.avg)) + ' <b>' + rt.avg + ' out of 5</b> from ' + rt.n + ' review' + (rt.n > 1 ? 's' : '') + '</p>' : head('What customers say', '', LV === 'pro' && t.length > list.length ? ['All reviews', 'reviews.html'] : null)) +
+    return '<section class="sec reviews"><div class="wrap">' + (full ? !rt ? '' : '<p class="rev-sum">' + stars(Math.round(rt.avg)) + ' <b>' + rt.avg + ' out of 5</b> from ' + rt.n + ' review' + (rt.n > 1 ? 's' : '') + '</p>' : head('What customers say', '', LV === 'pro' && t.length > list.length ? ['All reviews', 'reviews.html'] : null)) +
       '<div class="revs">' + list.map(function (x) {
         return '<figure class="rev">' + stars(x.rating) + '<blockquote>' + esc(x.quote) + '</blockquote><figcaption><b>' + esc(x.name) + '</b>' + (x.detail ? '<span>' + esc(x.detail) + '</span>' : '') + '</figcaption></figure>';
       }).join('') + '</div></div></section>';
@@ -275,6 +283,11 @@
     return '<section class="sec faq"><div class="wrap">' + (limit ? head('Questions people ask', '', f.length > limit ? ['All questions', 'faq.html'] : null) : '') +
       '<div class="qs">' + (limit ? f.slice(0, limit) : f).map(function (x) { return '<details class="q"><summary>' + esc(x.q) + '</summary><div class="prose">' + paras(x.a) + '</div></details>'; }).join('') + '</div></div></section>';
   }
+  function secAreas() {
+    var a = arr(d.areas).filter(Boolean), g = arr(d.accreditations).filter(function (x) { return x && x.name && x.number; }); if (!a.length && !g.length) return '';
+    return '<section class="sec areas"><div class="wrap">' + (a.length ? head('Where we work') + '<ul>' + a.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : head('Registered with')) +
+      (g.length ? '<div class="regs">' + g.map(function (x) { return '<div><b>' + esc(x.name) + '</b><span>' + esc(x.number) + '</span></div>'; }).join('') + '</div>' : '') + '</div></section>';
+  }
   function secCta() {
     return '<section class="cta-band"><div class="wrap cta-in"><div><h2>' + esc(d.cta_title || 'Ready when you are') + '</h2>' + (C.phone ? '<p>Call <a href="tel:' + tel(C.phone) + '">' + esc(C.phone) + '</a>' + (C.email ? ' or email <a href="mailto:' + esc(C.email) + '">' + esc(C.email) + '</a>' : '') + '.</p>' : '') + '</div><a class="btn" href="' + href('contact.html') + '">' + esc(d.cta_label || 'Get in touch') + '</a></div></section>';
   }
@@ -312,13 +325,13 @@
 
   /* ---------- which sections make up each page ---------- */
   function page() {
-    if (LV === 'starter') return hero() + secServices() + secAbout() + secContact();
+    if (LV === 'starter') return hero() + secServices() + secAreas() + secAbout() + secContact();
     if (LV === 'standard') {
       if (PAGE === 'about') return pagehead(d.about_title || 'About us') + secAbout(true) + secValues() + secTeam() + secCta();
       if (PAGE === 'services') return pagehead('What we do', d.intro) + secServices(0, true) + secCta();
       if (PAGE === 'gallery') return pagehead('Gallery') + secGallery() + secCta();
       if (PAGE === 'contact') return pagehead(d.cta_label || 'Get in touch') + secContact();
-      return hero() + secStats() + secServices(3) + secAbout() + secReviews(3) + secGallery(4) + secCta();
+      return hero() + secStats() + secServices(3) + secAbout() + secReviews(3) + secGallery(4) + secAreas() + secCta();
     }
     if (PAGE === 'about') return pagehead(d.about_title || 'About us') + secAbout(true) + secStats() + secValues() + secTeam() + secGallery(4) + secCta();
     if (PAGE === 'services') return pagehead('What we do', d.intro) + secServices(0, true) + secProcess() + secCta();
@@ -327,7 +340,7 @@
     if (PAGE === 'reviews') return pagehead('What customers say') + secReviews(0, true) + secCta();
     if (PAGE === 'faq') return pagehead('Questions and answers') + secFaq() + secCta();
     if (PAGE === 'contact') return pagehead(d.cta_label || 'Get in touch') + secContact();
-    return hero() + marquee() + secStats() + secServices() + secProjects(3) + secProcess() + secReviews(3) + secFaq(3) + secCta();
+    return hero() + marquee() + secStats() + secServices() + secProjects(3) + secProcess() + secReviews(3) + secFaq(3) + secAreas() + secCta();
   }
 
   /* ---------- behaviour ---------- */
@@ -468,7 +481,7 @@
     var meta = document.querySelector('meta[name=description]') || document.head.appendChild(Object.assign(document.createElement('meta'), { name: 'description' }));
     meta.content = d.intro || d.tagline || d.business_name || '';
     if (TOKEN || !LIVE) document.head.appendChild(Object.assign(document.createElement('meta'), { name: 'robots', content: 'noindex' }));
-    app.innerHTML = header() + '<main id="main">' + page() + '</main>' + footer();
+    app.innerHTML = urgent() + header() + '<main id="main">' + page() + '</main>' + footer();
     wire();
     if (location.hash) { var target = document.getElementById(location.hash.slice(1)); if (target) target.scrollIntoView(); }
   }

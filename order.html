@@ -66,7 +66,7 @@ function load(){
   .then(function(o){
     if(o.status==='pending'&&justPaid&&tries++<8){document.getElementById('lead').textContent='Confirming your payment...';setTimeout(load,1500);return}
     document.getElementById('h').textContent=justPaid?'Thank you!':'Order '+o.ref;
-    var lead={pending:'We haven’t received payment for this order.',paid:'We’ve got your order and will start printing it soon.',
+    var lead={pending:'We haven’t received payment for this order.',paid:'We’ve got your order and will start printing it soon.'+(o.paid_at&&o.dispatch_days>7?' A colour you chose is on order, so it leaves us within '+(+o.dispatch_days)+' days of when you ordered.':''),
       printing:'Your order is being printed.',dispatched:'Your order is on its way.',cancelled:'This order was cancelled.',refunded:'This order was refunded.'}[o.status];
     document.getElementById('lead').innerHTML=(justPaid?'Your order reference is <b>'+esc(o.ref)+'</b>. We’ve emailed you a receipt. ':'')+lead;
     var order=['paid','printing','dispatched'],at=order.indexOf(o.status);

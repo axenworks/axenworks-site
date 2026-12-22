@@ -46,3 +46,7 @@
 .bk-free{font-weight:700;color:var(--blue,#14503c);margin:10px 0 0;font-size:15px}
 .bk-small{font-size:14px;color:var(--muted,#55605a);margin:8px 0 0}
 .bk-small:empty{display:none}
+
+.bk-line .bk-wait{color:var(--ink,#15201b);font-weight:700}
+.bk-line .bk-warn{color:#b42318;font-weight:700}
+@media (prefers-color-scheme:dark){.bk-line .bk-warn{color:#ff9d92}}

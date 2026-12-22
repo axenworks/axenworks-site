@@ -77,6 +77,9 @@ legend span{font-weight:400;color:var(--muted)}
 .swatches .mat-l{flex-basis:100%;font-size:13px;font-weight:700;color:var(--muted);margin-top:4px}
 .swatches .choice label{width:44px;height:44px;padding:0;border-radius:50%;border:0;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.28),inset 0 6px 8px -3px rgba(255,255,255,.55)}
 .swatches .choice input:checked+label{outline:3px solid var(--hot);outline-offset:3px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.28)}
+.swatches .choice.out label{cursor:not-allowed;opacity:.45;background-image:linear-gradient(to top right,transparent 46%,#fff 46% 49%,#111 49% 52%,transparent 52%)}
+.swatches .choice.order::after{content:"";position:absolute;right:-2px;top:-2px;width:12px;height:12px;border-radius:50%;background:var(--tape);border:2px solid var(--ink)}
+.wait-note{font-size:15px;font-weight:700;background:var(--tape);color:var(--tape-ink);padding:8px 12px;border-radius:6px;margin-top:12px}.wait-note[hidden]{display:none}
 .seeds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .total{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;margin-top:28px;padding-top:20px;border-top:1px solid var(--line)}
 .total .price{font-size:34px;font-weight:800;line-height:1}
@@ -204,7 +207,7 @@ footer{background:var(--mat-deep);color:#c6d6cc;font-size:15px;padding:30px 0 34
     <form id="kitform">
       <fieldset><legend>Size</legend><div class="sizes" id="sizes"></div></fieldset>
       <fieldset><legend>Pot shape: <span id="style-name"></span></legend><div class="styles" id="styles"></div></fieldset>
-      <fieldset><legend>Colour: <span id="colour-name"></span></legend><div class="swatches" id="colours"></div></fieldset>
+      <fieldset><legend>Colour: <span id="colour-name"></span></legend><div class="swatches" id="colours"></div><p class="wait-note" id="wait-note" role="status" hidden></p></fieldset>
       <fieldset><legend>Seeds</legend><div class="seeds" id="seeds"></div></fieldset>
       <div class="total">
         <span class="mini" id="mini" aria-hidden="true"></span>
@@ -250,40 +253,44 @@ AXC_BASKET.load().then(function(CAT){
   document.querySelectorAll('[data-postage]').forEach(function(e){e.textContent=money(CAT.postage.pence)});
   document.querySelectorAll('[data-free]').forEach(function(e){if(CAT.postage.free_over_pence)e.textContent=money(CAT.postage.free_over_pence).replace('.00','')});
   document.querySelectorAll('[data-days]').forEach(function(e){e.textContent=CAT.dispatchDays});
-  var hex={},cname={},sname={};
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  var hex={},cname={},sname={},stock={};
+  CAT.colours.forEach(function(c){stock[c.id]={status:c.status||'available',extra:c.extra||0}});
   CAT.colours.forEach(function(c){hex[c.id]=c.hex;cname[c.id]=c.name});
   G.styles.forEach(function(s){sname[s.id]=s.name});
   var kits=G.items.filter(function(i){return i.type==='kit'||i.type==='set'});
   var st={size:'kit_7_5',style:'classic',colour:'green',seed:G.seeds[0].id};
   try{var saved=JSON.parse(localStorage.getItem('axc-grow')||'{}');Object.keys(st).forEach(function(k){if(saved[k])st[k]=saved[k]})}catch(_){}
   if(!B.item(st.size))st.size='kit_7_5';if(!sname[st.style])st.style='classic';if(!hex[st.colour])st.colour=hex.green?'green':CAT.colours[0].id;
+  if(stock[st.colour].status==='unavailable'){var firstOk=CAT.colours.filter(function(c){return c.status!=='unavailable'})[0];if(firstOk)st.colour=firstOk.id}
   if(!G.seeds.some(function(s){return s.id===st.seed}))st.seed=G.seeds[0].id;
 
   function radio(name,val,label,checked){
     return '<div class="choice"><input type="radio" name="'+name+'" id="'+name+'-'+val+'" value="'+val+'"'+(checked?' checked':'')+'><label for="'+name+'-'+val+'">'+label+'</label></div>';
   }
   document.getElementById('sizes').innerHTML=kits.map(function(k){
-    return radio('size',k.id,'<b>'+k.name.replace('Grow kit, ','')+'</b><span class="p">'+money(k.price)+(k.was?' <s>'+money(k.was)+'</s>':'')+'</span><span>'+k.desc+'</span>',k.id===st.size);
+    return radio('size',k.id,'<b>'+esc(k.name.replace('Grow kit, ',''))+'</b><span class="p">'+money(k.price)+(k.was?' <s>'+money(k.was)+'</s>':'')+'</span><span>'+esc(k.desc)+'</span>',k.id===st.size);
   }).join('');
   document.getElementById('seeds').innerHTML=G.seeds.map(function(s){return radio('seed',s.id,'<b>'+s.name+'</b>',s.id===st.seed)}).join('');
   var lastMat=null,many=(CAT.materials||[]).length>1;
   document.getElementById('colours').innerHTML=CAT.colours.map(function(c){
     var lab=many&&c.materialName!==lastMat?'<span class="mat-l">'+c.materialName+'</span>':'';lastMat=c.materialName;
-    return lab+'<div class="choice"><input type="radio" name="colour" id="colour-'+c.id+'" value="'+c.id+'"'+(c.id===st.colour?' checked':'')+' aria-label="'+c.name+(c.materialName?', '+c.materialName:'')+'"><label for="colour-'+c.id+'" title="'+c.name+(c.materialName?' '+c.materialName:'')+'" style="--c:'+c.hex+'"></label></div>';
+    var sk=stock[c.id],tag=sk.status==='unavailable'?', unavailable':sk.status==='on_order'?', on order, adds up to '+sk.extra+' days':'';
+    return lab+'<div class="choice '+(sk.status==='unavailable'?'out':sk.status==='on_order'?'order':'')+'"><input type="radio" name="colour" id="colour-'+c.id+'" value="'+c.id+'"'+(c.id===st.colour?' checked':'')+(sk.status==='unavailable'?' disabled':'')+' aria-label="'+esc(c.name)+(c.materialName?', '+esc(c.materialName):'')+tag+'"><label for="colour-'+c.id+'" title="'+esc(c.name)+(c.materialName?' '+esc(c.materialName):'')+tag+'" style="--c:'+c.hex+'"></label></div>';
   }).join('');
   document.getElementById('contents').innerHTML=G.kitContents.map(function(t){return '<li>'+t+'</li>'}).join('');
 
   function drawStyles(){
     document.getElementById('styles').innerHTML=G.styles.map(function(s){
-      return radio('style',s.id,potSVG(s.id,hex[st.colour],{plant:false})+'<b>'+s.name+'</b>',s.id===st.style);
+      return radio('style',s.id,potSVG(s.id,hex[st.colour],{plant:false})+'<b>'+esc(s.name)+'</b>'+(s.extra?'<span>+'+money(s.extra)+'</span>':''),s.id===st.style);
     }).join('');
   }
   var extras=G.items.filter(function(i){return i.type==='pot'||i.type==='acc'});
   var egrid=document.getElementById('egrid'),ecards=[];
   extras.forEach(function(it){
     var el=document.createElement('article');el.className='eitem';
-    el.innerHTML='<div class="pic" aria-hidden="true"></div><h3>'+it.name+'</h3><p class="d"></p>'+
-      '<div class="buy"><span class="price">'+money(it.price)+(it.pack?'<small>'+it.pack+'</small>':'')+'</span><button type="button" class="add">Add</button></div>';
+    el.innerHTML='<div class="pic" aria-hidden="true"></div><h3>'+esc(it.name)+'</h3><p class="d"></p>'+
+      '<div class="buy"><span class="price"><span class="amt">'+money(it.price)+'</span>'+(it.pack?'<small>'+esc(it.pack)+'</small>':'')+'</span><button type="button" class="add">Add</button></div>';
     var btn=el.querySelector('.add');
     btn.onclick=function(){
       var o={};(it.options||[]).forEach(function(k){o[k]=st[k]});
@@ -295,7 +302,8 @@ AXC_BASKET.load().then(function(CAT){
   function drawExtras(){
     ecards.forEach(function(c){
       var it=c.it,o=it.options||[],pic=c.el.querySelector('.pic');
-      pic.innerHTML=it.type==='pot'?potSVG(st.style,hex[st.colour],{plant:false,scale:it.id==='pot_5'?.7:it.id==='pot_7_5'?.85:1}):accSVG(it.id,hex[st.colour]);
+      c.el.querySelector('.amt').textContent=money(B.price({id:it.id,opts:st}));
+      pic.innerHTML=it.photo?'<img src="'+esc(it.photo)+'" alt="" style="width:100%;height:100%;object-fit:cover">':it.type==='pot'?potSVG(st.style,hex[st.colour],{plant:false,scale:it.id==='pot_5'?.7:it.id==='pot_7_5'?.85:1}):accSVG(it.id,hex[st.colour]);
       var d=it.desc;
       if(o.indexOf('style')>-1)d+=' '+sname[st.style]+' in '+cname[st.colour].toLowerCase()+'.';
       else if(o.indexOf('colour')>-1)d+=' In '+cname[st.colour].toLowerCase()+'.';
@@ -310,7 +318,8 @@ AXC_BASKET.load().then(function(CAT){
     document.getElementById('mini').innerHTML=potSVG(st.style,hex[st.colour],{});
     document.getElementById('style-name').textContent=sname[st.style];
     document.getElementById('colour-name').textContent=cname[st.colour];
-    document.getElementById('kit-price').innerHTML=money(k.price)+'<small>'+k.name+' · '+sname[st.style]+' · '+cname[st.colour]+'</small>';
+    document.getElementById('kit-price').innerHTML=money(B.price({id:st.size,opts:st}))+'<small>'+esc(k.name+' · '+sname[st.style]+' · '+cname[st.colour])+'</small>';
+    var wk=stock[st.colour],wn=document.getElementById('wait-note');wn.hidden=wk.status!=='on_order';wn.textContent=cname[st.colour]+' is on order. You can still buy it: it adds up to '+wk.extra+' days, so your order leaves us by '+B.leavesBy((+CAT.dispatchDays||7)+wk.extra)+'.';
     document.getElementById('kit-add').textContent=k.type==='set'?'Add set to basket':'Add kit to basket';
     try{localStorage.setItem('axc-grow',JSON.stringify(st))}catch(_){}
   }

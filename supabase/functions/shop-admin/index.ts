@@ -1,6 +1,7 @@
 // The owner's order queue. Admin accounts only (checked with is_admin()).
 //   { action: "list" }                                   orders (newest first) and the shop_open switch
 //   { action: "update", id, status, tracking?, note? }   move an order along; emails the customer on dispatch
+//   { action: "made", id, line, done }                   tick one line of an order as printed (print queue)
 //   { action: "shop_open", value: true|false }           pause or reopen checkout
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { admin, cors } from "../_shared/stripe.ts";
@@ -39,6 +40,21 @@ Deno.serve(async (req) => {
       const { error } = await db.from("app_settings").upsert({ key: "shop_open", value: !!body.value });
       if (error) throw error;
       return reply(200, { shop_open: !!body.value });
+    }
+
+    if (body.action === "made") {
+      const { data: o } = await db.from("shop_orders").select("*").eq("id", String(body.id)).maybeSingle();
+      if (!o || !["paid", "printing"].includes(o.status)) return reply(404, { error: "That order isn't waiting to be printed." });
+      const line = Number(body.line);
+      if (!Number.isInteger(line) || line < 0 || line >= o.items.length) return reply(400, { error: "Unknown item." });
+      const made = new Set<number>(Array.isArray(o.made) ? o.made : []);
+      if (body.done) made.add(line);
+      else made.delete(line);
+      const { data: u, error } = await db.from("shop_orders").update({
+        made: [...made].sort((a, b) => a - b), status: "printing", updated_at: new Date().toISOString(),
+      }).eq("id", o.id).in("status", ["paid", "printing"]).select().single();
+      if (error) throw error;
+      return reply(200, { order: u });
     }
 
     if (body.action === "update") {

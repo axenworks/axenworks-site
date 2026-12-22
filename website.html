@@ -583,7 +583,10 @@ fetch(SB_URL+"/rest/v1/rpc/public_trial_days",{method:"POST",headers:{"Content-T
 /* Try it on your business: a real template, re-rendered with the visitor's name, headline and colours. */
 (function(){
   var STYLES=[['classic','Classic','#1d2b4f','#b08a3e','an accountancy practice'],['bold','Bold','#d7261e','#ffcd1f','a garage'],['minimal','Minimal','#22262b','#4f7f72','a ceramics studio'],
-    ['playful','Playful','#4b3bd6','#ffb72b','a dog groomer'],['modern','Modern','#2f54ff','#12c99b','a phone repair shop'],['rustic','Rustic','#7d2a20','#d79a2b','a farm shop'],['editorial','Editorial','#8f1d3f','#e9b8a8','a wedding florist']];
+    ['playful','Playful','#4b3bd6','#ffb72b','a dog groomer'],['modern','Modern','#2f54ff','#12c99b','a phone repair shop'],['rustic','Rustic','#7d2a20','#d79a2b','a farm shop'],['editorial','Editorial','#8f1d3f','#e9b8a8','a wedding florist'],
+    ['electrician','Electrician','#12355b','#f2b705','an electrician'],
+    ['plumber','Plumber','#0b5c6b','#c4693a','a plumber'],
+    ['builder','Builder','#26352e','#b5482a','a building firm']];
   var LEVELS={starter:'Starter',standard:'Standard',pro:'Pro'},BY={};STYLES.forEach(function(x){BY[x[0]]=x});
   var $=function(id){return document.getElementById(id)};
   var frame=$('t-frame'),stage=$('t-stage'),name=$('t-name'),line=$('t-line'),head=$('t-head'),main=$('t-main'),acc=$('t-accent'),reset=$('t-reset');

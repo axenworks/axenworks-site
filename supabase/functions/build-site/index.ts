@@ -37,8 +37,15 @@ function parseServices(t?: string) {
 function parseReviews(t?: string) {
   return lines(t).map((l) => {
     const m = l.match(/^["“']?(.+?)["”']?\s+[–—-]\s*([^–—-]{2,40})$/);
-    return m ? { quote: m[1].trim(), name: m[2].trim(), detail: "", rating: 5 } : { quote: l.replace(/^["“']|["”']$/g, ""), name: "A happy customer", detail: "", rating: 5 };
+    return m ? { quote: m[1].trim(), name: m[2].trim(), detail: "", rating: null } : { quote: l.replace(/^["“']|["”']$/g, ""), name: "", detail: "", rating: null };
   });
+}
+// "NICEIC: 123456" -> name and number. Without a number it isn't shown, so nobody displays a scheme they haven't joined.
+function parseRegs(t?: string) {
+  return lines(t).map((l) => {
+    const m = l.match(/^(.*?)[\s:,–—-]+(?:no\.?|number|reg\.?)?\s*([A-Z]{0,4}[\s/-]?\d[\w/ -]*)$/i);
+    return m ? { name: m[1].trim(), number: m[2].trim() } : null;
+  }).filter((x): x is { name: string; number: string } => !!x && !!x.name);
 }
 function parseHours(t?: string) {
   return lines(t).map((l) => {
@@ -194,6 +201,9 @@ Deno.serve(async (req) => {
         hours: level === "starter" ? hours.map((h) => h.filter(Boolean).join(": ")).join(", ") : hours,
         address: null,
       },
+      emergency: firstSentences(a.emergency || "", 90),
+      areas: lines(a.areas).flatMap((l) => l.split(",")).map((x) => x.trim()).filter(Boolean).slice(0, 24),
+      accreditations: parseRegs(a.accreditations),
       socials: socials(a.socials),
       logo,
       hero_image: photos[0] ?? null,

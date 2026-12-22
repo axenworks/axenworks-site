@@ -1,0 +1,49 @@
+/* Plumber: copper pipework. One continuous pipe bends round the page; everything is rounded and calm. Sample: plumbing and bathrooms. */
+:root{--main:#0b5c6b;--accent:#c4693a;--bg:#fbfaf7;--surface:#e9f1f1;--ink:#13282d;--muted:#4a6066;--line:#cfdcdc;--art-bg:#dcebeb;--radius:26px;--btn-r:999px;--mark-r:50%;--field-r:14px;--dw:600;--dls:-.02em;
+  --pipe:linear-gradient(color-mix(in srgb,var(--accent) 70%,#fff),var(--accent) 45%,color-mix(in srgb,var(--accent) 72%,#000));
+  --font-display:Georgia,"Times New Roman",serif;--font-body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.lv-standard,.lv-pro{--font-display:"Gabarito",system-ui,sans-serif;--font-body:"Figtree",system-ui,sans-serif}
+.lv-starter{--font-display:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.top{border-bottom:0;background:var(--bg)}
+.top-tel{color:var(--main-text);font-size:1.15rem}
+.hero-in{align-items:stretch}.hero-copy{align-self:center}
+.hero{position:relative;overflow:clip}
+.hero h1{line-height:1.02}
+.hero-place{background:var(--surface);display:inline-block;padding:6px 16px;border-radius:999px}
+.hero-trust li::before{width:12px;height:12px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--main)}
+/* the pipe: along the bottom of the opening, then up beside the photo */
+.lv-standard .hero-art,.lv-pro .hero-art{padding:0 0 34px 34px}
+.lv-standard .hero-art::before,.lv-pro .hero-art::before{content:"";position:absolute;left:0;bottom:0;right:-60vw;top:34%;border:16px solid var(--accent);border-right:0;border-top:0;border-radius:0 0 0 46px;pointer-events:none}
+.lv-standard .hero-art::after,.lv-pro .hero-art::after{content:"";position:absolute;left:-7px;top:calc(34% - 8px);width:30px;height:20px;border-radius:6px;background:var(--pipe)}
+.hero-art .ph{border-radius:26px;height:100%;min-height:340px}
+.stats-sec{background:var(--surface)}.stats b{color:var(--main-text)}
+.svc li{background:#fff;border:2px solid var(--line);padding:26px}
+:root[data-theme=dark] .svc li{background:var(--surface)}
+.lv-starter .svc li{border:0;border-top:2px solid var(--line);background:none;padding:18px 0}
+.lv-starter .svc li:last-child{border-bottom:2px solid var(--line)}
+.price{color:var(--accent-text)}
+.about{background:var(--surface);border-radius:46px 46px 0 0}
+.lv-starter .about{background:none}
+/* steps joined by pipe, with a coupling at each one */
+.steps li{padding-top:66px}
+.steps li::before{z-index:1;width:46px;height:46px;background:var(--bg);color:var(--accent-text);border:6px solid var(--accent)}
+.steps li::after{content:"";position:absolute;top:16px;left:46px;right:-28px;height:14px;background:var(--pipe)}
+.steps li:last-child::after{right:0;border-radius:0 7px 7px 0}
+@media(max-width:560px){.steps li::after{right:0;border-radius:0 7px 7px 0}}
+.vals li{background:var(--surface);border-radius:var(--radius);padding:24px}
+.rev{background:var(--surface)}.gal-item .ph{border-radius:20px}
+.cta-band{border-radius:46px 46px 0 0}
+.cta-band .btn{background:var(--on-main);color:var(--main);border-color:var(--on-main)}
+.foot{--foot-bg:var(--main);--foot-ink:var(--on-main);border-top:1px solid color-mix(in srgb,var(--on-main) 25%,transparent)}
+.form{background:var(--surface)}
+.pagehead{background:var(--surface);border-radius:0 0 46px 46px;padding-bottom:clamp(36px,5vw,64px)}
+.pagehead+.sec{padding-top:var(--sec)}
+.pagehead+.about{background:none;border-radius:0}
+/* Pro: water-coloured opening */
+.lv-pro .hero{background:var(--main);color:var(--on-main);--muted:var(--on-main);--main-text:var(--on-main);border-radius:0 0 60px 60px}
+.lv-pro .hero-place{background:color-mix(in srgb,var(--on-main) 16%,transparent)}
+.lv-pro .hero .btn{background:var(--on-main);color:var(--main);border-color:var(--on-main)}.lv-pro .hero .btn.alt{background:none;color:var(--on-main)}
+.lv-pro .hero-trust li::before{background:var(--accent-on-main)}
+.lv-pro .hero-badge{left:20px;bottom:60px}
+.lv-pro .marquee{border:0}
+:root[data-theme=dark]{--bg:#10211f;--surface:#1a302f;--ink:#eef6f5;--muted:#b4c7c7;--line:#33504f;--art-bg:#213b3b;--main-text:var(--main-bright);--accent-text:var(--accent-bright)}

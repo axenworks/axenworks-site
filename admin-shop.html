@@ -54,6 +54,14 @@ h2{font-size:20px;margin:0 0 10px}
 .col .nm{font-weight:700}.col .sub b{color:var(--ink)}
 .col .ctl{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .warn{color:#8a5a00}
+.stat{font:inherit;font-weight:700;font-size:14px;padding:6px 8px;border-radius:8px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.stat.on_order{background:var(--tape);color:var(--tape-ink)}.stat.unavailable{border-color:#b42318}
+.days{width:62px;font:inherit;padding:5px 6px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.pr{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px 12px;align-items:center;padding:8px 16px;border-top:1px solid var(--line)}
+.pr.off .nm{color:var(--muted);text-decoration:line-through}.pr .nm{font-weight:700}
+.pr input[type=number]{width:86px;font:inherit;padding:7px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.rok{font-weight:700}.rno{font-weight:700;color:#b42318}
+@media(max-width:600px){.pr{grid-template-columns:minmax(0,1fr) auto}}
 .switch{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:14px;cursor:pointer}
 .switch input{width:40px;height:22px;appearance:none;border-radius:999px;background:var(--line);position:relative;cursor:pointer;transition:background .15s;margin:0}
 .switch input::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}
@@ -83,6 +91,8 @@ dialog .hint{font-weight:400;font-size:13px;color:var(--muted)}
     <div class="tabs" role="tablist" aria-label="Sections">
       <button type="button" role="tab" data-tab="reqs" aria-selected="true">Custom requests</button>
       <button type="button" role="tab" data-tab="opts" aria-selected="false">Materials and colours</button>
+      <button type="button" role="tab" data-tab="prods" aria-selected="false">Products and prices</button>
+      <button type="button" role="tab" data-tab="log" aria-selected="false">Recent changes</button>
     </div>
 
     <section id="tab-reqs" role="tabpanel" aria-label="Custom requests">
@@ -95,9 +105,20 @@ dialog .hint{font-weight:400;font-size:13px;color:var(--muted)}
     </section>
 
     <section id="tab-opts" role="tabpanel" aria-label="Materials and colours" hidden>
-      <p class="note">This list is what the shop shows, for Print Studio, Grow Studio pots and custom orders. Hidden colours and materials disappear from the shop within a minute. Colours added here are pictured in white on product photos, with a note saying which colour the customer will get.</p>
+      <p class="note">This list is what the shop shows, for Print Studio, Grow Studio pots and custom orders. Set a colour to <b>On order</b> and customers can still buy it, but see the extra wait first. Set it to <b>Unavailable</b> and it’s greyed out. Changes show in the shop within a minute. Colours added here are pictured in white on product photos, with a note saying which colour the customer will get.</p>
       <div class="toolbar"><span class="sub" id="o-sum"></span><div class="tools"><button type="button" class="btn" id="add-mat">+ Add material</button><button type="button" class="btn pri" id="add-col">+ Add colour</button></div></div>
       <div id="opts"></div>
+    </section>
+
+    <section id="tab-prods" role="tabpanel" aria-label="Products and prices" hidden>
+      <p class="note">Change a price and press Save. The shop and checkout use the new price within a minute. Orders already placed keep the price they paid.</p>
+      <div class="toolbar"><input id="p-q" placeholder="Search products" aria-label="Search products"><div class="tools"><button type="button" class="btn pri" id="add-prod">+ Add product</button></div></div>
+      <div id="prods"></div>
+    </section>
+
+    <section id="tab-log" role="tabpanel" aria-label="Recent changes" hidden>
+      <p class="note">Every change to products, prices, materials and colours. Undo puts one item back to how it was before that change.</p>
+      <div id="log"></div>
     </section>
   </div>
 </main>
@@ -110,7 +131,7 @@ dialog .hint{font-weight:400;font-size:13px;color:var(--muted)}
 var SB_URL="https://cvkgnrrskoptdtojcwvz.supabase.co";
 var SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN2a2ducnJza29wdGR0b2pjd3Z6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE4MTE2OTksImV4cCI6MjEwNzM4NzY5OX0.WsI6YpOpyd6q4wTV0q5FJzbjs0K3qnDTL4FNhfcbwNg";
 var sb=supabase.createClient(SB_URL,SB_KEY);
-var R=[],M=[],C=[],SP=[],tab='reqs';
+var R=[],M=[],C=[],SP=[],P=[],Y=[],L=[],NEWDB=true,tab='reqs';
 var KIND={design:'Design and print',file:'Print my file',material:'Material or colour request'};
 var STATUS={new:'New',quoted:'Price sent',paid:'Paid',making:'Making',dispatched:'Posted',declined:'Declined',cancelled:'Cancelled'};
 var OPEN=['new','quoted','paid','making'];
@@ -128,7 +149,7 @@ async function call(body){var r=await sb.functions.invoke('custom-request',{body
   if(r.error){var m='';try{m=(await r.error.context.json()).error}catch(_){}throw new Error(m||'Something went wrong.')}return r.data}
 
 document.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function(){setTab(b.dataset.tab)}});
-function setTab(t){tab=t;document.querySelectorAll('.tabs button').forEach(function(b){b.setAttribute('aria-selected',String(b.dataset.tab===t))});['reqs','opts'].forEach(function(k){$('tab-'+k).hidden=k!==t});try{localStorage.setItem('ax-shop-tab',t)}catch(e){}}
+function setTab(t){tab=t;document.querySelectorAll('.tabs button').forEach(function(b){b.setAttribute('aria-selected',String(b.dataset.tab===t))});['reqs','opts','prods','log'].forEach(function(k){$('tab-'+k).hidden=k!==t});try{localStorage.setItem('ax-shop-tab',t)}catch(e){}}
 try{var st=localStorage.getItem('ax-shop-tab');if(st&&$('tab-'+st))setTab(st)}catch(e){}
 try{if(/[?&]tab=opts/.test(location.search))setTab('opts')}catch(e){}
 
@@ -142,14 +163,16 @@ function openDlg(title,body,onSave,saveLabel){
 async function load(){
   var r=await Promise.all([sb.from('custom_requests').select('*').order('created_at',{ascending:false}).limit(500),sb.from('shop_materials').select('*').order('sort'),sb.from('shop_colours').select('*').order('sort'),sb.from('filament_spools').select('material,colour,remaining_g')]);
   for(var i=0;i<r.length;i++)if(r[i].error){$('sub').textContent='Couldn’t load: '+r[i].error.message;return}
-  R=r[0].data;M=r[1].data;C=r[2].data;SP=r[3].data;render();
+  R=r[0].data;M=r[1].data;C=r[2].data;SP=r[3].data;
+  var x=await Promise.all([sb.from('shop_products').select('*').order('sort'),sb.from('shop_pot_styles').select('*').order('sort'),sb.from('shop_changes').select('*').order('id',{ascending:false}).limit(60)]);
+  NEWDB=!x.some(function(y){return y.error});P=x[0].data||[];Y=x[1].data||[];L=x[2].data||[];render();
 }
 function render(){
   var todo=R.filter(function(x){return x.status==='new'||x.status==='paid'}).length;
   document.querySelector('.tabs [data-tab=reqs]').innerHTML='Custom requests'+(todo?'<span class="n" aria-label="'+todo+' need you">'+todo+'</span>':'');
   var shown=C.filter(function(c){var m=M.find(function(x){return x.id===c.material_id});return c.shown&&m&&m.shown}).length;
   $('sub').textContent=(todo?todo+' request'+(todo===1?' needs':'s need')+' you. ':'')+shown+' colour'+(shown===1?'':'s')+' showing in the shop.';
-  renderReqs();renderOpts();
+  renderReqs();renderOpts();renderProds();renderLog();
 }
 
 /* ---------- custom requests ---------- */
@@ -175,7 +198,7 @@ function renderReqs(){
       '<span class="pill '+r.status+'">'+(mat&&r.status==='declined'?'Handled':STATUS[r.status])+'</span></div>'+
       (r.wanted?'<p style="margin:10px 0 0"><b>Asked for:</b> '+esc(r.wanted)+'</p>':'')+
       (r.details&&r.details!==r.wanted?'<p class="details">'+esc(r.details)+'</p>':'')+
-      (!mat?'<dl><dt>How many</dt><dd>'+r.quantity+'</dd><dt>Colour</dt><dd>'+esc(colName(r.colour_id))+'</dd>'+(r.size?'<dt>Size</dt><dd>'+esc(r.size)+'</dd>':'')+
+      (!mat?'<dl><dt>How many</dt><dd>'+r.quantity+'</dd><dt>Colour</dt><dd>'+esc(colName(r.colour_id))+'</dd>'+(r.rights_confirmed_at||(r.files||[]).length?'<dt>File rights</dt><dd>'+(r.rights_confirmed_at?'<span class="rok">Confirmed '+when(r.rights_confirmed_at)+'</span>':'<span class="rno">Not confirmed. Ask before printing.</span>')+(r.file_source?'<br>Came from: '+esc(r.file_source):'')+'</dd>':'')+(r.size?'<dt>Size</dt><dd>'+esc(r.size)+'</dd>':'')+
         (r.quote_pence?'<dt>Price sent</dt><dd>'+gbp(r.quote_pence)+(r.quoted_at?' on '+when(r.quoted_at):'')+'</dd>':'')+
         (r.paid_at?'<dt>Paid</dt><dd>'+when(r.paid_at)+'</dd>':'')+(r.address?'<dt>Post to</dt><dd>'+esc([r.address.line1,r.address.line2,r.address.city,r.address.postal_code].filter(Boolean).join(', '))+'</dd>':'')+
         (r.tracking?'<dt>Tracking</dt><dd>'+esc(r.tracking)+'</dd>':'')+'</dl>':'')+
@@ -199,8 +222,10 @@ function quote(r){
 }
 function post(r){openDlg('Mark '+r.ref+' as posted','<label>Royal Mail tracking number (optional)<input name="tracking" value="'+esc(r.tracking)+'"></label><p class="sub" style="margin:0">'+esc(r.name)+' gets an email saying it’s on its way, with the tracking number.</p>',
   async function(f){var d=await call({action:'update',id:r.id,status:'dispatched',tracking:v(f,'tracking')});await load();toast(d.emailed?'Posted, and the customer has been emailed':'Marked as posted')},'Mark as posted')}
-function decline(r){openDlg('Decline '+r.ref,'<p style="margin:0">This closes the request'+(r.status==='quoted'?' and switches off its payment link':'')+'. It doesn’t email '+esc(r.name.split(' ')[0])+', so let them know why.</p><label>Note to yourself (optional)<input name="note" value="'+esc(r.admin_note)+'"></label>',
-  async function(f){await call({action:'update',id:r.id,status:'declined',note:v(f,'note')});await load();toast('Declined')},'Decline')}
+function decline(r){openDlg('Decline '+r.ref,'<p style="margin:0">This closes the request'+(r.status==='quoted'?' and switches off its payment link':'')+'.</p><label>Reason<select name="why"><option value="">Something else</option><option value="rights">Someone else may own the design</option><option value="cant">We can’t make it well</option></select></label><label>Message to '+esc(r.name.split(' ')[0])+' <span class="hint">Emailed when you press Decline. Leave empty to send nothing.</span><textarea name="message" rows="6"></textarea></label><label>Note to yourself (optional)<input name="note" value="'+esc(r.admin_note)+'"></label>',
+  async function(f){var d=await call({action:'update',id:r.id,status:'declined',message:v(f,'message'),note:v(f,'note')});await load();toast(d.emailed?'Declined, and '+r.name.split(' ')[0]+' has been emailed':'Declined')},'Decline');
+  var T={rights:'Hi '+r.name.split(' ')[0]+',\n\nThanks for sending this over. We can’t print it, because the design looks like it belongs to someone else and we’d need their permission to make and sell it.\n\nWe’d be happy to design something original for you instead. Reply and tell us what you like about it, and we’ll send you a price.\n\nFreddie, Axencraft',cant:'Hi '+r.name.split(' ')[0]+',\n\nThanks for sending this over. We’ve looked at it, and we don’t think we can make it well enough to be worth your money, so we’d rather say no than let you down.\n\nIf there’s a simpler version that would still do the job, reply and we’ll take another look.\n\nFreddie, Axencraft'};
+  var w=$('dlg-form').querySelector('[name=why]');w.onchange=function(){$('dlg-form').querySelector('[name=message]').value=T[w.value]||''}}
 function note(r){openDlg('Note on '+r.ref,'<label>Only you can see this<textarea name="note" rows="3">'+esc(r.admin_note)+'</textarea></label>',async function(f){await call({action:'update',id:r.id,status:r.status,note:v(f,'note')});await load();toast('Note saved')})}
 
 /* ---------- materials and colours ---------- */
@@ -214,13 +239,13 @@ function renderOpts(){
   box.innerHTML=M.map(function(m,mi){
     var cols=C.filter(function(c){return c.material_id===m.id});
     return '<section class="mgroup'+(m.shown?'':' off')+'" aria-label="'+esc(m.name)+'"><div class="mat-h"><div><div class="t">'+esc(m.name)+'</div><div class="sub">'+esc(m.description||'')+'</div></div>'+
-      '<div class="acts" style="margin:0"><label class="switch"><input type="checkbox" data-mat-show="'+m.id+'"'+(m.shown?' checked':'')+'> Shown in shop</label>'+
+      '<div class="acts" style="margin:0">'+statBox('mat',m)+'<label class="switch"><input type="checkbox" data-mat-show="'+m.id+'"'+(m.shown?' checked':'')+'> Shown in shop</label>'+
       '<button type="button" class="btn sm" data-mat-move="-1" data-id="'+m.id+'"'+(mi===0?' disabled':'')+' aria-label="Move '+esc(m.name)+' up">↑</button><button type="button" class="btn sm" data-mat-move="1" data-id="'+m.id+'"'+(mi===M.length-1?' disabled':'')+' aria-label="Move '+esc(m.name)+' down">↓</button>'+
       '<button type="button" class="btn sm" data-mat-edit="'+m.id+'">Edit</button><button type="button" class="btn sm" data-col-add="'+m.id+'">+ Colour</button></div></div>'+
       (cols.length?cols.map(function(c,ci){var g=onShelf(c,m);
         return '<div class="col'+(c.shown?'':' off')+'"><span class="sw" style="background:'+hex(c.hex)+'" aria-hidden="true"></span><div><div class="nm">'+esc(c.name)+'</div><div class="sub">'+esc(c.hex)+' · '+
           (g>0?'On the shelf: <b>'+(g>=1000?(g/1000).toFixed(1)+' kg':Math.round(g)+' g')+'</b>':'<span class="warn">No matching spool in the print tracker</span>')+'</div></div>'+
-          '<div class="ctl"><label class="switch"><input type="checkbox" data-col-show="'+c.id+'"'+(c.shown?' checked':'')+' aria-label="Show '+esc(c.name)+' in the shop"> Shown</label>'+
+          '<div class="ctl">'+statBox('col',c)+'<label class="switch"><input type="checkbox" data-col-show="'+c.id+'"'+(c.shown?' checked':'')+' aria-label="Show '+esc(c.name)+' in the shop"> Shown</label>'+
           '<button type="button" class="btn sm" data-col-move="-1" data-id="'+c.id+'"'+(ci===0?' disabled':'')+' aria-label="Move '+esc(c.name)+' up">↑</button><button type="button" class="btn sm" data-col-move="1" data-id="'+c.id+'"'+(ci===cols.length-1?' disabled':'')+' aria-label="Move '+esc(c.name)+' down">↓</button>'+
           '<button type="button" class="btn sm" data-col-edit="'+c.id+'">Edit</button></div></div>'}).join(''):'<div class="col"><span></span><span class="sub">No colours yet.</span><span></span></div>')+'</section>'}).join('');
   $('o-sum').textContent=M.filter(function(m){return m.shown}).length+' of '+M.length+' materials shown';
@@ -230,11 +255,91 @@ function renderOpts(){
   box.querySelectorAll('[data-col-show]').forEach(function(i){i.onchange=async function(){var c=C.find(function(x){return x.id===i.dataset.colShow});
     if(!i.checked&&C.filter(function(x){var m=M.find(function(y){return y.id===x.material_id});return x.shown&&m&&m.shown}).length===1){i.checked=true;toast('Keep at least one colour shown');return}
     try{chk(await sb.from('shop_colours').update({shown:i.checked}).eq('id',c.id));await load();toast(c.name+(i.checked?' is showing':' is hidden'))}catch(x){toast(x.message);i.checked=!i.checked}}});
+  box.querySelectorAll('[data-stat]').forEach(function(s){s.onchange=function(){setStat(s.dataset.kind,s.dataset.stat,{status:s.value},s)}});
+  box.querySelectorAll('[data-days]').forEach(function(s){s.onchange=function(){var n=Math.round(num(s.value));if(!(n>=1&&n<=20)){toast('Enter 1 to 20 days');return}setStat(s.dataset.kind,s.dataset.days,{extra_days:n},s)}});
   box.querySelectorAll('[data-mat-move]').forEach(function(b){b.onclick=function(){move(M,'shop_materials',b.dataset.id,+b.dataset.matMove)}});
   box.querySelectorAll('[data-col-move]').forEach(function(b){b.onclick=function(){var c=C.find(function(x){return x.id===b.dataset.id});move(C.filter(function(x){return x.material_id===c.material_id}),'shop_colours',c.id,+b.dataset.colMove)}});
   box.querySelectorAll('[data-mat-edit]').forEach(function(b){b.onclick=function(){matForm(M.find(function(x){return x.id===b.dataset.matEdit}))}});
   box.querySelectorAll('[data-col-edit]').forEach(function(b){b.onclick=function(){colForm(C.find(function(x){return x.id===b.dataset.colEdit}))}});
   box.querySelectorAll('[data-col-add]').forEach(function(b){b.onclick=function(){colForm(null,{material_id:b.dataset.colAdd})}});
+}
+var SN={available:'Available',on_order:'On order',unavailable:'Unavailable'};
+function statBox(kind,x){
+  if(!x.status)return ''; /* database not updated yet */
+  return '<select class="stat '+x.status+'" data-stat="'+x.id+'" data-kind="'+kind+'" aria-label="Stock of '+esc(x.name)+'">'+Object.keys(SN).map(function(k){return '<option value="'+k+'"'+(k===x.status?' selected':'')+'>'+SN[k]+'</option>'}).join('')+'</select>'+
+    (x.status==='on_order'?'<label class="sub">+<input class="days" type="number" min="1" max="20" value="'+x.extra_days+'" data-days="'+x.id+'" data-kind="'+kind+'" aria-label="Extra days for '+esc(x.name)+'"> days</label>':'');
+}
+async function setStat(kind,id,patch,el){
+  var mat=kind==='mat',nm=(mat?M:C).find(function(x){return x.id===id}).name;
+  try{
+    if(patch.status==='unavailable'){
+      var left=C.filter(function(c){var m=M.find(function(y){return y.id===c.material_id});return c.shown&&m&&m.shown&&c.status!=='unavailable'&&m.status!=='unavailable'&&(mat?m.id!==id:c.id!==id)});
+      if(!left.length){toast('Keep at least one colour people can buy');render();return}
+    }
+    chk(await sb.from(mat?'shop_materials':'shop_colours').update(patch).eq('id',id));await load();toast(nm+(patch.status?': '+SN[patch.status].toLowerCase():': wait updated'));
+  }catch(x){toast(x.message);render()}
+}
+
+/* ---------- products and prices ---------- */
+var CATS={print:{workshop:'Workshop',garage:'Garage',garden:'Garden',cables:'Cables',kitchen:'Kitchen',home:'Home',desk:'Desk'},grow:{kit:'Grow kits',set:'Grow sets',pot:'Pots',acc:'Accessories'}};
+fetch('shop/catalog.json').then(function(r){return r.json()}).then(function(c){CATS.print={};c.print.categories.forEach(function(g){CATS.print[g.id]=g.title});if(P.length)renderProds()}).catch(function(){});
+var NODB='<div class="empty">This needs the December database update. Ask Claude to apply it.</div>';
+$('p-q').oninput=renderProds;$('add-prod').onclick=function(){prodForm()};
+function pounds(p){return (p/100).toFixed(2)}
+function renderProds(){
+  var box=$('prods'),q=$('p-q').value.toLowerCase();if(!NEWDB){box.innerHTML=NODB;$('add-prod').hidden=true;return}
+  var h='';
+  ['print','grow'].forEach(function(s){Object.keys(CATS[s]).forEach(function(k){
+    var l=P.filter(function(p){return p.studio===s&&p.category===k&&(!q||(p.name+' '+p.id).toLowerCase().indexOf(q)>-1)});if(!l.length)return;
+    h+='<section class="mgroup"><div class="mat-h"><div class="t">'+(s==='print'?'Print Studio: ':'Grow Studio: ')+esc(CATS[s][k])+'</div><span class="sub">'+l.length+'</span></div>'+l.map(row).join('')+'</section>'})});
+  if(!q)h+='<section class="mgroup"><div class="mat-h"><div><div class="t">Pot shapes</div><div class="sub">The extra is added to every kit and pot in that shape. New shapes stay hidden until you’ve test printed them.</div></div></div>'+Y.map(function(y){
+    return '<form class="pr'+(y.shown?'':' off')+'" data-y="'+y.id+'"><div class="nm">'+esc(y.name)+'</div><label class="sub">Extra £<input type="number" name="price" min="0" max="50" step="0.01" value="'+pounds(y.extra_pence)+'" aria-label="Extra price for '+esc(y.name)+'"></label><label class="switch"><input type="checkbox" name="shown"'+(y.shown?' checked':'')+' aria-label="Show '+esc(y.name)+'"> Shown</label><button class="btn sm">Save</button></form>'}).join('')+'</section>';
+  box.innerHTML=h||'<div class="empty">No products match.</div>';
+  function row(p){return '<form class="pr'+(p.shown?'':' off')+'" data-p="'+p.id+'"><div><div class="nm">'+esc(p.name)+'</div><div class="sub">'+esc([p.size,p.pack].filter(Boolean).join(' · '))+'</div></div><label class="sub">£<input type="number" name="price" min="0.5" max="1000" step="0.01" value="'+pounds(p.price_pence)+'" aria-label="Price of '+esc(p.name)+'"></label><label class="switch"><input type="checkbox" name="shown"'+(p.shown?' checked':'')+' aria-label="Show '+esc(p.name)+'"> Shown</label><span><button class="btn sm">Save</button> <button type="button" class="btn sm" data-edit="'+p.id+'">Edit</button></span></form>'}
+  box.querySelectorAll('form[data-p],form[data-y]').forEach(function(f){f.onsubmit=async function(e){e.preventDefault();
+    var y=f.dataset.y,x=(y?Y:P).find(function(z){return z.id===(y||f.dataset.p)}),n=Math.round(num(f.price.value)*100),patch=y?{extra_pence:n,shown:f.shown.checked}:{price_pence:n,shown:f.shown.checked};
+    if(!y&&!(n>=50)){toast('Enter a price of at least 50p');return}
+    var was=y?x.extra_pence:x.price_pence;
+    if(!y&&x.was_pence&&n>=x.was_pence)patch.was_pence=null;
+    if(was!==n&&!confirmPrice(x.name,was,n,!!y))return;
+    try{chk(await sb.from(y?'shop_pot_styles':'shop_products').update(patch).eq('id',x.id));await load();toast(x.name+' saved')}catch(er){toast(er.message)}}});
+  box.querySelectorAll('[data-edit]').forEach(function(b){b.onclick=function(){prodForm(P.find(function(p){return p.id===b.dataset.edit}))}});
+}
+/* Large jumps are nearly always a typing slip, so ask first. */
+function confirmPrice(n,a,b,extra){if(extra||(b>=a*.5&&b<=a*2))return true;return window.confirm(n+' goes from £'+pounds(a)+' to £'+pounds(b)+'. Is that right?')}
+function prodForm(p){
+  var e=p||{studio:'print',category:'workshop',shown:true},opts=function(s){return Object.keys(CATS[s]).map(function(k){return '<option value="'+s+'/'+k+'"'+(e.studio===s&&e.category===k?' selected':'')+'>'+(s==='print'?'Print: ':'Grow: ')+esc(CATS[s][k])+'</option>'}).join('')};
+  openDlg(p?'Edit '+p.name:'Add a product','<label>Name<input name="name" maxlength="80" value="'+esc(e.name)+'"></label><label>Description<textarea name="description" rows="2" maxlength="400">'+esc(e.description)+'</textarea></label>'+
+    '<div class="two"><label>Where it goes<select name="cat">'+opts('print')+opts('grow')+'</select></label><label>Size<input name="size" maxlength="60" value="'+esc(e.size)+'" placeholder="120 × 40 × 30 mm"></label></div>'+
+    '<div class="two"><label>Price £<input name="price" type="number" min="0.5" max="1000" step="0.01" value="'+(e.price_pence?pounds(e.price_pence):'')+'"></label><label>Pack (optional)<input name="pack" maxlength="60" value="'+esc(e.pack)+'" placeholder="Pack of 4"></label></div>'+
+    '<label>Photo (optional)<input name="photo" type="file" accept="image/jpeg,image/png,image/webp"><span class="hint">'+(e.photo?'There’s a photo already. Choose another to replace it.':p?'Leave empty to keep the drawn pictures.':'New products need a photo. JPG, PNG or WebP, up to 5 MB.')+'</span></label>'+
+    (p?'':'<label class="switch"><input type="checkbox" name="shown"> Show in the shop straight away</label>'),
+    async function(f){
+      var n=v(f,'name'),pr=Math.round(num(v(f,'price'))*100),c=v(f,'cat').split('/'),file=f.querySelector('[name=photo]').files[0];
+      if(!n)throw new Error('Give it a name.');if(!(pr>=50))throw new Error('Enter a price of at least 50p.');
+      var id=p?p.id:n.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'').slice(0,50);if(!id)throw new Error('Use letters or numbers in the name.');
+      if(!p&&P.some(function(x){return x.id===id}))throw new Error('There’s already a product called that.');
+      if(!p&&!file&&f.querySelector('[name=shown]').checked)throw new Error('Add a photo before showing it in the shop.');
+      if(p&&p.price_pence!==pr&&!confirmPrice(n,p.price_pence,pr))throw new Error('Price not changed.');
+      var row={name:n,description:v(f,'description'),studio:c[0],category:c[1],size:v(f,'size')||null,price_pence:pr,pack:v(f,'pack')||null};
+      if(p&&p.was_pence&&pr>=p.was_pence)row.was_pence=null;
+      if(file){if(file.size>5242880)throw new Error('That photo is over 5 MB.');var path=id+'-'+Date.now()+'.'+file.type.split('/')[1];chk(await sb.storage.from('shop-photos').upload(path,file,{contentType:file.type}));row.photo=sb.storage.from('shop-photos').getPublicUrl(path).data.publicUrl}
+      if(p)chk(await sb.from('shop_products').update(row).eq('id',id));
+      else{row.id=id;row.shown=f.querySelector('[name=shown]').checked;row.sort=P.reduce(function(a,x){return Math.max(a,x.sort)},0)+1;chk(await sb.from('shop_products').insert(row))}
+      await load();toast('Product saved')});
+}
+
+/* ---------- recent changes ---------- */
+var FN={price_pence:'price',extra_pence:'extra price',was_pence:'old price',extra_days:'extra wait',shown:'shown',status:'stock',name:'name',description:'description',size:'size',pack:'pack',photo:'photo',sort:'order',hex:'colour',category:'category',material_id:'material'};
+function show(k,x){return x==null||x===''?'nothing':/_pence$/.test(k)?'£'+pounds(x):k==='extra_days'?x+' days':k==='shown'?(x?'yes':'no'):k==='status'?SN[x]:k==='photo'?'a photo':String(x)}
+function renderLog(){
+  var box=$('log');if(!NEWDB){box.innerHTML=NODB;return}
+  var l=L.map(function(c){var a=c.before,b=c.after,x=b||a;
+    var ch=a&&b?Object.keys(FN).filter(function(k){return JSON.stringify(a[k])!==JSON.stringify(b[k])}):[];
+    return {c:c,only:ch.length===1&&ch[0]==='sort',html:'<div class="pr"><div><div class="nm">'+esc(x.name)+'</div><div class="sub">'+when(c.at)+' · '+(!a?'Added':!b?'Deleted':ch.map(function(k){return esc(FN[k]+': '+show(k,a[k])+' to '+show(k,b[k]))}).join('; '))+'</div></div><span></span><span></span>'+(a?'<button type="button" class="btn sm" data-undo="'+c.id+'">Undo</button>':'<span></span>')+'</div>'}}).filter(function(x){return !x.only});
+  box.innerHTML=l.length?'<section class="mgroup">'+l.map(function(x){return x.html}).join('')+'</section>':'<div class="empty">No changes yet.</div>';
+  box.querySelectorAll('[data-undo]').forEach(function(b){b.onclick=async function(){var c=L.find(function(x){return String(x.id)===b.dataset.undo}),row=Object.assign({},c.before);delete row.updated_at;b.disabled=true;
+    try{chk(await sb.from(c.tbl).upsert(row));await load();toast(row.name+' put back')}catch(x){toast(x.message);b.disabled=false}}});
 }
 async function move(list,table,id,dir){
   var i=list.findIndex(function(x){return x.id===id}),j=i+dir;if(j<0||j>=list.length)return;

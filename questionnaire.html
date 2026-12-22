@@ -190,6 +190,10 @@ footer.mini{text-align:center;padding:24px 20px 32px;font-size:14px;color:var(--
         <label>Your services or products<span class="hint">One per line, with prices if you'd like them shown.</span><textarea data-k="services"></textarea></label>
         <label>Your story<span class="hint">How you started, what makes you different.</span><textarea data-k="story"></textarea></label>
         <label>Customer reviews you'd like to show<textarea data-k="reviews" style="min-height:80px"></textarea></label>
+        <div class="q" id="trade-q">For trades<span class="hint">Leave blank if these don't apply. We only show what you fill in.</span></div>
+        <label>Areas you cover<span class="hint">Towns or postcodes, separated by commas.</span><textarea data-k="areas" style="min-height:70px" placeholder="Exeter, Crediton, Tiverton"></textarea></label>
+        <label>Emergency call-outs<span class="hint">One line, shown across the top of your site next to your phone number.</span><input type="text" data-k="emergency" maxlength="90" placeholder="Urgent calls until 10pm, 7 days a week"></label>
+        <label>Trade registrations<span class="hint">One per line with your registration number, for example "Gas Safe Register: 123456". We leave out any without a number. Only list schemes you belong to now.</span><textarea data-k="accreditations" style="min-height:70px"></textarea></label>
         <label>Anything else you need on your website?<span class="hint">For example a menu, price list or map.</span><textarea data-k="pages_other" style="min-height:80px"></textarea></label>
         <label>Anything else we should know?<textarea data-k="notes" style="min-height:80px"></textarea></label>
       </div>
@@ -271,7 +275,10 @@ var STYLES=[
   ['playful','Playful','Stickers on a pinboard: chunky outlines and bright colour. Suits pet businesses, kids\u2019 clubs and caf\u00e9s.'],
   ['modern','Modern','Soft light, rounded panels and a wash of colour. Suits repair shops, clinics and agencies.'],
   ['rustic','Rustic','Brown paper, taped snapshots and an ink stamp. Suits farm shops, bakers and outdoor trades.'],
-  ['editorial','Editorial','A fashion magazine: giant headlines, drop caps and pull quotes. Suits florists, photographers and salons.']
+  ['editorial','Editorial','A fashion magazine: giant headlines, drop caps and pull quotes. Suits florists, photographers and salons.'],
+  ['electrician','Electrician','Clean lines of coloured wire joining each section. Made for electricians.'],
+  ['plumber','Plumber','Rounded, calm and joined up by copper pipework. Made for plumbers and heating engineers.'],
+  ['builder','Builder','Brick courses and big solid headlines. Made for builders, bricklayers and roofers.']
 ];
 var TEMPLATE_NAMES={};STYLES.forEach(function(x){TEMPLATE_NAMES[x[0]]=x[1]});
 var PLAN_RANK={starter:1,standard:2,pro:3};
@@ -439,7 +446,7 @@ function summary(){
     ['Your business',[['Business name',answers.business_name],['What you do',answers.business_about],['Customers',answers.audience],['Location',answers.location],['Email',answers.contact_email],['Phone',answers.contact_phone],['Social links',answers.socials]]],
     ['Look and feel',[['Feel',(answers.style_words||[]).join(', ')],['Colours',answers.colour_choice==='mine'?(answers.colour_main||'#2430d6')+' and '+(answers.colour_second||'#ffb703'):(answers.colour_choice==='you_choose'?'Choose for me':'')],['Inspiration',answers.inspiration]]],
     ['Your words',[['Tagline',answers.tagline],['Services',answers.services],['Your story',answers.story],['Reviews',answers.reviews],['Other needs',answers.pages_other],['Notes',answers.notes]]],
-    ['More details',[['Opening hours',answers.hours],['Key numbers',[1,2,3].map(function(n){var v=answers['stat'+n+'_value'],l=answers['stat'+n+'_label'];return v?v+' '+(l||''):''}).filter(Boolean).join(', ')],['Team',answers.team],['Values',answers.values],['Projects',answers.projects],['FAQ',answers.faq],['How you work',answers.process]]],
+    ['More details',[['Opening hours',answers.hours],['Emergency call-outs',answers.emergency],['Areas covered',answers.areas],['Trade registrations',answers.accreditations],['Key numbers',[1,2,3].map(function(n){var v=answers['stat'+n+'_value'],l=answers['stat'+n+'_label'];return v?v+' '+(l||''):''}).filter(Boolean).join(', ')],['Team',answers.team],['Values',answers.values],['Projects',answers.projects],['FAQ',answers.faq],['How you work',answers.process]]],
     ['Logo and photos',[['Logo',answers.logo?'Uploaded':'None'],['Photos',(answers.photos||[]).length+' uploaded'+(answers.stock_ok?', stock photos OK':'')]]]
   ];
   var box=$('summary');box.innerHTML='';

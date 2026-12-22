@@ -1,0 +1,47 @@
+/* Electrician: a clean wiring diagram. Three conductors run through the page and join each section. Sample: a domestic electrician. */
+:root{--main:#12355b;--accent:#f2b705;--bg:#f6f8f9;--surface:#e8edf1;--ink:#0f1c2a;--muted:#4b5a68;--line:#c9d3db;--art-bg:#dde5ea;--radius:4px;--btn-r:4px;--mark-r:4px;--field-r:4px;--dw:700;--dls:-.015em;
+  --earth:repeating-linear-gradient(90deg,#3f8f46 0 14px,#f0d43a 14px 28px);
+  --wires:linear-gradient(var(--main),var(--main)) 0 0/100% 4px no-repeat,linear-gradient(var(--accent),var(--accent)) 0 9px/100% 4px no-repeat;
+  --font-display:"Trebuchet MS",system-ui,sans-serif;--font-body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.lv-standard,.lv-pro{--font-display:"Barlow",system-ui,sans-serif;--font-body:"Barlow",system-ui,sans-serif}
+.lv-standard body,.lv-pro body{font-size:18px}
+h2{font-weight:700}
+.top{border-bottom:0}
+.top::after{content:"";position:absolute;left:0;right:0;bottom:-18px;height:13px;background:var(--wires);pointer-events:none}
+.top::before{content:"";position:absolute;left:0;right:0;bottom:-24px;height:4px;background:var(--earth);pointer-events:none}
+.lv-starter .top{position:relative}
+.top-tel{font-size:1.2rem;color:var(--main-text)}
+.top-cta{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.hero{padding-top:calc(clamp(40px,7vw,96px) + 24px)}
+.hero h1{font-weight:700;line-height:1.0}
+.hero-place{display:inline-flex;align-items:center;gap:10px}
+.hero-place::before{content:"";width:12px;height:12px;border-radius:50%;border:3px solid var(--main);background:var(--accent)}
+.hero .btn:not(.alt){background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.hero-trust li::before{border-radius:0;width:14px;height:3px;background:var(--main)}
+.hero-art .ph{border-radius:4px;aspect-ratio:5/4}
+.hero-art::before,.hero-art::after{content:"";position:absolute;z-index:1}
+.hero-art::before{top:22px;bottom:22px;left:-11px;width:22px;background:radial-gradient(circle at 50% 50%,var(--accent) 0 5px,var(--main) 5.5px 9px,transparent 9.5px) 0 0/22px 44px repeat-y}
+.stats-sec{background:var(--main);color:var(--on-main)}.stats span{color:inherit;opacity:.88}.stats b{color:var(--accent-on-main)}
+/* services: circuits on a consumer unit */
+.svc,.lv-starter .svc{gap:0;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));border-top:2px solid var(--main)}
+.svc li,.lv-starter .svc li{background:none;border:0;border-radius:0;border-bottom:1px solid var(--line);padding:22px 20px 22px 44px;position:relative}
+.svc li::before{content:"";position:absolute;left:10px;top:25px;width:18px;height:30px;border-radius:3px;background:linear-gradient(var(--accent) 0 50%,var(--main) 50%)}
+.lv-starter .svc{grid-template-columns:1fr}
+.about-pic .ph{border-left:8px solid var(--accent);border-radius:0 4px 4px 0}
+.steps{gap:0}.steps li{padding:46px 24px 0 0}
+.steps li::before{border-radius:50%;width:32px;height:32px;background:var(--bg);color:var(--main-text);border:4px solid var(--main);z-index:1}
+.steps li::after{content:"";position:absolute;left:32px;right:0;top:14px;height:4px;background:var(--main)}.steps li:last-child::after{display:none}
+.vals li{border-top:4px solid var(--accent);padding-top:16px}
+.rev{background:var(--surface);border-top:4px solid var(--main)}
+.cta-band{position:relative;padding-top:calc(clamp(44px,6vw,84px) + 12px)}.cta-band::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:var(--earth)}
+.cta-band .btn{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.foot{--foot-bg:#0f1c2a;--foot-ink:#eef3f6}
+.pagehead{padding-top:calc(clamp(40px,6vw,84px) + 18px)}
+/* Pro: the opening is a dark board with lit wires */
+.lv-pro .hero{background:#0f1c2a;color:#eef3f6;--muted:#b9c7d2;--main-text:var(--accent-bright);--ink:#eef3f6}
+.lv-pro .hero h1{font-size:clamp(46px,7.4vw,108px)}
+.lv-pro .hero .btn.alt{color:#fff;border-color:#8fa3b3}
+.lv-pro .hero-trust li::before,.lv-pro .hero-art::before{--main:var(--main-bright)}
+.lv-pro .marquee{background:var(--accent);color:var(--on-accent);border:0}.lv-pro .marquee-track span::after{background:var(--on-accent)}
+.lv-pro .hero-badge{z-index:2;--ink:#0f1c2a;color:#0f1c2a;background:#fff}
+:root[data-theme=dark]{--bg:#0f1c2a;--surface:#1a2a3a;--ink:#eef3f6;--muted:#b5c2cd;--line:#34475a;--art-bg:#1f3144;--main-text:var(--main-bright)}

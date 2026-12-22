@@ -72,6 +72,8 @@ Deno.serve(async (req) => {
       "subscription_data[metadata][user_id]": user.id,
       "subscription_data[metadata][plan]": plan,
       "subscription_data[metadata][interval]": interval,
+      "custom_text[submit][message]":
+        "Digital Studio plans are for business use. By subscribing you confirm you're buying for your business, and you agree to our terms at axencraft.co.uk/terms.html. Cancel any time in your account under Manage billing.",
       success_url: `${site}/account.html?checkout=success`,
       cancel_url: `${site}/account.html?checkout=cancelled`,
     };

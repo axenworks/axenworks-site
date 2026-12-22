@@ -18,6 +18,9 @@ FONTS = {
     'modern': 'family=Sora:wght@400;600;700&family=Manrope:wght@400;600;700',
     'rustic': 'family=Fraunces:opsz,wght@9..144,400..800&family=Work+Sans:wght@400;600',
     'editorial': 'family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..800;1,6..96,400..800&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..600',
+    'electrician': 'family=Barlow:wght@400;500;600;700',
+    'plumber': 'family=Gabarito:wght@500;600;700&family=Figtree:wght@400;600;700',
+    'builder': 'family=Saira+Condensed:wght@600;700;800&family=Public+Sans:wght@400;600;700',
 }
 EXTRA = {
     'minimal': {'process_title': 'How a piece is made', 'projects_title': 'Selected work'},
