@@ -64,14 +64,24 @@ function cleanItems(key: string, value: unknown, existing: unknown): unknown[] {
   if (key === "trust") return list.map((v) => text(v, "trust"));
   const shape = SHAPES[key];
   const old = Array.isArray(existing) ? existing : [];
+  // Photos stay with the item they belong to. Match by name; fall back to position only when nothing was added or removed.
+  const first = shape[0], used = new Set<number>();
+  const nameOf = (x: unknown) => isObj(x) ? String(x[first] ?? "").trim().toLowerCase() : "";
+  const match = list.map((item) => {
+    const n = nameOf(item), at = n ? old.findIndex((o, j) => !used.has(j) && nameOf(o) === n) : -1;
+    if (at >= 0) used.add(at);
+    return at;
+  });
+  if (list.length === old.length) match.forEach((m, i) => { if (m < 0 && !used.has(i)) { match[i] = i; used.add(i); } });
   return list.map((item, i) => {
     if (!isObj(item)) no(`Each item in "${key}" must be an entry with fields.`);
     const src = item as Record<string, unknown>;
-    const prev = isObj(old[i]) ? (old[i] as Record<string, unknown>) : null;
+    const hit = match[i] >= 0 ? old[match[i]] : null;
+    const prev = isObj(hit) ? hit : null;
     const out: Record<string, unknown> = {};
     for (const f of shape) {
       if (IMAGE_FIELDS.has(f)) { if (!prev) out[f] = f === "images" ? [] : null; else if (f in prev) out[f] = prev[f]; }
-      else if (f === "rating") { const n = Number(src[f]); out[f] = Number.isInteger(n) && n >= 1 && n <= 5 ? n : 5; }
+      else if (f === "rating") { const n = Number(src[f]); out[f] = Number.isInteger(n) && n >= 1 && n <= 5 ? n : null; } // no rating given means no stars shown
       else out[f] = text(src[f] ?? "", f);
     }
     if (typeof out[shape[0]] === "string" && !(out[shape[0]] as string)) no(`Each item in "${key}" needs a ${shape[0]}.`);

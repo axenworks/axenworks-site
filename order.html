@@ -35,6 +35,12 @@ td{padding:7px 0;vertical-align:top}
 td+td{text-align:right;white-space:nowrap}
 td span{display:block;font-size:14px;color:var(--muted)}
 tr.t td{border-top:1px solid var(--line);font-weight:800}
+.obtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.obtn{font:inherit;font-weight:700;min-height:46px;padding:8px 18px;border-radius:8px;border:2px solid var(--brand);background:var(--card);color:var(--ink);cursor:pointer}
+.obtn.pri{background:var(--brand);color:#fff}.obtn.dang{border-color:#b42318;background:#b42318;color:#fff}.obtn:disabled{opacity:.6;cursor:wait}
+#edit label{display:grid;gap:4px;font-weight:700;font-size:15px;margin-top:12px}
+#edit input{font:inherit;padding:10px 12px;border-radius:8px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-width:0;width:100%}
+#edit h2{font-size:22px;margin:0 0 4px}
 </style>
 <link rel="stylesheet" href="motion.css">
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
@@ -50,6 +56,9 @@ tr.t td{border-top:1px solid var(--line);font-weight:800}
     <div class="card"><ol class="steps" id="steps"><li data-s="paid">Order received</li><li data-s="printing">Printing</li><li data-s="dispatched">On its way</li></ol>
       <p id="track" style="margin:14px 0 0"></p></div>
     <div class="card"><table id="items"></table></div>
+    <div class="obtns"><button type="button" class="obtn pri" id="again">Order these again</button><button type="button" class="obtn" id="b-addr" hidden>Change the address</button><button type="button" class="obtn" id="b-cancel" hidden>Cancel this order</button></div>
+    <div class="card" id="edit" hidden></div>
+    <p id="said" role="status" style="font-weight:700"></p>
     <p class="muted" style="margin-top:18px;font-size:15px">Something not right? Email <a href="mailto:support@axencraft.co.uk">support@axencraft.co.uk</a> with your order reference. You can cancel within 14 days of receiving your order. See our <a href="terms.html#shop">terms</a>.</p>
   </div>
 </main>
@@ -59,12 +68,43 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){retur
 function money(p){return '£'+(p/100).toFixed(2)}
 var q=new URLSearchParams(location.search),ref=q.get('ref'),t=q.get('t'),justPaid=q.get('paid')==='1';
 if(justPaid){try{localStorage.removeItem('axc-basket')}catch(_){}}
-var tries=0;
+var tries=0,current=null;
+function $(i){return document.getElementById(i)}
+function api(extra){return fetch(FN+'/shop-order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({ref:ref,t:t},extra))})
+  .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||'Something went wrong. Please try again.');return j})})}
+$('again').onclick=function(){
+  /* back into the basket. Prices and stock are looked up fresh there, and anything no longer sold is left out. */
+  var b=[];try{b=JSON.parse(localStorage.getItem('axc-basket')||'[]')}catch(_){}if(!Array.isArray(b))b=[];
+  current.items.forEach(function(i){var o=i.opts||{},hit=b.filter(function(x){return x.id===i.id&&JSON.stringify(x.opts||{})===JSON.stringify(o)})[0];if(hit)hit.qty=Math.min(20,hit.qty+i.qty);else b.push({id:i.id,opts:o,qty:i.qty})});
+  try{localStorage.setItem('axc-basket',JSON.stringify(b));sessionStorage.setItem('axc-open','1')}catch(_){}
+  location.href=current.items.some(function(i){return i.studio==='grow'})?'grow.html':'print.html';
+};
+function closeEdit(){$('edit').hidden=true;$('edit').textContent=''}
+$('b-addr').onclick=function(){
+  $('said').textContent='';$('edit').innerHTML='<form novalidate><h2 tabindex="-1">Change the address</h2><p class="muted" style="margin:0">UK addresses only. For your privacy we don\u2019t show the current one here.</p>'+
+    [['name','Name on the parcel','name'],['line1','First line of the address','address-line1'],['line2','Second line (optional)','address-line2'],['city','Town or city','address-level2'],['postcode','Postcode','postal-code']].map(function(x){return '<label>'+x[1]+'<input name="'+x[0]+'" autocomplete="'+x[2]+'"></label>'}).join('')+
+    '<div class="obtns"><button type="submit" class="obtn pri">Save this address</button><button type="button" class="obtn" data-x>Keep the old one</button></div><p role="alert"></p></form>';
+  $('edit').hidden=false;$('edit').querySelector('h2').focus();$('edit').querySelector('[data-x]').onclick=closeEdit;
+  $('edit').querySelector('form').onsubmit=function(e){e.preventDefault();var f=this,b=f.querySelector('.pri'),m=f.querySelector('[role=alert]');b.disabled=true;m.textContent='Saving...';
+    api({action:'address',name:f.elements.name.value,line1:f.line1.value,line2:f.line2.value,city:f.city.value,postcode:f.postcode.value}).then(function(j){closeEdit();show(j.order);$('said').textContent='Address changed. We\u2019ve emailed you to confirm.'}).catch(function(x){m.textContent=x.message;b.disabled=false})};
+};
+$('b-cancel').onclick=function(){
+  $('said').textContent='';$('edit').innerHTML='<h2 tabindex="-1">Cancel this order?</h2><p style="margin:0">We\u2019ll refund '+money(current.total_pence)+' to the card you paid with. This can\u2019t be undone.</p><div class="obtns"><button type="button" class="obtn dang">Cancel and refund me</button><button type="button" class="obtn" data-x>Keep my order</button></div><p role="alert"></p>';
+  $('edit').hidden=false;$('edit').querySelector('h2').focus();$('edit').querySelector('[data-x]').onclick=closeEdit;
+  $('edit').querySelector('.dang').onclick=function(){var b=this,m=$('edit').querySelector('[role=alert]');b.disabled=true;m.textContent='Cancelling...';
+    api({action:'cancel'}).then(function(j){closeEdit();if(j.order)show(j.order);else{$('b-addr').hidden=$('b-cancel').hidden=true;$('lead').textContent='This order was cancelled.'}$('said').textContent=j.message||'Your order is cancelled and your refund is on its way. We\u2019ve emailed you to confirm.'}).catch(function(x){m.textContent=x.message;b.disabled=false})};
+};
 function load(){
-  fetch(FN+'/shop-order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ref:ref,t:t})})
-  .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error);return j.order})})
+  api({}).then(function(j){return j.order})
   .then(function(o){
     if(o.status==='pending'&&justPaid&&tries++<8){document.getElementById('lead').textContent='Confirming your payment...';setTimeout(load,1500);return}
+    show(o);
+  }).catch(function(){
+    document.getElementById('lead').innerHTML='We couldn’t find that order. Please use the link in your email, or contact <a href="mailto:support@axencraft.co.uk">support@axencraft.co.uk</a>.';
+  });
+}
+function show(o){
+    current=o;$('b-addr').hidden=$('b-cancel').hidden=!o.can_change;$('again').hidden=o.status==='pending';
     document.getElementById('h').textContent=justPaid?'Thank you!':'Order '+o.ref;
     var lead={pending:'We haven’t received payment for this order.',paid:'We’ve got your order and will start printing it soon.'+(o.paid_at&&o.dispatch_days>7?' A colour you chose is on order, so it leaves us within '+(+o.dispatch_days)+' days of when you ordered.':''),
       printing:'Your order is being printed.',dispatched:'Your order is on its way.',cancelled:'This order was cancelled.',refunded:'This order was refunded.'}[o.status];
@@ -76,11 +116,8 @@ function load(){
     document.getElementById('track').innerHTML=o.tracking?'Royal Mail tracking: <a href="https://www.royalmail.com/track-your-item#/tracking-results/'+encodeURIComponent(o.tracking)+'">'+esc(o.tracking)+'</a>':
       (at>-1&&at<2?'<span class="muted">We email you the tracking number when it’s posted.</span>':'');
     document.getElementById('items').innerHTML=o.items.map(function(i){return '<tr><td>'+i.qty+' × <b>'+esc(i.name)+'</b>'+(i.details?'<span>'+esc(i.details)+'</span>':'')+'</td><td>'+money(i.unit_pence*i.qty)+'</td></tr>'}).join('')+
-      '<tr><td>Postage</td><td>'+money(o.postage_pence)+'</td></tr><tr class="t"><td>Total</td><td>'+money(o.total_pence)+'</td></tr>';
+      '<tr><td>Postage</td><td>'+money(o.postage_pence)+'</td></tr>'+(o.discount_pence?'<tr><td>Discount</td><td>-'+money(o.discount_pence)+'</td></tr>':'')+'<tr class="t"><td>Total</td><td>'+money(o.total_pence)+'</td></tr>';
     document.getElementById('body').hidden=false;
-  }).catch(function(){
-    document.getElementById('lead').innerHTML='We couldn’t find that order. Please use the link in your email, or contact <a href="mailto:support@axencraft.co.uk">support@axencraft.co.uk</a>.';
-  });
 }
 load();
 </script>

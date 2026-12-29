@@ -5,6 +5,8 @@ import { admin, cors, siteFor, stripe } from "../_shared/stripe.ts";
 import { catalog, index } from "../_shared/shop.ts";
 import { postageFor } from "../_shared/growth.ts";
 import { priceOf } from "../_shared/stock.ts";
+import { shopClosed } from "../_shared/rules.ts";
+import { report, tooMany } from "../_shared/guard.ts";
 
 const REF_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 function newRef() {
@@ -21,10 +23,10 @@ Deno.serve(async (req) => {
 
   try {
     const db = admin();
-    const { data: open } = await db.from("app_settings").select("value").eq("key", "shop_open").maybeSingle();
-    if (open?.value === false || open?.value === "false") {
-      return reply(503, { error: "We've paused new orders for a few days while we catch up. Please try again soon." });
-    }
+    const { data: set } = await db.from("app_settings").select("key,value").in("key", ["shop_open", "holiday", "discounts_on"]);
+    const cfg: Record<string, any> = Object.fromEntries((set ?? []).map((r: any) => [r.key, r.value]));
+    const shut = shopClosed(cfg.shop_open, cfg.holiday);
+    if (shut.closed) return reply(503, { error: shut.message });
 
     const body = await req.json().catch(() => ({}));
     const raw = Array.isArray(body?.items) ? body.items : [];
@@ -35,7 +37,7 @@ Deno.serve(async (req) => {
     const lines: any[] = [];
     let extra = 0; // longest wait among colours that are on order
     for (const r of raw) {
-      const it = items[String(r?.id)];
+      const it = Object.hasOwn(items, String(r?.id)) ? items[String(r?.id)] : undefined;
       const qty = Math.floor(Number(r?.qty));
       if (!it || !(qty >= 1 && qty <= 20)) return reply(400, { error: "Something in your basket is no longer available. Please remove it and try again." });
       const details: string[] = [];
@@ -70,6 +72,8 @@ Deno.serve(async (req) => {
     if (Number.isFinite(body?.expect?.subtotal) && (body.expect.subtotal !== subtotal || body.expect.days < days)) {
       return reply(409, { error: "Prices or waiting times have just changed. Refresh the page to see the new ones, then check out again.", changed: true });
     }
+
+    if (await tooMany(req, "checkout", 30, 600)) return reply(429, { error: "You've opened checkout a lot in the last hour. Please try again a little later." });
 
     // Save the order first, so the webhook only has to mark it paid.
     let order: any = null;
@@ -109,6 +113,7 @@ Deno.serve(async (req) => {
       cancel_url: `${site}/${lines.some((l) => l.studio === "grow") ? "grow" : "print"}.html?checkout=cancelled`,
       expires_at: String(Math.floor(Date.now() / 1000) + 3600),
     };
+    if (cfg.discounts_on === true) p["allow_promotion_codes"] = "true"; // codes themselves are made in Stripe
     lines.forEach((l, i) => {
       p[`line_items[${i}][quantity]`] = String(l.qty);
       p[`line_items[${i}][price_data][currency]`] = "gbp";
@@ -122,6 +127,7 @@ Deno.serve(async (req) => {
     return reply(200, { url: session.url });
   } catch (err) {
     console.error(err);
+    await report("Shop checkout", err);
     return reply(500, { error: "We couldn’t open checkout. Please try again in a moment." });
   }
 });

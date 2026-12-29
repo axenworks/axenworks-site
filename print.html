@@ -107,7 +107,7 @@ button:disabled{opacity:.6;cursor:wait}
 .how h2{color:#fff;font-size:clamp(34px,5vw,60px);line-height:.95}
 .how ol{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
 .how li{background:rgba(0,0,0,.18);border:1px solid var(--mat-line);border-radius:6px;padding:18px}
-.how li b{display:block;color:#fff;font-size:20px;margin-bottom:4px}
+.how li>b{display:block;color:#fff;font-size:20px;margin-bottom:4px}
 .how li span{color:#d6e6dc;font-size:16px}
 
 footer{background:var(--mat-deep);color:#c6d6cc;font-size:15px;padding:30px 0 34px}
@@ -219,7 +219,7 @@ footer{background:var(--mat-deep);color:#c6d6cc;font-size:15px;padding:30px 0 34
         <li>Add what you need</li>
         <li>Check out <span>and we print it</span></li>
       </ol>
-      <p class="bench" data-bench hidden></p>
+      <p class="bench-now" data-bench hidden></p>
       <p><a class="custom-link" href="#custom">Need something made to measure? See custom orders</a></p>
     </div>
   </div>
@@ -256,7 +256,7 @@ footer{background:var(--mat-deep);color:#c6d6cc;font-size:15px;padding:30px 0 34
 
 <div id="range"><p class="wrap wide loading">Loading the range...</p></div>
 
-<div class="wrap wide" style="margin-top:34px">
+<div class="wrap wide" style="margin:34px auto 48px">
   <p class="note">These pictures are computer drawings made from the real designs, so you can see every colour before anything is printed. Printed parts have fine layer lines and colours can look a little different on your screen. Sizes are length by width by height. The tools, jars, plants and other things shown with them are not included. Kitchen pieces are for holding and storing, not for direct contact with food. The colour you have chosen above is the colour we print.</p>
 </div>
 
@@ -335,7 +335,7 @@ footer{background:var(--mat-deep);color:#c6d6cc;font-size:15px;padding:30px 0 34
 </main>
 <footer><div class="wrap foot">
   <nav aria-label="Footer"><a href="website.html">Digital Studio</a><a href="print.html">Print Studio</a><a href="grow.html">Grow Studio</a><a href="account.html">Log in</a><a href="mailto:support@axencraft.co.uk">support@axencraft.co.uk</a></nav>
-  <nav aria-label="Legal"><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="cookies.html">Cookies</a></nav>
+  <nav aria-label="Legal"><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="cookies.html">Cookies</a><a href="accessibility.html">Accessibility</a></nav>
   <p>© Axencraft is a trading name of Freddie Joseph Green, sole trader. Upover, Stockleigh English, Crediton, EX17 4DD.</p>
 </div></footer>
 
@@ -500,7 +500,7 @@ AXC_BASKET.load().then(function(CAT){
       b.setAttribute('aria-pressed',String(b.dataset.view===card.view));
       b.firstChild.src=src(card.slug,b.dataset.view);
     });
-    card.add.setAttribute('aria-label','Add '+card.name+' in '+names[colour].toLowerCase()+' to basket');
+    card.add.setAttribute('aria-label','Add to basket: '+card.name+', '+names[colour].toLowerCase());
   }
 
   /* colour */

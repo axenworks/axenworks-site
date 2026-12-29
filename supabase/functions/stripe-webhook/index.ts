@@ -6,6 +6,8 @@ import { planFromPrice } from "../_shared/plans.ts";
 import { markPaid } from "../_shared/shop.ts";
 import { creditPack } from "../_shared/ai-credits.ts";
 import { markCustomPaid } from "../_shared/custom.ts";
+import { subAction, trialUsed } from "../_shared/rules.ts";
+import { report } from "../_shared/guard.ts";
 
 const ts = (s?: number | null) => (s ? new Date(s * 1000).toISOString() : null);
 
@@ -33,7 +35,12 @@ async function syncSubscription(subId: string): Promise<string | undefined> {
     return;
   }
   const { data: before } = await db.from("subscriptions")
-    .select("status,past_due_since").eq("user_id", userId).maybeSingle();
+    .select("status,past_due_since,stripe_subscription_id").eq("user_id", userId).maybeSingle();
+
+  // News about an old, finished subscription must not switch off the plan the customer has now.
+  const act = subAction(before, sub);
+  if (act === "ignore") return;
+  if (act === "double") await report("Two plans for one customer", `Customer ${sub.customer} has two live plans: ${before?.stripe_subscription_id} and ${sub.id}. Cancel one in Stripe.`);
 
   const item = sub.items?.data?.find((i: any) => planFromPrice(i.price?.id)) ?? sub.items?.data?.[0];
   // Price first: customers can switch plan or monthly/yearly in the billing portal.
@@ -54,7 +61,7 @@ async function syncSubscription(subId: string): Promise<string | undefined> {
     cancel_at_period_end: !!sub.cancel_at_period_end,
     updated_at: new Date().toISOString(),
   };
-  if (sub.trial_end) row.trial_used = true;
+  if (trialUsed(sub)) row.trial_used = true;
   // Billing rules: remember when payments started failing (sites go offline after the grace period).
   if (sub.status === "past_due") row.past_due_since = before?.past_due_since ?? new Date().toISOString();
   else { row.past_due_since = null; row.payment_failed_emailed_at = null; }
@@ -115,6 +122,7 @@ Deno.serve(async (req) => {
     });
   } catch (err) {
     console.error(err);
+    await report("Stripe payment update", err);
     return new Response("Handler error", { status: 500 }); // Stripe will retry
   }
 });

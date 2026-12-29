@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Tools | Axencraft admin</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2710%27 fill=%27%2314503c%27/%3E%3Cpath d=%27M20 46 32 16l12 30M24.5 36h15%27 stroke=%27white%27 stroke-width=%276%27 fill=%27none%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&display=swap" rel="stylesheet">
+<link rel="manifest" href="admin.webmanifest">
+<link rel="apple-touch-icon" href="og/admin-192.png">
+<meta name="theme-color" content="#14503c">
+<link rel="stylesheet" href="site.css">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--display)}
+.app>nav{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.app>nav a{text-decoration:none}
+main{max-width:1160px;margin:0 auto 96px;padding:0 24px}
+h1{font-size:34px;font-stretch:75%;margin:0 0 6px}
+h2{font-size:20px;margin:0 0 10px}
+.muted,.sub{color:var(--muted)}.sub{font-size:14px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 16px}
+.tabs button{font:inherit;font-weight:700;min-height:40px;padding:6px 16px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
+.tabs .n{display:inline-block;min-width:20px;margin-left:6px;padding:0 6px;border-radius:999px;background:var(--hot);color:#fff;font-size:12px;line-height:20px}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:0 0 14px}
+.toolbar .tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.toolbar select,.toolbar input{font:inherit;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.btn{font:inherit;font-weight:700;min-height:40px;padding:6px 16px;border-radius:8px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.dang{color:#b42318}.btn:disabled{opacity:.6;cursor:wait}
+.btn.sm{min-height:34px;padding:4px 12px;font-size:14px}
+.list{display:grid;gap:12px}
+.req{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.req.new{border-color:var(--hot);box-shadow:inset 4px 0 0 var(--hot)}
+.req .top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start}
+.req .t{font-weight:800;font-size:18px}
+.req .details{white-space:pre-wrap;margin:10px 0;max-width:80ch}
+.req dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:0;font-size:15px}
+.req dt{color:var(--muted)}.req dd{margin:0}
+.files{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.pill{display:inline-block;font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px;background:var(--line);white-space:nowrap}
+.pill.new{background:var(--hot);color:#1d0d05}.pill.quoted{background:var(--tape);color:var(--tape-ink)}.pill.paid,.pill.making{background:var(--brand);color:#fff}
+.empty{padding:28px;text-align:center;color:var(--muted);border:2px dashed var(--line);border-radius:8px}
+.mgroup{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:14px;overflow:hidden}
+.mat-h{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 16px;border-bottom:1px solid var(--line)}
+.mat-h .t{font-weight:800;font-size:18px}
+.mgroup.off{opacity:.75}
+.col{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line)}
+.col:last-child{border-bottom:0}
+.col.off .nm{text-decoration:line-through;color:var(--muted)}
+.sw{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}
+.col .nm{font-weight:700}.col .sub b{color:var(--ink)}
+.col .ctl{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.warn{color:#8a5a00}
+.stat{font:inherit;font-weight:700;font-size:14px;padding:6px 8px;border-radius:8px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.stat.on_order{background:var(--tape);color:var(--tape-ink)}.stat.unavailable{border-color:#b42318}
+.days{width:62px;font:inherit;padding:5px 6px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.pr{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px 12px;align-items:center;padding:8px 16px;border-top:1px solid var(--line)}
+.pr.off .nm{color:var(--muted);text-decoration:line-through}.pr .nm{font-weight:700}
+.pr input[type=number]{width:86px;font:inherit;padding:7px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.rok{font-weight:700}.rno{font-weight:700;color:#b42318}
+@media(max-width:600px){.pr{grid-template-columns:minmax(0,1fr) auto}}
+.switch{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:14px;cursor:pointer}
+.switch input{width:40px;height:22px;appearance:none;border-radius:999px;background:var(--line);position:relative;cursor:pointer;transition:background .15s;margin:0}
+.switch input::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}
+.switch input:checked{background:var(--brand)}.switch input:checked::after{left:21px}
+.note{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:0 0 14px;font-size:15px}
+dialog{border:0;border-radius:12px;padding:0;width:min(560px,94vw);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog form{padding:20px;display:grid;gap:10px}
+dialog label{display:grid;gap:4px;font-weight:700;font-size:14px}
+dialog input,dialog select,dialog textarea{font:inherit;font-weight:400;padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+dialog .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}dialog .two>*{min-width:0}
+dialog .foot{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
+dialog .hint{font-weight:400;font-size:13px;color:var(--muted)}
+.err{color:#b42318;font-size:14px;min-height:1.2em;margin:0}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:600;z-index:10}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+[hidden]{display:none!important}
+@media(max-width:600px){main{padding:0 14px}h1{font-size:28px}.col{grid-template-columns:34px minmax(0,1fr)}.col .ctl{grid-column:1/-1;justify-content:flex-start}}
+.rt{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 16px;border-top:1px solid var(--line)}
+.rt:first-child{border-top:0}.rt input[type=checkbox]{width:26px;height:26px;accent-color:var(--brand)}.rt.done .nm{color:var(--muted);text-decoration:line-through}.rt .nm{font-weight:700}
+.body{white-space:pre-wrap;margin:10px 0 0;overflow-wrap:anywhere}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:14px}.card h2{margin-bottom:4px}
+</style>
+</head>
+<body class="app">
+<nav aria-label="Main"><a class="logo" href="admin.html">Axencraft admin</a><span><a href="admin.html">Websites</a> · <a href="admin-orders.html">Shop orders</a> · <a href="admin-shop.html">Custom and colours</a> · <a href="admin-printer.html">Print tracker</a> · <a href="admin-business.html">Business</a> · <b aria-current="page">Tools</b></span></nav>
+<main>
+  <h1>Tools</h1>
+  <p class="muted" id="sub">Loading...</p>
+  <div id="app" hidden>
+    <div class="tabs" role="tablist" aria-label="Sections">
+      <button type="button" role="tab" data-tab="rout" aria-selected="true">Routines</button>
+      <button type="button" role="tab" data-tab="rep" aria-selected="false">Saved replies</button>
+      <button type="button" role="tab" data-tab="prob" aria-selected="false">Problems</button>
+      <button type="button" role="tab" data-tab="set" aria-selected="false">Discount codes</button>
+    </div>
+    <section id="t-rout" aria-label="Routines"><div class="toolbar"><p class="muted" style="margin:0">Tick each job when it’s done. It comes back by itself when it’s due again.</p><button type="button" class="btn pri" id="add-rout">Add a routine</button></div><div id="rout"></div></section>
+    <section id="t-rep" aria-label="Saved replies" hidden><div class="toolbar"><p class="muted" style="margin:0">Copy one, paste it into your email, then fill in the [square brackets].</p><button type="button" class="btn pri" id="add-rep">Add a reply</button></div><div id="rep" class="list"></div></section>
+    <section id="t-prob" aria-label="Problems" hidden><p class="muted">Checkout, payment and email problems from the last 30 days. You’re emailed about the important ones, at most once an hour each.</p><div id="prob"></div></section>
+    <section id="t-set" aria-label="Discount codes" hidden><div class="card"><h2>Discount codes</h2><p class="muted" style="margin:0 0 12px">When this is on, the shop’s payment page has a box for a code. You make the codes in Stripe under Product catalogue, then Coupons. Turn this off when you have no codes running, so people don’t go looking for one.</p><label class="switch"><input type="checkbox" id="disc"> Let customers use discount codes</label><p class="err" id="disc-msg" role="status"></p></div></section>
+  </div>
+</main>
+<dialog id="dlg"><form id="dlg-form" method="dialog"></form></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="vendor/supabase-2.45.4.js"></script>
+<script src="shop/routines.js"></script>
+<script>
+var SB_URL="https://cvkgnrrskoptdtojcwvz.supabase.co",SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN2a2ducnJza29wdGR0b2pjd3Z6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE4MTE2OTksImV4cCI6MjEwNzM4NzY5OX0.WsI6YpOpyd6q4wTV0q5FJzbjs0K3qnDTL4FNhfcbwNg";
+var sb=supabase.createClient(SB_URL,SB_KEY),RO=[],RE=[],PR=[],EVERY={day:'Daily',week:'Weekly',month:'Monthly',quarter:'Every 3 months',year:'Yearly'};
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function toast(t){var x=$('toast');x.textContent=t;x.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){x.hidden=true},2600)}
+function ok(r){if(r.error)throw new Error('That didn’t save: '+r.error.message);return r.data}
+function openDlg(title,body,onSave,saveLabel){
+  var f=$('dlg-form');f.innerHTML='<h2>'+esc(title)+'</h2>'+body+'<p class="err" id="d-err" role="alert"></p><div class="foot"><button type="button" class="btn" id="d-cancel">Cancel</button><button type="submit" class="btn pri" id="d-save">'+esc(saveLabel||'Save')+'</button></div>';
+  $('d-cancel').onclick=function(){$('dlg').close()};
+  f.onsubmit=async function(e){e.preventDefault();var b=$('d-save');b.disabled=true;$('d-err').textContent='';try{await onSave(f);$('dlg').close()}catch(x){$('d-err').textContent=x.message||'Something went wrong.'}b.disabled=false};
+  $('dlg').showModal();var first=f.querySelector('input,select,textarea');if(first)first.focus();
+}
+
+document.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function(){document.querySelectorAll('.tabs button').forEach(function(x){x.setAttribute('aria-selected',String(x===b));$('t-'+x.dataset.tab).hidden=x!==b})}});
+function drawRout(){
+  var now=new Date(),h='';
+  Object.keys(EVERY).forEach(function(k){var l=RO.filter(function(r){return r.every===k});if(!l.length)return;
+    h+='<section class="mgroup"><div class="mat-h"><div class="t">'+EVERY[k]+'</div></div>'+l.map(function(r){var d=!AXC_ROUTINES.isDue(r,now);
+      return '<div class="rt'+(d?' done':'')+'"><input type="checkbox" id="r-'+r.id+'" data-r="'+r.id+'"'+(d?' checked':'')+'><label for="r-'+r.id+'"><span class="nm">'+esc(r.title)+'</span><br><span class="sub">'+(r.last_done?'Last done '+new Date(r.last_done+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'Not done yet')+'</span></label><button type="button" class="btn sm" data-e="'+r.id+'" aria-label="Edit '+esc(r.title)+'">Edit</button></div>'}).join('')+'</section>'});
+  $('rout').innerHTML=h||'<div class="empty">No routines yet. Add the jobs you do every day or week.</div>';
+  $('rout').querySelectorAll('[data-r]').forEach(function(i){i.onchange=async function(){var r=RO.find(function(x){return x.id===i.dataset.r}),v=i.checked?AXC_ROUTINES.day(new Date()):null;i.disabled=true;var x=await sb.from('biz_routines').update({last_done:v}).eq('id',r.id);if(x.error)toast('That didn’t save. Try again.');else r.last_done=v;drawRout();head()}});
+  $('rout').querySelectorAll('[data-e]').forEach(function(b){b.onclick=function(){editRout(RO.find(function(x){return x.id===b.dataset.e}))}});
+}
+function editRout(r){
+  openDlg(r?'Edit routine':'Add a routine','<label>What needs doing?<input name="title" maxlength="160" required value="'+esc(r?r.title:'')+'"></label><label>How often?<select name="every">'+Object.keys(EVERY).map(function(k){return '<option value="'+k+'"'+((r?r.every:'week')===k?' selected':'')+'>'+EVERY[k]+'</option>'}).join('')+'</select></label>'+(r?'<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="del" style="width:20px"> Delete this routine</label>':''),async function(f){
+    var t=f.elements.title.value.trim();if(!t)throw new Error('Say what needs doing.');
+    if(r&&f.del.checked)ok(await sb.from('biz_routines').delete().eq('id',r.id));else if(r)ok(await sb.from('biz_routines').update({title:t,every:f.every.value}).eq('id',r.id));else ok(await sb.from('biz_routines').insert({title:t,every:f.every.value,sort:RO.length+1}));
+    await load();toast('Saved')});
+}
+function drawRep(){
+  $('rep').innerHTML=RE.map(function(r){return '<article class="req"><div class="top"><div class="t">'+esc(r.title)+'</div><div class="acts" style="margin:0"><button type="button" class="btn sm pri" data-c="'+r.id+'" aria-label="Copy reply: '+esc(r.title)+'">Copy</button><button type="button" class="btn sm" data-e="'+r.id+'" aria-label="Edit reply: '+esc(r.title)+'">Edit</button></div></div><p class="body">'+esc(r.body)+'</p></article>'}).join('')||'<div class="empty">No saved replies yet.</div>';
+  $('rep').querySelectorAll('[data-c]').forEach(function(b){b.onclick=async function(){try{await navigator.clipboard.writeText(RE.find(function(x){return x.id===b.dataset.c}).body);toast('Copied')}catch(_){toast('Couldn’t copy. Select the text and copy it yourself.')}}});
+  $('rep').querySelectorAll('[data-e]').forEach(function(b){b.onclick=function(){editRep(RE.find(function(x){return x.id===b.dataset.e}))}});
+}
+function editRep(r){
+  openDlg(r?'Edit reply':'Add a reply','<label>Name<input name="title" maxlength="120" required value="'+esc(r?r.title:'')+'"></label><label>Message<textarea name="body" rows="10" maxlength="4000" required>'+esc(r?r.body:'')+'</textarea></label>'+(r?'<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="del" style="width:20px"> Delete this reply</label>':''),async function(f){
+    var v={title:f.elements.title.value.trim(),body:f.body.value.trim()};
+    if(r&&f.del.checked)ok(await sb.from('biz_replies').delete().eq('id',r.id));else{if(!v.title||!v.body)throw new Error('Add a name and a message.');if(r)ok(await sb.from('biz_replies').update(v).eq('id',r.id));else ok(await sb.from('biz_replies').insert(Object.assign(v,{sort:RE.length+1})))}
+    await load();toast('Saved')});
+}
+function drawProb(){
+  $('prob').innerHTML=PR.length?'<section class="mgroup">'+PR.map(function(p){return '<div class="rt'+(p.seen?' done':'')+'"><input type="checkbox" id="p-'+p.id+'" data-p="'+p.id+'"'+(p.seen?' checked':'')+'><label for="p-'+p.id+'"><span class="nm">'+esc(p.place)+'</span><br><span class="sub">'+new Date(p.created_at).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'})+'</span><br><span class="sub" style="overflow-wrap:anywhere">'+esc(p.message)+'</span></label><span></span></div>'}).join('')+'</section>':'<div class="empty">No problems. That’s what you want to see here.</div>';
+  $('prob').querySelectorAll('[data-p]').forEach(function(i){i.onchange=async function(){var p=PR.find(function(x){return String(x.id)===i.dataset.p});var x=await sb.from('error_log').update({seen:i.checked}).eq('id',p.id);if(x.error)toast('That didn’t save. Try again.');else p.seen=i.checked;drawProb();head()}});
+}
+function head(){
+  var due=RO.filter(function(r){return AXC_ROUTINES.isDue(r,new Date())}).length,bad=PR.filter(function(p){return !p.seen}).length;
+  $('sub').textContent=(due?due+(due===1?' job':' jobs')+' to do':'All routines done')+(bad?' · '+bad+(bad===1?' problem':' problems')+' to look at':'')+'.';
+  document.querySelector('[data-tab=prob]').innerHTML='Problems'+(bad?'<span class="n" style="color:#1d0d05">'+bad+'</span>':'');
+}
+async function load(){
+  var r=await Promise.all([sb.from('biz_routines').select('*').order('sort'),sb.from('biz_replies').select('*').order('sort'),sb.from('error_log').select('*').gte('created_at',new Date(Date.now()-30*864e5).toISOString()).order('created_at',{ascending:false}).limit(100),sb.from('app_settings').select('value').eq('key','discounts_on').maybeSingle()]);
+  for(var i=0;i<3;i++)if(r[i].error){$('sub').textContent='Couldn’t load: '+r[i].error.message;return}
+  RO=r[0].data;RE=r[1].data;PR=r[2].data;$('disc').checked=!!(r[3].data&&r[3].data.value===true);drawRout();drawRep();drawProb();head();
+}
+$('add-rout').onclick=function(){editRout(null)};$('add-rep').onclick=function(){editRep(null)};
+$('disc').onchange=async function(){var c=this,r=await sb.from('app_settings').update({value:c.checked}).eq('key','discounts_on').select();if(r.error||!r.data.length){c.checked=!c.checked;$('disc-msg').textContent='That didn’t save. Try again.'}else{$('disc-msg').textContent='';toast(c.checked?'Codes are on':'Codes are off')}};
+(async function(){
+  var s=(await sb.auth.getSession()).data.session;
+  if(!s){$('sub').innerHTML='Please <a href="account.html">log in</a> with your admin account.';return}
+  var r=await sb.rpc('is_admin');
+  if(r.error||!r.data){$('sub').textContent='This account doesn’t have admin access.';return}
+  $('app').hidden=false;load();
+})();
+</script>
+</body>
+</html>

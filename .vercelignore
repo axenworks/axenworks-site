@@ -1,0 +1,7 @@
+# Not part of the website, so not served to visitors.
+supabase
+tests
+tools
+docs
+.github
+package.json

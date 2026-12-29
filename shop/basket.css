@@ -50,3 +50,4 @@
 .bk-line .bk-wait{color:var(--ink,#15201b);font-weight:700}
 .bk-line .bk-warn{color:#b42318;font-weight:700}
 @media (prefers-color-scheme:dark){.bk-line .bk-warn{color:#ff9d92}}
+.shop-shut{margin:0;padding:12px 20px;text-align:center;font-weight:700;background:#ffcf4a;color:#2b2205}

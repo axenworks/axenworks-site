@@ -44,6 +44,7 @@ export async function stripe(
   path: string,
   params?: Record<string, string>,
   method: "GET" | "POST" = "POST",
+  idempotencyKey?: string, // the same key never moves money twice
 ) {
   const key = Deno.env.get("STRIPE_SECRET_KEY");
   if (!key) throw new Error("STRIPE_SECRET_KEY is not set");
@@ -52,6 +53,7 @@ export async function stripe(
     headers: {
       Authorization: `Bearer ${key}`,
       "Content-Type": "application/x-www-form-urlencoded",
+      ...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}),
     },
     body: method === "POST" && params ? new URLSearchParams(params).toString() : undefined,
   });

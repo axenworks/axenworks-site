@@ -2,6 +2,7 @@
 // £50 setup fee charged now + chosen plan (monthly, or yearly at 11 months' price), billed only once the site goes live.
 import { admin, cors, SETUP_FEE_PRICE, siteFor, stripe } from "../_shared/stripe.ts";
 import { priceFor } from "../_shared/plans.ts";
+import { report } from "../_shared/guard.ts";
 
 Deno.serve(async (req) => {
   const origin = req.headers.get("Origin");
@@ -89,10 +90,17 @@ Deno.serve(async (req) => {
       params["subscription_data[metadata][awaiting_go_live]"] = "true";
     }
 
+    // Close any payment page left open in another tab, so nobody can pay for two plans.
+    try {
+      const open = await stripe(`checkout/sessions?customer=${encodeURIComponent(customerId)}&status=open&limit=20`, undefined, "GET");
+      for (const s of open.data ?? []) if (s.mode === "subscription") await stripe(`checkout/sessions/${s.id}/expire`, {});
+    } catch (e) { console.error("closing old checkouts", e); }
+
     const session = await stripe("checkout/sessions", params);
     return reply(200, { url: session.url });
   } catch (err) {
     console.error(err);
+    await report("Website plan checkout", err);
     return reply(500, { error: "Something went wrong starting checkout. Please try again." });
   }
 });

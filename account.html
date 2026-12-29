@@ -694,7 +694,7 @@ async function renderPlan(row){
 /* ---------- Download website content (words + photos as a zip) ---------- */
 function loadZipLib(){
   return window.JSZip?Promise.resolve():new Promise(function(ok,bad){
-    var sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js';sc.onload=ok;sc.onerror=bad;document.head.appendChild(sc);
+    var sc=document.createElement('script');sc.src='vendor/jszip-3.10.1.min.js';sc.onload=ok;sc.onerror=bad;document.head.appendChild(sc);
   });
 }
 function siteText(site){

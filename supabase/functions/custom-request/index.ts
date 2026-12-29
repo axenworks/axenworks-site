@@ -11,6 +11,7 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 import { admin, cors, stripe } from "../_shared/stripe.ts";
 import { esc, layout, money, ownerEmail, send, shopOptions, SITE } from "../_shared/shop.ts";
 import { addressLine, KIND_LABEL } from "../_shared/custom.ts";
+import { report, tooMany } from "../_shared/guard.ts";
 
 const BUCKET = "custom-uploads";
 const MAX_FILES = 6;
@@ -89,6 +90,11 @@ Deno.serve(async (req) => {
       const { count } = await db.from("custom_requests").select("id", { count: "exact", head: true })
         .ilike("email", email).gte("created_at", since);
       if ((count ?? 0) >= 5) {
+        return reply(429, { error: "You've sent a few requests already. Please email support@axencraft.co.uk instead." });
+      }
+
+      // And per visitor, whatever email they type, so nobody can fill the file store or send our emails to strangers.
+      if (await tooMany(req, "custom", 8, 60)) {
         return reply(429, { error: "You've sent a few requests already. Please email support@axencraft.co.uk instead." });
       }
 
@@ -300,6 +306,7 @@ Deno.serve(async (req) => {
     return reply(400, { error: "Unknown action." });
   } catch (err) {
     console.error(err);
+    await report("Custom orders", err);
     return reply(500, { error: "Something went wrong. Please try again, or email support@axencraft.co.uk." });
   }
 });
