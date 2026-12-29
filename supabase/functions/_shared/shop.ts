@@ -1,6 +1,8 @@
 // Shared helpers for the Print Studio and Grow Studio shop.
 import { admin } from "./stripe.ts";
 import { combine, withProducts } from "./stock.ts";
+import { discountOf } from "./rules.ts";
+import { report } from "./guard.ts";
 
 export const SITE = "https://axencraft.co.uk";
 
@@ -95,7 +97,8 @@ export function itemsTable(o: any) {
     `<tr><td style="padding:6px 8px 6px 0;vertical-align:top">${i.qty} × <b>${esc(i.name)}</b>${i.details ? `<br><span style="color:#55605a;font-size:14px">${esc(i.details)}</span>` : ""}</td>` +
     `<td style="padding:6px 0;text-align:right;vertical-align:top;white-space:nowrap">${money(i.unit_pence * i.qty)}</td></tr>`).join("");
   return `<table style="width:100%;border-collapse:collapse;font-size:15px;margin:8px 0">${rows}
-<tr><td style="padding:6px 0;border-top:1px solid #d3d9d0">Postage</td><td style="padding:6px 0;border-top:1px solid #d3d9d0;text-align:right">${money(o.postage_pence)}</td></tr>
+<tr><td style="padding:6px 0;border-top:1px solid #d3d9d0">Postage</td><td style="padding:6px 0;border-top:1px solid #d3d9d0;text-align:right">${money(o.postage_pence)}</td></tr>${discountOf(o) ? `
+<tr><td style="padding:6px 0">Discount</td><td style="padding:6px 0;text-align:right">-${money(discountOf(o))}</td></tr>` : ""}
 <tr><td style="padding:6px 0;font-weight:800">Total</td><td style="padding:6px 0;text-align:right;font-weight:800">${money(o.total_pence)}</td></tr></table>`;
 }
 
@@ -120,7 +123,11 @@ export async function send(to: string, subject: string, html: string): Promise<b
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
     body: JSON.stringify({ from: s.email_from, to: [to], reply_to: s.reply_to || s.owner_email, subject, html }),
   });
-  if (!res.ok) console.error("resend", res.status, await res.text());
+  if (!res.ok) {
+    const why = await res.text();
+    console.error("resend", res.status, why);
+    await report("Sending an email", `"${subject}" wasn't sent (${res.status}). ${why}`, false); // no email about failed emails
+  }
   return res.ok;
 }
 

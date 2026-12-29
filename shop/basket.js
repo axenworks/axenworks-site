@@ -4,6 +4,7 @@
 (function(){
   var FN='https://cvkgnrrskoptdtojcwvz.supabase.co/functions/v1';
   var KEY='axc-basket';
+  var shut=null; /* why the shop is closed, or null when it's open */
   var catalog=null,loading=null,byId={},listeners=[];
 
   function money(p){return '£'+(p/100).toFixed(2)}
@@ -14,6 +15,22 @@
   /* Shown materials and colours from the admin's list (public read). null if it can't be read: catalog.json is used. */
   var SB='https://cvkgnrrskoptdtojcwvz.supabase.co/rest/v1/',ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN2a2ducnJza29wdGR0b2pjd3Z6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE4MTE2OTksImV4cCI6MjEwNzM4NzY5OX0.WsI6YpOpyd6q4wTV0q5FJzbjs0K3qnDTL4FNhfcbwNg';
   function get(t,q){return fetch(SB+t+'?'+q,{headers:{apikey:ANON,Authorization:'Bearer '+ANON}}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})}
+  /* Holiday mode or paused orders. If this can't be read the shop shows as open, and checkout checks again. */
+  function status(){
+    return fetch(SB+'rpc/public_shop_status',{method:'POST',headers:{apikey:ANON,Authorization:'Bearer '+ANON,'Content-Type':'application/json'},body:'{}'})
+      .then(function(r){return r.ok?r.json():null}).then(function(s){
+        if(!s)return;
+        var d=new Date(),today=d.toISOString().slice(0,10),back=/^\d{4}-\d\d-\d\d$/.test(s.back||'')?s.back:null;
+        if(s.holiday&&(!back||today<back))shut='We\u2019re on a short break, so we\u2019re not taking orders'+(back?' until '+new Date(back+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}):' right now')+'. Your basket is saved.';
+        else if(s.open===false)shut='We\u2019ve paused new orders for a few days while we catch up. Your basket is saved.';
+        if(!shut)return;
+        if(document.body.hasAttribute('data-shopbar')&&!document.querySelector('.shop-shut')){
+          var n=document.createElement('p');n.className='shop-shut';n.setAttribute('role','status');n.textContent=shut;
+          var m=document.querySelector('main')||document.body;m.insertBefore(n,m.firstChild);
+        }
+        render();
+      }).catch(function(){});
+  }
   /* These two mirror supabase/functions/_shared/stock.ts. The checkout works the answer out again. */
   function stock(m,c){
     var both=[m,c],w=both.filter(function(x){return x.status==='on_order'}).map(function(x){return +x.extra_days||7});
@@ -195,7 +212,7 @@
     totEl.innerHTML=lines.length?'<dl class="bk-sum"><dt>Items</dt><dd>'+money(sub)+'</dd><dt>Postage ('+esc(catalog.postage.name)+')</dt><dd>'+(post?money(post):'Free')+'</dd>'+
       '<dt class="bk-total">Total</dt><dd class="bk-total">'+money(sub+post)+'</dd></dl>'+
       (gap>0?'<p class="bk-free">Add '+money(gap)+' more for free postage.</p>':(free?'<p class="bk-free">You\u2019ve got free postage.</p>':''))+'<p class="bk-small">Made to order in Devon. Order today and it leaves us by <b>'+basket.leavesBy((+catalog.dispatchDays||7)+waitFor(lines))+'</b>'+(waitFor(lines)?' (a colour in your basket is on order, so this takes longer than usual)':'')+', then 2 to 3 working days to arrive. UK only. You\u2019ll add your delivery address and pay on the next page.</p>':'';
-    goBtn.hidden=!lines.length;
+    goBtn.hidden=!lines.length;goBtn.disabled=!!shut;if(shut&&lines.length)msgEl.textContent=shut;
   }
   /* Same rule as the checkout (supabase/functions/_shared/growth.ts postageFor). */
   function freeOver(){var f=+(catalog&&catalog.postage.free_over_pence);return f>0?f:0}
@@ -234,7 +251,7 @@
     if(lastFocus&&lastFocus.focus)lastFocus.focus();
   }
   function checkout(){
-    var lines=read();if(!lines.length)return;
+    var lines=read();if(!lines.length||shut)return;
     goBtn.disabled=true;msgEl.textContent='Opening secure checkout...';
     fetch(FN+'/shop-checkout',{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({items:lines.map(function(l){return {id:l.id,qty:l.qty,opts:l.opts}}),
@@ -260,6 +277,7 @@
     s.textContent=JSON.stringify({'@context':'https://schema.org','@type':'ItemList',itemListElement:list.map(function(it,i){return {'@type':'ListItem',position:i+1,item:prod(it)}})});
     document.head.appendChild(s);
   }
-  function ready(){badge();load().then(function(){badge();leaves();ld()}).catch(function(){})}
+  function ready(){status();try{if(sessionStorage.getItem('axc-open')){sessionStorage.removeItem('axc-open');openDrawer()}}catch(_){}
+    badge();load().then(function(){badge();leaves();ld()}).catch(function(){})}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ready);else ready();
 })();

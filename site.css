@@ -79,3 +79,6 @@
 .offline h1{font-size:28px;margin:0 0 10px}
 .offline p{margin:0 0 14px}
 .offline-retry{font:inherit;font-weight:700;min-height:44px;padding:10px 20px;border-radius:10px;border:0;background:var(--brand);color:#fff;cursor:pointer}
+
+/* Anything marked hidden stays hidden, whatever its other styles say. */
+[hidden]{display:none!important}

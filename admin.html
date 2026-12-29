@@ -69,6 +69,7 @@ dl{margin:0;display:grid;grid-template-columns:150px 1fr;gap:10px 14px}
 @media (max-width:560px){dl{grid-template-columns:1fr;gap:2px}dd{margin-bottom:10px!important}}
 dt{font-weight:600;font-size:14px;color:var(--muted)}
 dd{margin:0;white-space:pre-wrap;word-break:break-word}
+.detail-head h1,.detail-head span{overflow-wrap:anywhere}
 .side{display:grid;gap:14px}
 .side .card{display:grid;gap:10px}
 .thumbs{display:flex;flex-wrap:wrap;gap:8px}
@@ -100,12 +101,15 @@ a{color:var(--blue)}
 :focus-visible{outline:3px solid #ffb703;outline-offset:3px}
 [hidden]{display:none!important}
 </style>
+<link rel="manifest" href="admin.webmanifest">
+<link rel="apple-touch-icon" href="og/admin-192.png">
+<meta name="theme-color" content="#14503c">
 <link rel="stylesheet" href="site.css">
 </head>
 <body class="app">
 <nav aria-label="Main">
   <a class="logo" href="index.html">Axencraft<small>Admin</small></a>
-  <span style="display:flex;gap:16px"><a href="admin-orders.html" style="font-weight:700">Shop orders</a><a href="admin-shop.html" style="font-weight:700">Custom and colours</a><a href="admin-printer.html" style="font-weight:700">Print tracker</a><a href="admin-business.html" style="font-weight:700">Business</a></span>
+  <span style="display:flex;gap:8px 16px;flex-wrap:wrap"><a href="admin-orders.html" style="font-weight:700">Shop orders</a><a href="admin-shop.html" style="font-weight:700">Custom and colours</a><a href="admin-printer.html" style="font-weight:700">Print tracker</a><a href="admin-business.html" style="font-weight:700">Business</a><a href="admin-tools.html" style="font-weight:700">Tools</a></span>
   <span class="me"><span id="who"></span><button type="button" class="link" id="out" hidden>Log out</button></span>
 </nav>
 <main>
@@ -229,8 +233,8 @@ a{color:var(--blue)}
           <p id="golive-msg" class="muted" style="margin:0;font-size:14px" role="status"></p>
         </div>
         <form class="card" id="f-cust-trial">
-          <h2>Free trial for this customer</h2>
-          <span><input type="number" id="cust-trial" min="0" max="365" required> days</span>
+          <h2 id="ct-h">Free trial for this customer</h2>
+          <span><input type="number" id="cust-trial" aria-labelledby="ct-h" min="0" max="365" required> days</span>
           <button type="submit" class="ghost">Save trial length</button>
           <span class="muted" style="font-size:14px">Starts when the site goes live. Use 0 for no trial.</span>
           <p id="ct-msg" class="muted" style="margin:0;font-size:14px" role="status"></p>

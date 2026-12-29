@@ -2,6 +2,7 @@
 // (the same shape as each template's site.json). Optionally polishes the wording
 // with Claude if an ANTHROPIC_API_KEY secret is set. Saves to projects.site.
 import { admin, cors } from "../_shared/stripe.ts";
+import { ownFile } from "../_shared/rules.ts";
 
 type Answers = Record<string, any>;
 
@@ -153,7 +154,7 @@ Deno.serve(async (req) => {
     // Copy the customer's uploads into the public 'sites' bucket under this project's secret token.
     const folder = `${p.preview_token}`;
     async function publish(path?: string | null) {
-      if (!path) return null;
+      if (!ownFile(p.user_id, path)) return null; // only ever publish the customer's own uploads
       const file = path.split("/").pop()!;
       const { data: blob, error } = await db.storage.from("project-uploads").download(path);
       if (error || !blob) return null;

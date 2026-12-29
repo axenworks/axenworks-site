@@ -342,7 +342,7 @@ footer{background:var(--mat-deep);color:#c6d6cc;font-size:15px;padding:34px 0 38
         <div class="acts"><a class="btn hot" href="website.html">See website plans and prices</a><a class="more" href="#studios">Shop prints and grow kits</a></div>
       </div>
       <div class="still" aria-label="Examples from each studio">
-        <a class="screen" href="#templates" data-depth="10" aria-label="A sample website. See all the website styles">
+        <a class="screen" href="#templates" data-depth="10" aria-label="Rustic style, shown as a farm shop. See all the website styles">
           <span class="bar" aria-hidden="true"><i></i><i></i><i></i><b id="screen-name">Rustic style, shown as a farm shop</b></span>
           <span class="view"><iframe id="screen-frame" tabindex="-1" aria-hidden="true" title="" src="templates/standard-rustic/"></iframe></span>
         </a>
@@ -367,7 +367,7 @@ footer{background:var(--mat-deep);color:#c6d6cc;font-size:15px;padding:34px 0 38
         <h2>Print Studio</h2>
         <p>Organisers for the workshop, garage, garden, kitchen, home and desk, printed to order in a choice of colours.</p>
         <p class="from">65 pieces from <b>£2.99</b>. Posted within 7 days.</p>
-        <p class="bench on-paper" data-bench hidden></p>
+        <p class="bench-now on-paper" data-bench hidden></p>
         <div class="acts"><a class="btn" href="print.html">Shop Print Studio</a></div>
       </article>
       <article class="piece growp">
@@ -405,7 +405,7 @@ footer{background:var(--mat-deep);color:#c6d6cc;font-size:15px;padding:34px 0 38
       <li><span class="tape who">You</span><b>Answer a few questions</b><p>Tell us about your business in your own words and add your logo and photos.</p></li>
       <li><span class="tape who us">Axencraft</span><b>We build and check it</b><p>Your answers become your website within 7 days, and we check every draft by hand.</p></li>
       <li><span class="tape who">You</span><b>Preview and ask for changes</b><p>A private preview link. Ask for as many changes as you like, free.</p></li>
-      <li><span class="tape who us">Axencraft</span><b>We put it live</b><p>We host it at your own web address. Monthly billing starts now.</p></li>
+      <li><span class="tape who us">Axencraft</span><b>We put it live</b><p>We host it at your own web address. Your plan starts once it’s live<span class="trial-txt"></span>.</p></li>
     </ol>
     <div class="acts"><a class="btn" href="#pricing">See plans and prices</a><a class="more" href="#templates">Browse the 10 styles</a></div>
   </div>
@@ -567,7 +567,7 @@ footer{background:var(--mat-deep);color:#c6d6cc;font-size:15px;padding:34px 0 38
 
 <footer><div class="wrap foot">
   <nav aria-label="Footer"><a href="website.html">Digital Studio</a><a href="print.html">Print Studio</a><a href="grow.html">Grow Studio</a><a href="#faq">Questions</a><a href="account.html">Log in</a><a href="mailto:support@axencraft.co.uk">support@axencraft.co.uk</a></nav>
-  <nav aria-label="Legal"><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="cookies.html">Cookies</a></nav>
+  <nav aria-label="Legal"><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="cookies.html">Cookies</a><a href="accessibility.html">Accessibility</a></nav>
   <p>© Axencraft is a trading name of Freddie Joseph Green, sole trader. Upover, Stockleigh English, Crediton, EX17 4DD.</p>
 </div></footer>
 
@@ -616,7 +616,7 @@ document.getElementById('f').addEventListener('submit',function(e){
   var bs=document.querySelectorAll('.digital .swatches button');
   bs.forEach(function(b){b.onclick=function(){
     bs.forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});
-    fr.src='templates/standard-'+b.dataset.st+'/';name.textContent=b.getAttribute('aria-label')+' style, shown as '+b.dataset.as;
+    fr.src='templates/standard-'+b.dataset.st+'/';name.textContent=b.getAttribute('aria-label')+' style, shown as '+b.dataset.as;name.closest('.screen').setAttribute('aria-label',name.textContent+'. See all the website styles');
   }});
   document.getElementById('still-pot').innerHTML=potSVG('twist','#FF671F',{});
   var pots=[['classic','#009639'],['faceted','#FFFFFF'],['twist','#FF671F'],['bulb','#001489']];

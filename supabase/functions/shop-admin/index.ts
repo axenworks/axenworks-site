@@ -3,6 +3,8 @@
 //   { action: "update", id, status, tracking?, note? }   move an order along; emails the customer on dispatch
 //   { action: "made", id, line, done }                   tick one line of an order as printed (print queue)
 //   { action: "shop_open", value: true|false }           pause or reopen checkout
+//   { action: "holiday", on, back }                      holiday mode: closes checkout until the "back" date (yyyy-mm-dd)
+//   { action: "delay", ids: [...], message }             email the customers of these orders about a delay
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { admin, cors } from "../_shared/stripe.ts";
 import { esc, itemsTable, layout, orderLink, send } from "../_shared/shop.ts";
@@ -30,16 +32,42 @@ Deno.serve(async (req) => {
     if (body.action === "list") {
       const [{ data: orders, error }, { data: open }] = await Promise.all([
         db.from("shop_orders").select("*").neq("status", "pending").order("created_at", { ascending: false }).limit(300),
-        db.from("app_settings").select("value").eq("key", "shop_open").maybeSingle(),
+        db.from("app_settings").select("key,value").in("key", ["shop_open", "holiday"]),
       ]);
       if (error) throw error;
-      return reply(200, { orders, shop_open: !(open?.value === false || open?.value === "false") });
+      const val = (k: string) => (open ?? []).find((r: any) => r.key === k)?.value;
+      return reply(200, { orders, shop_open: !(val("shop_open") === false || val("shop_open") === "false"), holiday: val("holiday") ?? { on: false, back: null } });
     }
 
     if (body.action === "shop_open") {
       const { error } = await db.from("app_settings").upsert({ key: "shop_open", value: !!body.value });
       if (error) throw error;
       return reply(200, { shop_open: !!body.value });
+    }
+
+    if (body.action === "holiday") {
+      const back = /^\d{4}-\d\d-\d\d$/.test(String(body.back)) ? String(body.back) : null;
+      if (body.on && (!back || back <= new Date().toISOString().slice(0, 10))) return reply(400, { error: "Choose the day you're back. It must be after today." });
+      const value = { on: !!body.on, back: body.on ? back : null };
+      const { error } = await db.from("app_settings").upsert({ key: "holiday", value });
+      if (error) throw error;
+      return reply(200, { holiday: value });
+    }
+
+    if (body.action === "delay") {
+      const ids = (Array.isArray(body.ids) ? body.ids : []).map(String).slice(0, 100);
+      const message = String(body.message ?? "").trim().slice(0, 2000);
+      if (!ids.length) return reply(400, { error: "Tick at least one order." });
+      if (message.length < 10) return reply(400, { error: "Write a short message first." });
+      const { data: list, error } = await db.from("shop_orders").select("*").in("id", ids).in("status", ["paid", "printing"]);
+      if (error) throw error;
+      let sent = 0;
+      for (const o of list ?? []) {
+        if (!o.email) continue;
+        if (await send(o.email, `An update on your order ${o.ref}`, layout("An update on your order",
+          `<p style="margin:0 0 10px">Order <b>${esc(o.ref)}</b></p><p style="margin:0;white-space:pre-wrap">${esc(message)}</p>`, { label: "See your order", url: orderLink(o) }))) sent++;
+      }
+      return reply(200, { sent, failed: (list ?? []).length - sent });
     }
 
     if (body.action === "made") {

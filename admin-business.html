@@ -9,6 +9,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&display=swap" rel="stylesheet">
+<link rel="manifest" href="admin.webmanifest">
+<link rel="apple-touch-icon" href="og/admin-192.png">
+<meta name="theme-color" content="#14503c">
 <link rel="stylesheet" href="site.css">
 <style>
 *,*::before,*::after{box-sizing:border-box}
@@ -48,7 +51,7 @@ h3{font-size:16px;margin:0 0 6px}
 .meter{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin:10px 0 6px}.meter i{display:block;height:100%;background:var(--brand)}
 .meter.warn i{background:var(--hot)}.meter.bad i{background:var(--bad)}
 .pill{display:inline-block;font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px;background:var(--line);white-space:nowrap}
-.pill.low{background:var(--hot);color:#fff}.pill.rep{background:var(--tape);color:var(--tape-ink)}
+.pill.low{background:var(--hot);color:#15201b}.pill.rep{background:var(--tape);color:var(--tape-ink)}
 .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
 .qty{display:flex;align-items:center;gap:6px;margin-top:10px}
 .qty b{min-width:64px;text-align:center;font-size:22px;font-variant-numeric:tabular-nums}
@@ -94,7 +97,7 @@ dialog .hint{font-weight:400;font-size:13px;color:var(--muted)}
 </style>
 </head>
 <body class="app">
-<nav aria-label="Main"><a class="logo" href="admin.html">Axencraft admin</a><span><a href="admin.html">Websites</a> · <a href="admin-orders.html">Shop orders</a> · <a href="admin-shop.html">Custom and colours</a> · <a href="admin-printer.html">Print tracker</a> · <b>Business</b></span></nav>
+<nav aria-label="Main"><a class="logo" href="admin.html">Axencraft admin</a><span><a href="admin.html">Websites</a> · <a href="admin-orders.html">Shop orders</a> · <a href="admin-shop.html">Custom and colours</a> · <a href="admin-printer.html">Print tracker</a> · <b aria-current="page">Business</b> · <a href="admin-tools.html">Tools</a></span></nav>
 <main>
   <div class="head">
     <div><h1>Business</h1><p class="muted" id="sub">Loading...</p></div>

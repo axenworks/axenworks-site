@@ -8,6 +8,9 @@ const FN = 'https://cvkgnrrskoptdtojcwvz.supabase.co/functions/v1';
 const SUB_RE = /^([a-z0-9]([a-z0-9-]{0,40}[a-z0-9])?)\.axencraft\.co\.uk$/;
 
 const folders = new Map(); // site key -> { folder, at }
+const shells = new Map(); // template page -> { html, at }
+const contents = new Map(); // site key -> { site, at }, only used for titles and share previews
+const PAGE_NAMES = { index: '', about: 'About', services: 'Services', gallery: 'Gallery', portfolio: 'Our work', project: 'Our work', reviews: 'Reviews', faq: 'FAQ', contact: 'Contact' };
 const CACHE_MS = 60 * 1000;
 
 const pass = () => new Response(null, { headers: { 'x-middleware-next': '1' } });
@@ -37,6 +40,43 @@ async function folderFor(key) {
   folders.set(key, { folder, at: Date.now() });
   return folder;
 }
+
+async function cachedFetch(map, id, url, asJson, ms) {
+  const hit = map.get(id);
+  if (hit && Date.now() - hit.at < ms) return hit.v;
+  const res = await fetch(url, { signal: AbortSignal.timeout(2500) });
+  if (!res.ok) throw new Error(String(res.status));
+  const v = asJson ? await res.json() : await res.text();
+  map.set(id, { v, at: Date.now() });
+  return v;
+}
+
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// Google, WhatsApp and Facebook read the page before its script runs, so the name, description and
+// picture have to be in the page itself. Exported so it can be tested.
+export function withHead(html, site, name, address) {
+  const c = site.contact || {}, biz = site.business_name || 'Website', label = PAGE_NAMES[name] || '';
+  const title = label ? `${label} | ${biz}` : biz + (site.trust_line ? ` | ${site.trust_line}` : '');
+  const about = String(site.intro || site.tagline || biz).slice(0, 300);
+  const pic = [site.hero_image, site.logo].find((u) => /^https:\/\//.test(u || ''));
+  const facts = { '@context': 'https://schema.org', '@type': 'LocalBusiness', name: biz, url: address.origin + '/', description: about };
+  if (c.phone) facts.telephone = c.phone;
+  if (c.email) facts.email = c.email;
+  if (c.area) facts.areaServed = c.area;
+  if (c.address) facts.address = c.address;
+  if (pic) facts.image = pic;
+  const url = address.origin + (name === 'index' ? '/' : address.pathname);
+  const head = `<title>${esc(title)}</title>\n<meta name="description" content="${esc(about)}">\n<link rel="canonical" href="${esc(url)}">\n` +
+    `<meta property="og:type" content="website">\n<meta property="og:site_name" content="${esc(biz)}">\n<meta property="og:title" content="${esc(title)}">\n<meta property="og:description" content="${esc(about)}">\n<meta property="og:url" content="${esc(url)}">\n` +
+    (pic ? `<meta property="og:image" content="${esc(pic)}">\n<meta name="twitter:card" content="summary_large_image">\n` : '') +
+    (/^https:\/\//.test(site.logo || '') ? `<link rel="icon" href="${esc(site.logo)}">\n` : '') +
+    `<script type="application/ld+json">${JSON.stringify(facts).replace(/</g, '\\u003c')}</script>`;
+  return html.replace('<title>Loading</title>', () => head);
+}
+
+const PAGES = { starter: ['/'], standard: ['/', '/about.html', '/services.html', '/contact.html'], pro: ['/', '/about.html', '/services.html', '/contact.html'] };
+const text = (type, body) => new Response(body, { headers: { 'content-type': type, 'cache-control': 'public, max-age=3600', 'x-content-type-options': 'nosniff' } });
 
 const page = (status, title, body) => new Response(
   `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${title}</title>` +
@@ -100,11 +140,33 @@ export default async function middleware(request) {
       `<p><a href="https://${SITE_DOMAIN}">Visit Axencraft</a></p>`);
   }
 
+  const address = { origin: `https://${host}`, pathname: url.pathname };
+  if (url.pathname === '/robots.txt') return text('text/plain; charset=utf-8', `User-agent: *\nAllow: /\n\nSitemap: ${address.origin}/sitemap.xml\n`);
+  if (url.pathname === '/sitemap.xml') {
+    return text('application/xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${
+      PAGES[folder.split('-')[0]].map((p) => `  <url><loc>${address.origin}${p}</loc></url>`).join('\n')}\n</urlset>\n`);
+  }
+
   let path = url.pathname;
   if (path === '/' || path === '') path = '/index.html';
   if (!/^\/[a-z0-9-]+\.(html|css)$/.test(path)) {
     url.pathname = '/templates/' + folder + '/404-not-a-page';
     return rewrite(url);
+  }
+  // Fill in the page's title and share preview. If anything is slow or missing, serve the page as it always was.
+  if (path.endsWith('.html') && request.method === 'GET') {
+    try {
+      const [html, site] = await Promise.all([
+        cachedFetch(shells, folder + path, `https://${SITE_DOMAIN}/templates/${folder}${path}`, false, 5 * 60 * 1000),
+        cachedFetch(contents, key, `${FN}/site-data?${key}`, true, CACHE_MS),
+      ]);
+      if (html.includes('<title>Loading</title>') && site && !site.error) {
+        return new Response(withHead(html, site, path.slice(1, -5), address), { headers: {
+          'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=0, must-revalidate',
+          'x-content-type-options': 'nosniff', 'x-frame-options': 'SAMEORIGIN', 'referrer-policy': 'strict-origin-when-cross-origin',
+        } });
+      }
+    } catch (_) { /* fall through */ }
   }
   url.pathname = '/templates/' + folder + path;
   return rewrite(url);

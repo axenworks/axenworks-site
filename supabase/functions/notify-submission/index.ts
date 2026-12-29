@@ -2,6 +2,7 @@
 // Called by a database trigger with { project_id }. Safe to call more than once:
 // it re-reads the project and only sends if it's submitted and not yet notified.
 import { admin } from "../_shared/stripe.ts";
+import { ownFile } from "../_shared/rules.ts";
 
 const esc = (v: unknown) =>
   String(v ?? "").replace(/[&<>"']/g, (c) =>
@@ -39,7 +40,7 @@ Deno.serve(async (req) => {
   const a = p.answers ?? {};
 
   // Links to uploaded files, valid for 7 days.
-  const paths: string[] = [...(a.logo ? [a.logo] : []), ...(a.photos ?? [])];
+  const paths: string[] = [...(a.logo ? [a.logo] : []), ...(a.photos ?? [])].filter((x) => ownFile(p.user_id, x));
   let links = "";
   if (paths.length) {
     const { data: signed } = await db.storage.from("project-uploads").createSignedUrls(paths, 60 * 60 * 24 * 7);

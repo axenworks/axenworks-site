@@ -71,7 +71,7 @@ button.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
 #msg.err{color:#c62828}
 dl{margin:0;display:grid;gap:12px}
 dt{font-weight:600;font-size:14px;color:var(--muted)}
-dd{margin:0;white-space:pre-wrap}
+dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;min-width:0}
 a{color:var(--blue)}
 :focus-visible{outline:3px solid #ffb703;outline-offset:3px}
 h2[tabindex="-1"]:focus{outline:none}
@@ -398,13 +398,28 @@ function drawGroup(box,list,max,key,urls){
     addUploads(key,key==='logo'?files.slice(0,1):files);
   });
 });
+/* Phone photos are often 5 MB or more and can carry the exact place they were taken. Redrawing them at a sensible
+   size makes the finished website fast and leaves that hidden data behind. SVG and GIF files are left alone. */
+async function shrink(f,max){
+  if(!/^image\/(jpeg|png|webp)$/.test(f.type)||!window.createImageBitmap)return f;
+  try{
+    var b=await createImageBitmap(f,{imageOrientation:'from-image'}),k=Math.min(1,max/Math.max(b.width,b.height));
+    var c=document.createElement('canvas');c.width=Math.max(1,Math.round(b.width*k));c.height=Math.max(1,Math.round(b.height*k));
+    c.getContext('2d').drawImage(b,0,0,c.width,c.height);if(b.close)b.close();
+    var type=f.type==='image/jpeg'?'image/jpeg':'image/webp',out=await new Promise(function(r){c.toBlob(r,type,.86)});
+    if(!out)return f;
+    var ext=out.type==='image/jpeg'?'.jpg':out.type==='image/webp'?'.webp':'.png';
+    return new File([out],f.name.replace(/\.[^.]*$/,'')+ext,{type:out.type});
+  }catch(_){return f}
+}
 async function addUploads(key,files){
   if(key==='photos'){
     var room=MAX_PHOTOS-(answers.photos||[]).length;
     if(files.length>room){say('You can add '+room+' more photo'+(room===1?'':'s')+'.');files=files.slice(0,room)}
   }
   for(var i=0;i<files.length;i++){
-    var f=files[i];
+    say('Preparing '+files[i].name+'...');
+    var f=await shrink(files[i],key==='logo'?1200:2400);
     if(f.size>10*1024*1024){say(f.name+' is over 10 MB.',true);continue}
     say('Uploading '+f.name+'...');
     var ext=(f.name.split('.').pop()||'img').toLowerCase().replace(/[^a-z0-9]/g,'');
